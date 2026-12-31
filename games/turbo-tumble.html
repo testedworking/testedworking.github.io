@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Turbo Tumble — Kart Platformer</title><style>
+*{box-sizing:border-box}body{margin:0;background:#071a2e;color:#fff;font-family:system-ui,Segoe UI,Arial;overflow:hidden}#wrap{max-width:1100px;margin:0 auto;padding:10px}h1{margin:2px 0;font-size:28px;letter-spacing:2px;color:#ffd23f}.sub{color:#bcd}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}button,select{background:#123c63;color:#fff;border:1px solid #ffd23f;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer}canvas{width:100%;height:auto;background:linear-gradient(#7ed6ff,#dff6ff);border:2px solid #ffd23f;border-radius:14px;touch-action:none}.hud{display:flex;gap:10px;flex-wrap:wrap;font-weight:700}.pill{background:#123c63;padding:6px 10px;border-radius:999px}#msg{min-height:22px;color:#ffd23f;font-weight:700}.touch{display:none;justify-content:space-between;margin-top:8px}.touch button{width:74px;height:64px;font-size:22px}@media(pointer:coarse){.touch{display:flex}}</style></head><body><div id="wrap"><h1>🏎️ TURBO TUMBLE</h1><div class="sub">Original kart platformer • ←/→ or A/D drive • ↑/W/Space jump (double-jump with ⭐) • Shift nitro • R reset to checkpoint • Collect coins/stars, grab powerups, beat par time</div>
+<div class="bar"><select id="level"></select><button id="restart">Restart Level</button><button id="resetSave">Reset Save</button><button id="mute">Sound: On</button></div>
+<div class="hud" id="hud"></div><div id="msg"></div><canvas id="c" width="960" height="540"></canvas>
+<div class="touch"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="nitro">🔥</button><button data-k="jump">⬆</button></div></div>
+<p class="sub">Free / $0-or-donate. 6 levels, unlocks, best times, coins and stars auto-save. AI-assisted original game; no third-party assets.</p></div>
+<script>
+"use strict";const cv=document.getElementById('c'),x=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg'),sel=document.getElementById('level');
+let keys={},sound=true,last=0,shake=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),say=t=>msg.textContent=t;
+function beep(f=440,d=.07,t='square',v=.035){if(!sound)return;try{let A=beep.a||(beep.a=new(window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+d)}catch(e){}}
+// Legend # ground = platform ^ spikes o coin * star N nitro S shield M magnet J spring C checkpoint F flag E enemy B boost pad
+const LEVELS=[
+{name:'1 Sunny Start',par:35,sky:['#7ed6ff','#e8fbff'],map:[
+"                                                                                                    ",
+"          o o o              *                    o o o                         o o o                 ",
+"        =======            =====              =========        N           ===========      F      ",
+"                    o o                 ^ ^ ^             o o o        E              o       ###    ",
+"  P      o        =====       E      #########      =========      ##########      =========  ####   ",
+"#############  ##########  ##########         #################          #######################  ####"]},
+{name:'2 Canyon Climb',par:45,sky:['#ffb36b','#fff0d6'],map:[
+"                         *                         o o o                       *                    ",
+"              o o      =====          N         =========          o o       =====         F       ",
+"           =======          ^ ^     =====     E          ^ ^    ========          o o     ######    ",
+"      o            E     #########       o       ##########           E      =========     #######   ",
+"  P      =====        o        C      =======         C      =====            C               ####   ",
+"#########      #################  #############  ################  #######################  #########"]},
+{name:'3 Neon Rooftops',par:50,sky:['#24104d','#6b2fa0'],map:[
+"              *                 o o o                  *                    o o o            F       ",
+"           =======    N      =========      S     =========      M      ===========       ######     ",
+"      o             =====          ^ ^ ^      =====       E     =====        ^ ^     =========        ",
+"  P      E    o           E     ##########         o        ##########    E          o       C       ",
+"#####  #########  ################     ##################    ################  ######################  ",
+"                                                                                                    "]},
+{name:'4 Frosty Falls',par:55,sky:['#aee7ff','#ffffff'],map:[
+"                    o o o          *                    o o o                 *                     ",
+"          N      =========      =======       J      =========      S     =======          F        ",
+"      o        ^ ^ ^     o            E     =====          ^ ^ ^     o            E      #######     ",
+"  P      =====      ##########    C       o       ##########      =====     C    =========          ",
+"########      ######################  #########      ####################      ##################   ",
+"                                                                                                    "]},
+{name:'5 Lava Loop',par:60,sky:['#3b0d12','#ff7a3c'],map:[
+"                         *                         o o o                       *           F        ",
+"              o o      =====          N         =========          o o       =====      #######     ",
+"           =======          ^ ^ ^   =====     E          ^ ^ ^  ========          o o               ",
+"      o            E     #########       o       ##########           E      =========     C         ",
+"  P      =====        o        C      =======         C      =====            C                      ",
+"#########      #################  #############  ################  #######################  #########"]},
+{name:'6 Champion Circuit',par:70,sky:['#0b2a5b','#ffd23f'],map:[
+"          *              o o o           *              o o o            *                 F          ",
+"       =======    N   =========   S   =======    M   =========    J   =======    o o    ########    ",
+"    o        ^ ^    E       ^ ^ ^        E     ^ ^ ^       E     ^ ^ ^       E       =========       ",
+"  P    =====     #########     C    ==========    C    ##########    C    ==========       C        ",
+"#####      #################  ################  ##################  ###################  #############",
+"                                                                                                    "]}];
+let saveData;try{saveData=JSON.parse(localStorage.turboTumble)||{}}catch(e){saveData={}}
+saveData.unlocked=saveData.unlocked||1;saveData.best=saveData.best||{};saveData.stars=saveData.stars||{};saveData.coins=saveData.coins||0;
+function persist(){localStorage.turboTumble=JSON.stringify(saveData)}
+const T=42;let li=0,tiles=[],items=[],enemies=[],parts=[],p,cam={x:0,y:0},time=0,coins=0,stars=0,totalCoins=0,totalStars=0,spawn={x:80,y:300},finished=false;
+function buildSelect(){sel.innerHTML=LEVELS.map((l,i)=>'<option value="'+i+'" '+(i>=saveData.unlocked?'disabled':'')+'>'+l.name+(i>=saveData.unlocked?' 🔒':'')+(saveData.best[i]?' • best '+saveData.best[i].toFixed(1)+'s':'')+' • ⭐'+(saveData.stars[i]||0)+'/3</option>').join('');sel.value=li}
+function load(i){li=i;tiles=[];items=[];enemies=[];parts=[];time=0;coins=0;stars=0;finished=false;
+ let m=LEVELS[i].map;totalCoins=0;totalStars=0;
+ m.forEach((row,gy)=>{[...row].forEach((ch,gx)=>{let px=gx*T,py=gy*T+120;
+  if(ch==='#'||ch==='=')tiles.push({x:px,y:py,w:T,h:T,kind:ch});
+  else if(ch==='^')items.push({x:px+6,y:py+22,w:30,h:20,kind:'spike'});
+  else if(ch==='o'){items.push({x:px+10,y:py+10,w:22,h:22,kind:'coin'});totalCoins++}
+  else if(ch==='*'){items.push({x:px+6,y:py+4,w:30,h:30,kind:'star'});totalStars++}
+  else if('NSMJCB'.includes(ch))items.push({x:px+5,y:py+5,w:32,h:32,kind:{N:'nitro',S:'shield',M:'magnet',J:'spring',C:'checkpoint',B:'boost'}[ch]});
+  else if(ch==='F')items.push({x:px,y:py-42,w:42,h:84,kind:'flag'});
+  else if(ch==='E')enemies.push({x:px+4,y:py+8,w:34,h:30,vx:(gx%2?55:-55),min:px-90,max:px+110,alive:true});
+  else if(ch==='P')spawn={x:px,y:py};
+ })});
+ p={x:spawn.x,y:spawn.y,w:46,h:30,vx:0,vy:0,face:1,ground:false,jumps:0,nitro:35,shield:0,magnet:0,inv:0,check:{...spawn}};
+ buildSelect();say(LEVELS[i].name+' — par '+LEVELS[i].par+'s. Go!');updateHud();
+}
+function updateHud(){hud.innerHTML=['🏁 '+LEVELS[li].name,'⏱️ '+time.toFixed(1)+'s / par '+LEVELS[li].par,'🪙 '+coins+'/'+totalCoins,'⭐ '+stars+'/'+totalStars,'🔥 Nitro '+Math.round(p.nitro),'🛡️ '+(p.shield>0?Math.ceil(p.shield)+'s':'—'),'🧲 '+(p.magnet>0?Math.ceil(p.magnet)+'s':'—'),'🏆 Total coins '+saveData.coins].map(t=>'<span class="pill">'+t+'</span>').join('')}
+function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function burst(x,y,c,n=12){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*220,life:.6,c})}
+function respawn(why){if(p.shield>0&&why!=='fall'){p.shield=0;p.inv=1.2;say('🛡️ Shield saved you!');beep(520,.12);return}
+ p.x=p.check.x;p.y=p.check.y;p.vx=0;p.vy=0;p.inv=1;shake=8;say(why==='fall'?'💨 Fell — back to checkpoint':'💥 Ouch — back to checkpoint');beep(140,.15,'sawtooth',.05)}
+function finish(){if(finished)return;finished=true;let bonus=Math.max(0,Math.round((LEVELS[li].par-time)*10))+coins*5+stars*100;
+ saveData.coins+=coins;if(!saveData.best[li]||time<saveData.best[li])saveData.best[li]=time;
+ saveData.stars[li]=Math.max(saveData.stars[li]||0,stars);saveData.unlocked=Math.max(saveData.unlocked,Math.min(LEVELS.length,li+2));persist();buildSelect();
+ say('🏆 Finished in '+time.toFixed(1)+'s! Score bonus '+bonus+' • ⭐'+stars+' 🪙'+coins+(li+1<LEVELS.length?' — next level unlocked!':' — CHAMPION!'));beep(880,.2,'triangle',.06);setTimeout(()=>beep(1174,.25,'triangle',.06),160);burst(p.x,p.y,'#ffd23f',40);updateHud()}
+function step(dt){if(finished){parts.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=500*dt;o.life-=dt});parts=parts.filter(o=>o.life>0);return}
+ time+=dt;p.inv-=dt;p.shield-=dt;p.magnet-=dt;
+ let accel=p.ground?1500:950,max=keys.nitro&&p.nitro>0?560:335;
+ if(keys.left){p.vx-=accel*dt;p.face=-1}if(keys.right){p.vx+=accel*dt;p.face=1}
+ if(!keys.left&&!keys.right)p.vx*=p.ground?.86:.985;
+ if(keys.nitro&&p.nitro>0&&Math.abs(p.vx)>40){p.nitro-=38*dt;p.vx+=p.face*900*dt;burst(p.x+(p.face>0?0:p.w),p.y+24,'#ff7a1a',2);if(Math.random()<.3)beep(180,.04,'sawtooth',.015)}
+ p.vx=clamp(p.vx,-max,max);p.vy+=1550*dt;p.vy=Math.min(p.vy,820);
+ // horizontal
+ p.x+=p.vx*dt;for(let t of tiles)if(rect(p,t)){if(p.vx>0)p.x=t.x-p.w;else if(p.vx<0)p.x=t.x+t.w;p.vx=0}
+ // vertical
+ let wasGround=p.ground;p.ground=false;p.y+=p.vy*dt;
+ for(let t of tiles)if(rect(p,t)){if(p.vy>0){p.y=t.y-p.h;p.vy=0;p.ground=true;p.jumps=0}else if(p.vy<0){p.y=t.y+t.h;p.vy=0}}
+ if(p.ground&&!wasGround)burst(p.x+23,p.y+30,'#ffffff',5);
+ if(p.y>620)respawn('fall');
+ for(let e of enemies){if(!e.alive)continue;e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1;
+  if(rect(p,e)&&p.inv<=0){if(p.vy>180&&p.y+p.h-e.y<22){e.alive=false;p.vy=-520;coins+=3;say('💥 Stomped bot +3 coins');burst(e.x+17,e.y+15,'#ff5d8f',18);beep(300,.1)}else respawn('enemy')}}
+ for(let it of items){if(it.got)continue;
+  if(p.magnet>0&&it.kind==='coin'){let dx=p.x+23-(it.x+11),dy=p.y+15-(it.y+11),d=Math.hypot(dx,dy);if(d<150&&d>1){it.x+=dx/d*260*dt;it.y+=dy/d*260*dt}}
+  if(!rect(p,it))continue;
+  if(it.kind==='coin'){it.got=true;coins++;beep(990,.05,'triangle',.025);burst(it.x+11,it.y+11,'#ffd23f',5)}
+  else if(it.kind==='star'){it.got=true;stars++;p.jumps=0;say('⭐ Star! Double-jump refreshed');beep(1320,.12,'triangle',.05)}
+  else if(it.kind==='nitro'){it.got=true;p.nitro=Math.min(100,p.nitro+55);say('🔥 Nitro +55 (Shift)')}
+  else if(it.kind==='shield'){it.got=true;p.shield=12;say('🛡️ Shield 12s')}
+  else if(it.kind==='magnet'){it.got=true;p.magnet=12;say('🧲 Coin magnet 12s')}
+  else if(it.kind==='spring'){p.vy=-900;p.jumps=0;say('🌀 Boing!');beep(700,.1)}
+  else if(it.kind==='boost'){p.vx=p.face*620;say('⚡ Boost!')}
+  else if(it.kind==='checkpoint'){if(!it.on){it.on=true;p.check={x:it.x,y:it.y-10};say('🚩 Checkpoint');beep(660,.1,'triangle')}}
+  else if(it.kind==='spike'){if(p.inv<=0)respawn('spike')}
+  else if(it.kind==='flag')finish();
+ }
+ parts.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=500*dt;o.life-=dt});parts=parts.filter(o=>o.life>0);
+ cam.x=clamp(p.x-430,0,Math.max(0,LEVELS[li].map[0].length*T-960));cam.y=clamp(p.y-300,-80,160);shake=Math.max(0,shake-dt*20);
+ if(Math.floor(time*10)!==Math.floor((time-dt)*10))updateHud();
+}
+function jump(){if(finished){if(li+1<LEVELS.length)load(li+1);return}
+ if(p.ground||p.jumps<1){if(!p.ground)p.jumps++;p.vy=p.ground?-650:-590;p.ground=false;burst(p.x+23,p.y+30,'#fff',7);beep(560,.07,'triangle',.03)}}
+function draw(){let g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,LEVELS[li].sky[0]);g.addColorStop(1,LEVELS[li].sky[1]);x.fillStyle=g;x.fillRect(0,0,960,540);
+ x.save();if(shake)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ // parallax hills/clouds
+ x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<7;i++){let cx=((i*230-cam.x*.25)%1150+1150)%1150-90,cy=45+(i%3)*38;x.beginPath();x.ellipse(cx,cy,58,20,0,0,7);x.ellipse(cx+35,cy+5,42,16,0,0,7);x.fill()}
+ x.fillStyle='rgba(0,0,0,.14)';for(let i=0;i<6;i++){let hx=((i*300-cam.x*.45)%1250+1250)%1250-140;x.beginPath();x.arc(hx,560,190,Math.PI,0);x.fill()}
+ x.translate(-cam.x,-cam.y);
+ for(let t of tiles){if(t.x<cam.x-50||t.x>cam.x+1010)continue;x.fillStyle=t.kind==='#'?(li===4?'#5a2418':'#7a4a21'):'#2f9e6e';x.fillRect(t.x,t.y,t.w,t.h);x.fillStyle=t.kind==='#'?'#a9743f':'#57d98d';x.fillRect(t.x,t.y,t.w,10);x.strokeStyle='rgba(0,0,0,.18)';x.strokeRect(t.x,t.y,t.w,t.h)}
+ const icons={coin:'🪙',star:'⭐',nitro:'🔥',shield:'🛡️',magnet:'🧲',spring:'🌀',boost:'⚡',checkpoint:'🚩',spike:'🔺',flag:'🏁'};
+ for(let it of items){if(it.got||it.x<cam.x-60||it.x>cam.x+1020)continue;x.font=(it.kind==='flag'?52:28)+'px serif';let bob=['coin','star'].includes(it.kind)?Math.sin(performance.now()/260+it.x)*4:0;x.globalAlpha=it.kind==='checkpoint'&&it.on?.55:1;x.fillText(icons[it.kind],it.x,it.y+28+bob);x.globalAlpha=1}
+ for(let e of enemies){if(!e.alive)continue;x.font='34px serif';x.fillText('🤖',e.x,e.y+30)}
+ parts.forEach(o=>{x.globalAlpha=clamp(o.life*1.6,0,1);x.fillStyle=o.c;x.beginPath();x.arc(o.x,o.y,4,0,7);x.fill()});x.globalAlpha=1;
+ // kart
+ if(!(p.inv>0&&Math.floor(performance.now()/80)%2)){x.save();x.translate(p.x+23,p.y+16);x.scale(p.face,1);x.rotate(clamp(p.vy/2400,-.25,.35));
+  x.fillStyle='#e63946';x.beginPath();x.roundRect(-24,-8,48,17,7);x.fill();x.fillStyle='#ffd23f';x.fillRect(-8,-20,20,14);
+  x.font='24px serif';x.fillText('😎',-12,-8);
+  x.fillStyle='#111';[-15,15].forEach(wx=>{x.beginPath();x.arc(wx,11,9,0,7);x.fill();x.fillStyle='#ddd';x.beginPath();x.arc(wx,11,3.5,0,7);x.fill();x.fillStyle='#111'});
+  if(keys.nitro&&p.nitro>0){x.font='26px serif';x.fillText('🔥',-48,12)}x.restore();
+  if(p.shield>0){x.strokeStyle='rgba(80,200,255,.9)';x.lineWidth=3;x.beginPath();x.arc(p.x+23,p.y+15,36,0,7);x.stroke()}}
+ x.restore();
+ // nitro bar
+ x.fillStyle='rgba(0,0,0,.45)';x.fillRect(18,18,210,18);x.fillStyle='#ff7a1a';x.fillRect(20,20,206*clamp(p.nitro/100,0,1),14);x.fillStyle='#fff';x.font='bold 12px system-ui';x.fillText('NITRO',24,32);
+ if(finished){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,960,540);x.fillStyle='#ffd23f';x.font='bold 48px system-ui';x.fillText('🏆 FINISH!',350,245);x.fillStyle='#fff';x.font='22px system-ui';x.fillText(time.toFixed(1)+'s • ⭐'+stars+' • 🪙'+coins+' — press Jump for next level',285,295)}
+}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown',' '].includes(k))e.preventDefault();
+ if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='shift')keys.nitro=true;
+ if((k==='w'||k==='arrowup'||k===' ')&&!e.repeat)jump();if(k==='r')respawn('reset')});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;if(k==='shift')keys.nitro=false});
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='jump')jump();else keys[k]=true});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointerleave',()=>keys[k]=false)});
+sel.onchange=()=>load(+sel.value);document.getElementById('restart').onclick=()=>load(li);
+document.getElementById('resetSave').onclick=()=>{saveData={unlocked:1,best:{},stars:{},coins:0};persist();load(0);say('Save reset')};
+document.getElementById('mute').onclick=e=>{sound=!sound;e.target.textContent='Sound: '+(sound?'On':'Off')};
+load(0);requestAnimationFrame(loop);
+</script></body></html>

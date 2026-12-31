@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Emberdeep — Dungeon Crawler</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b0714;color:#f5e9d0;font-family:system-ui,Segoe UI,Arial;overflow:hidden}#wrap{max-width:1100px;margin:0 auto;padding:10px}h1{margin:2px 0;font-size:28px;letter-spacing:2px;color:#ffb347}.sub{color:#cbb}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}button{background:#3a1c5a;color:#fff;border:1px solid #ffb347;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}button:hover{background:#552a82}canvas{width:100%;height:auto;background:#17102a;border:2px solid #6b3fa0;border-radius:14px;touch-action:none}.hud{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;margin:6px 0}.pill{background:#22153d;padding:6px 10px;border-radius:999px}#msg{min-height:22px;color:#ffd27a}.touch{display:none;gap:10px;justify-content:space-between;margin-top:8px}.touch button{width:72px;height:64px;font-size:22px}@media(pointer:coarse){.touch{display:flex}}</style></head><body><div id="wrap"><h1>🔥 EMBERDEEP</h1><div class="sub">Original dungeon crawler • WASD/Arrows move • Mouse aim, Click/Space attack • E open/interact • Shift dash • P pause • Find key, loot chests, slay boss, descend</div>
+<div class="bar"><button id="new">New Run</button><button id="cont">Continue Saved</button><button id="save">Save</button><button id="mute">Sound: On</button></div>
+<div class="hud" id="hud"></div><div id="msg"></div><canvas id="c" width="960" height="540"></canvas>
+<div class="touch"><div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div><div><button data-k="dash">💨</button><button data-k="act">⚔️</button><button data-k="use">E</button></div></div>
+<p class="sub">Free / $0-or-donate. Progress, gold, gear and best floor auto-save in your browser. AI-assisted original game; no third-party assets.</p></div>
+<script>
+"use strict";const cv=document.getElementById('c'),x=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
+let keys={},mouse={x:480,y:270,down:false},sound=true,paused=false,last=0,shake=0;
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function beep(f=440,d=.07,t='square',v=.04){if(!sound)return;try{let A=beep.a||(beep.a=new(window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+d)}catch(e){}}
+let S;
+function fresh(){return{floor:1,gold:0,potions:2,keys:0,level:1,xp:0,weapon:'Ember Blade',dmg:14,armor:0,best:+(localStorage.emberBest||0),kills:0}}
+function save(m){localStorage.emberdeep=JSON.stringify({S,p:{hp:p.hp,max:p.max}});localStorage.emberBest=Math.max(S.best,S.floor);if(m)say('Saved floor '+S.floor+' • '+S.gold+' gold')}
+function say(t){msg.textContent=t}
+let rooms=[],walls=[],enemies=[],loot=[],parts=[],projs=[],p,boss=null,door=null,stairs=null,cam={x:0,y:0};
+function gen(){
+ rooms=[];walls=[];enemies=[];loot=[];projs=[];parts=[];boss=null;door=null;stairs=null;
+ let cols=4,rows=3,rw=360,rh=300;
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){let r={x:gx*rw+30,y:gy*rh+30,w:rw-60,h:rh-60,gx,gy,seen:false};rooms.push(r);
+  // wall segments with door gaps on each side
+  walls.push({x:r.x,y:r.y,w:r.w,h:12},{x:r.x,y:r.y+r.h-12,w:r.w,h:12},{x:r.x,y:r.y,w:12,h:r.h},{x:r.x+r.w-12,y:r.y,w:12,h:r.h});}
+ // carve visually by removing? collision uses room bounds + corridors: simpler playable arena per connected rooms via gaps handled in collide
+ let start=rooms[0];p=p||{x:0,y:0,hp:100,max:100};p.x=start.x+70;p.y=start.y+80;p.r=16;p.vx=0;p.vy=0;p.cd=0;p.dash=0;p.inv=0;
+ rooms.forEach((r,i)=>{if(i===0)return;let n=ri(1,2)+(S.floor>2?1:0);
+  for(let j=0;j<n;j++){let type=['slime','bat','skeleton','cultist'][ri(0,Math.min(3,S.floor))];enemies.push(mkEnemy(type,r.x+rnd(50,r.w-50),r.y+rnd(50,r.h-50)))}
+  if(Math.random()<.75)loot.push({x:r.x+rnd(45,r.w-45),y:r.y+rnd(45,r.h-45),kind:'chest',r:16,opened:false});
+  if(Math.random()<.5)loot.push({x:r.x+rnd(40,r.w-40),y:r.y+rnd(40,r.h-40),kind:['coin','potion','gem'][ri(0,2)],r:11});
+ });
+ let far=rooms[rooms.length-1];
+ if(S.floor%3===0){boss=mkEnemy('boss',far.x+far.w/2,far.y+far.h/2);boss.hp=boss.max=260+S.floor*70;boss.r=38;boss.dmg=22+S.floor*2;enemies.push(boss);say('⚠️ BOSS FLOOR — Ember Warden guards the stairs!')}
+ else{let kr=rooms[ri(2,7)];loot.push({x:kr.x+kr.w/2,y:kr.y+kr.h/2,kind:'key',r:13});say('Floor '+S.floor+': find the 🔑, open the locked door, descend.')}
+ door={x:far.x+18,y:far.y+far.h/2-34,w:18,h:68,locked:S.floor%3!==0};
+ stairs={x:far.x+far.w-70,y:far.y+far.h/2,r:26};
+ save(false);updateHud();
+}
+function mkEnemy(type,x,y){let base={slime:{hp:34,sp:55,dmg:8,r:16,c:'#59d977',xp:12},bat:{hp:24,sp:105,dmg:7,r:13,c:'#9b7bff',xp:14},skeleton:{hp:58,sp:62,dmg:13,r:17,c:'#eee6d0',xp:22},cultist:{hp:46,sp:58,dmg:11,r:16,c:'#ff5d8f',xp:28},boss:{hp:300,sp:48,dmg:24,r:38,c:'#ff7a1a',xp:150}}[type];
+ return{type,x,y,vx:0,vy:0,hp:base.hp+S.floor*6,max:base.hp+S.floor*6,sp:base.sp,dmg:base.dmg,r:base.r,c:base.c,xp:base.xp,cd:rnd(.4,1.4),flash:0}}
+function newRun(){S=fresh();p={hp:100,max:100};gen();say('New run — good luck, delver.')}
+function cont(){try{let d=JSON.parse(localStorage.emberdeep);S=d.S;p={hp:d.p.hp,max:d.p.max};gen();say('Continued floor '+S.floor)}catch(e){newRun()}}
+function updateHud(){hud.innerHTML=['❤️ '+Math.ceil(p.hp)+'/'+p.max,'🏰 Floor '+S.floor,'⭐ Lv '+S.level+' XP '+S.xp,'🪙 '+S.gold,'🧪 '+S.potions+' (Q)','🔑 '+S.keys,'⚔️ '+S.weapon+' '+S.dmg,'🛡️ '+S.armor,'💀 '+S.kills,'🏆 Best '+Math.max(S.best,S.floor)].map(t=>'<span class="pill">'+t+'</span>').join('')}
+function collide(o){ // keep inside union of rooms/corridors
+ let inside=rooms.some(r=>o.x>r.x+o.r&&o.x<r.x+r.w-o.r&&o.y>r.y+o.r&&o.y<r.y+r.h-o.r);
+ if(inside)return false;
+ // corridors between adjacent room centers
+ for(let r of rooms){if(o.x>r.x+r.w-o.r&&o.x<r.x+r.w+70&&Math.abs(o.y-(r.y+r.h/2))<34)return false;if(o.y>r.y+r.h-o.r&&o.y<r.y+r.h+70&&Math.abs(o.x-(r.x+r.w/2))<34)return false}
+ return true;
+}
+function move(o,dx,dy){let ox=o.x,oy=o.y;o.x+=dx;if(collide(o))o.x=ox;o.y+=dy;if(collide(o))o.y=oy;
+ if(door&&door.locked&&o===p&&o.x+o.r>door.x&&o.x-o.r<door.x+door.w&&o.y>door.y&&o.y<door.y+door.h){o.x=ox;o.y=oy;if(S.keys>0){}else say('🔒 Locked — need a key (E near door with key)')}}
+function burst(x,y,c,n=14){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-160,160),vy:rnd(-160,160),life:rnd(.3,.8),c,r:rnd(2,5)})}
+function attack(){if(p.cd>0)return;p.cd=.32;let a=Math.atan2((mouse.y+cam.y)-p.y,(mouse.x+cam.x)-p.x);if(keys.act)a=p.face||0;
+ projs.push({x:p.x,y:p.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:7,dmg:S.dmg+rnd(-3,5),life:.55,friendly:true});beep(720,.05,'square',.03)}
+function hurt(d){if(p.inv>0)return;d=Math.max(1,d-S.armor);p.hp-=d;p.inv=.55;shake=7;burst(p.x,p.y,'#ff4444',10);beep(130,.12,'sawtooth',.05);if(p.hp<=0){say('💀 You fell on floor '+S.floor+'. Press New Run.');p.hp=0;save(false)}updateHud()}
+function gainXp(n){S.xp+=n;while(S.xp>=S.level*60){S.xp-=S.level*60;S.level++;p.max+=14;p.hp=Math.min(p.max,p.hp+35);S.dmg+=3;say('⭐ Level '+S.level+'! +HP +damage');beep(880,.15,'triangle',.06)}}
+function interact(){
+ if(door&&door.locked&&dist(p,{x:door.x,y:door.y+34})<70){if(S.keys>0){S.keys--;door.locked=false;say('🔓 Door opened!');beep(520,.12)}else say('Need a 🔑');updateHud();return}
+ for(let l of loot){if(dist(p,l)<48){openLoot(l);return}}
+ if(stairs&&dist(p,stairs)<48){if(door.locked){say('Stairs sealed by locked door')}else if(boss&&boss.hp>0){say('Slay the boss first!')}else{S.floor++;S.best=Math.max(S.best,S.floor);p.hp=Math.min(p.max,p.hp+22);gen();beep(660,.15,'triangle')} }
+}
+function openLoot(l){if(l.kind==='chest'&&!l.opened){l.opened=true;let g=ri(18,45)+S.floor*5;S.gold+=g;let roll=Math.random();
+ if(roll<.3){let names=['Flamebrand','Rune Axe','Star Dagger','Warden Mace','Void Bow'];S.weapon=names[ri(0,4)];S.dmg+=ri(3,7);say('🎁 Chest: '+g+' gold + '+S.weapon+' (dmg '+S.dmg+')')}
+ else if(roll<.55){S.armor+=1;say('🎁 Chest: '+g+' gold + armor '+S.armor)}
+ else{S.potions++;say('🎁 Chest: '+g+' gold + potion')}burst(l.x,l.y,'#ffd700',22);beep(990,.12,'triangle',.05)}
+ else if(l.kind==='coin'){l.got=true;S.gold+=ri(5,15);say('🪙 Gold '+S.gold)}
+ else if(l.kind==='gem'){l.got=true;S.gold+=35;say('💎 Gem +35 gold')}
+ else if(l.kind==='potion'){l.got=true;S.potions++;say('🧪 Potion +1')}
+ else if(l.kind==='key'){l.got=true;S.keys++;say('🔑 Key found! Head to far room door.')}
+ updateHud();save(false)}
+function step(dt){
+ if(paused||p.hp<=0)return;p.cd-=dt;p.inv-=dt;p.dash-=dt;
+ let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0),m=Math.hypot(dx,dy)||1,sp=keys.dash&&p.dash<=0?520:235;
+ if(keys.dash&&p.dash<=0&&(dx||dy)){p.dash=1.1;burst(p.x,p.y,'#7dd3fc',8);beep(300,.08)}
+ if(dx||dy)p.face=Math.atan2(dy,dx);
+ move(p,dx/m*sp*dt,dy/m*sp*dt);
+ if(mouse.down||keys.act)attack();
+ rooms.forEach(r=>{if(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)r.seen=true});
+ for(let e of enemies){if(e.hp<=0)continue;e.flash-=dt;e.cd-=dt;let d=dist(e,p);
+  if(d<430){let a=Math.atan2(p.y-e.y,p.x-e.x),wob=e.type==='bat'?Math.sin(performance.now()/120+e.x)*.7:0;
+   move(e,Math.cos(a+wob)*e.sp*dt,Math.sin(a+wob)*e.sp*dt);
+   if(e.type==='cultist'&&d>130&&d<360&&e.cd<=0){e.cd=1.7;projs.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:6,dmg:e.dmg,life:1.6,friendly:false})}
+   if(e.type==='boss'&&e.cd<=0){e.cd=e.hp<e.max/2?1.1:1.7;for(let i=-2;i<=2;i++){let aa=a+i*.22;projs.push({x:e.x,y:e.y,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,r:7,dmg:14,life:2,friendly:false})}say('🔥 Ember Warden unleashes fire!')}
+   if(d<e.r+p.r&&e.cd<=0){e.cd=.8;hurt(e.dmg)}}
+ }
+ for(let pr of projs){pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;
+  if(pr.friendly){for(let e of enemies){if(e.hp>0&&dist(pr,e)<pr.r+e.r){pr.life=0;e.hp-=pr.dmg;e.flash=.12;burst(e.x,e.y,e.c,8);beep(200,.05);
+   if(e.hp<=0){S.kills++;gainXp(e.xp);S.gold+=ri(3,12);burst(e.x,e.y,'#ffd700',24);say((e.type==='boss'?'👑 BOSS SLAIN! Stairs open!':'💀 '+e.type+' slain +'+e.xp+' XP'));if(e===boss){door.locked=false;S.gold+=150}save(false);updateHud()}}}}
+  else if(dist(pr,p)<pr.r+p.r){pr.life=0;hurt(pr.dmg)}}
+ projs=projs.filter(o=>o.life>0);parts.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;o.life-=dt});parts=parts.filter(o=>o.life>0);
+ cam.x=clamp(p.x-480,0,1440-960);cam.y=clamp(p.y-270,0,900-540);shake=Math.max(0,shake-dt*22);
+}
+function draw(){x.save();x.clearRect(0,0,960,540);if(shake)x.translate(rnd(-shake,shake),rnd(-shake,shake));x.translate(-cam.x,-cam.y);
+ x.fillStyle='#120b24';x.fillRect(cam.x,cam.y,960,540);
+ for(let r of rooms){x.fillStyle=r.seen?'#2a1b47':'#1b1233';x.fillRect(r.x,r.y,r.w,r.h);
+  x.strokeStyle='#6b3fa0';x.lineWidth=5;x.strokeRect(r.x,r.y,r.w,r.h);
+  x.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<8;i++)x.fillRect(r.x+((i*73+r.gx*31)%(r.w-30)),r.y+((i*97+r.gy*41)%(r.h-30)),26,8);
+  // torches
+  [[r.x+24,r.y+24],[r.x+r.w-24,r.y+24]].forEach(t=>{let g=x.createRadialGradient(t[0],t[1],2,t[0],t[1],75);g.addColorStop(0,'rgba(255,170,60,.55)');g.addColorStop(1,'rgba(255,120,0,0)');x.fillStyle=g;x.beginPath();x.arc(t[0],t[1],75,0,7);x.fill();x.font='20px serif';x.fillText('🔥',t[0]-10,t[1]+7)})}
+ if(stairs){x.font='42px serif';x.fillText(door.locked?'🔒':'🌀',stairs.x-21,stairs.y+15);x.fillStyle='#fff';x.font='bold 13px system-ui';x.fillText('STAIRS (E)',stairs.x-34,stairs.y+42)}
+ if(door){x.fillStyle=door.locked?'#8b5a2b':'rgba(120,80,40,.35)';x.fillRect(door.x,door.y,door.w,door.h);x.font='22px serif';x.fillText(door.locked?'🔒':'',door.x-3,door.y+42)}
+ for(let l of loot){if(l.got)continue;x.font='28px serif';let icon=l.kind==='chest'?(l.opened?'📭':'🎁'):l.kind==='key'?'🔑':l.kind==='potion'?'🧪':l.kind==='gem'?'💎':'🪙';x.fillText(icon,l.x-14,l.y+10+Math.sin(performance.now()/300+l.x)*3)}
+ for(let e of enemies){if(e.hp<=0)continue;x.fillStyle=e.flash>0?'#fff':e.c;x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fill();x.font=(e.r+8)+'px serif';x.fillText({slime:'🟢',bat:'🦇',skeleton:'💀',cultist:'🧙',boss:'👹'}[e.type],e.x-e.r,e.y+e.r*.7);
+  x.fillStyle='#000';x.fillRect(e.x-e.r,e.y-e.r-13,e.r*2,6);x.fillStyle=e.type==='boss'?'#ff5722':'#59d977';x.fillRect(e.x-e.r,e.y-e.r-13,e.r*2*clamp(e.hp/e.max,0,1),6);
+  if(e.type==='boss'){x.fillStyle='#fff';x.font='bold 14px system-ui';x.fillText('EMBER WARDEN',e.x-55,e.y-e.r-20)}}
+ for(let pr of projs){x.fillStyle=pr.friendly?'#ffd27a':'#ff5d8f';x.beginPath();x.arc(pr.x,pr.y,pr.r,0,7);x.fill()}
+ parts.forEach(o=>{x.globalAlpha=clamp(o.life,0,1);x.fillStyle=o.c;x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()});x.globalAlpha=1;
+ if(!(p.inv>0&&Math.floor(performance.now()/80)%2)){x.fillStyle='#ffb347';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.font='30px serif';x.fillText('🛡️',p.x-15,p.y+11)}
+ x.restore();
+ // minimap
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(812,12,136,104);rooms.forEach(r=>{x.fillStyle=r.seen?'#7c4dff':'#33254f';x.fillRect(818+r.gx*32,18+r.gy*32,27,27)});x.fillStyle='#ffd700';x.beginPath();x.arc(818+clamp(p.x/360,0,3.9)*32,18+clamp(p.y/300,0,2.9)*32,4,0,7);x.fill();
+ if(paused){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='bold 44px system-ui';x.fillText('PAUSED',390,280)}
+ if(p.hp<=0){x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,960,540);x.fillStyle='#ff6b6b';x.font='bold 46px system-ui';x.fillText('YOU DIED',365,260);x.fillStyle='#fff';x.font='20px system-ui';x.fillText('Floor '+S.floor+' • Gold '+S.gold+' • Kills '+S.kills+' — press New Run',300,305)}
+}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown',' '].includes(k))e.preventDefault();
+ keys.left=keys.left||k==='a'||k==='arrowleft';keys.right=keys.right||k==='d'||k==='arrowright';keys.up=keys.up||k==='w'||k==='arrowup';keys.down=keys.down||k==='s'||k==='arrowdown';
+ if(k===' ')keys.act=true;if(k==='shift')keys.dash=true;if(k==='e')interact();if(k==='p')paused=!paused;
+ if(k==='q'&&S.potions>0&&p.hp>0){S.potions--;p.hp=Math.min(p.max,p.hp+38);say('🧪 Healed');beep(760,.1,'triangle');updateHud()}});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k===' ')keys.act=false;if(k==='shift')keys.dash=false});
+cv.addEventListener('pointermove',e=>{let r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*960/r.width;mouse.y=(e.clientY-r.top)*540/r.height});
+cv.addEventListener('pointerdown',e=>{mouse.down=true;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>mouse.down=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='use')interact();else keys[k]=true});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointerleave',()=>keys[k]=false)});
+document.getElementById('new').onclick=newRun;document.getElementById('cont').onclick=cont;document.getElementById('save').onclick=()=>save(true);
+document.getElementById('mute').onclick=e=>{sound=!sound;e.target.textContent='Sound: '+(sound?'On':'Off')};
+S=fresh();p={hp:100,max:100};if(localStorage.emberdeep)cont();else gen();requestAnimationFrame(loop);
+</script></body></html>

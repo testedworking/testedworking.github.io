@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neon Bastion</title><style>body{margin:0;background:#070816;color:#e8f6ff;font-family:system-ui;text-align:center}canvas{background:#10122b;max-width:96vw;height:auto;border:2px solid #37e6ff;border-radius:10px;touch-action:none}button{background:#17204a;color:#fff;border:1px solid #37e6ff;border-radius:8px;padding:9px 13px;margin:4px;cursor:pointer}button.sel{background:#ff2e88}.hud{font-weight:700;margin:8px}</style></head><body><h1>🏰 NEON BASTION</h1><div class="hud" id="hud"></div><div><button data-t="0" class="sel">Blaster $50</button><button data-t="1">Frost $80</button><button data-t="2">Cannon $120</button><button id="wave">▶ Start Wave</button><button id="restart">Restart</button></div><canvas id="c" width="720" height="540"></canvas><p>Click a tile to build. Stop the swarm reaching the core on the right. Survive escalating waves!</p><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');const W=720,H=540,T=60;
+const path=[[0,2],[3,2],[3,6],[7,6],[7,2],[11,2]];let pathSet=new Set();
+for(let i=0;i<path.length-1;i++){let[a,b]=path[i],[c,d]=path[i+1];let dx=Math.sign(c-a),dy=Math.sign(d-b);let px=a,py=b;pathSet.add(px+','+py);while(px!=c||py!=d){px+=dx;py+=dy;pathSet.add(px+','+py)}}
+const types=[{n:'Blaster',cost:50,range:130,dmg:14,rate:28,col:'#37e6ff'},{n:'Frost',cost:80,range:120,dmg:5,rate:35,col:'#aef',slow:.45},{n:'Cannon',cost:120,range:150,dmg:45,rate:80,col:'#ffb020',splash:55}];
+let gold,lives,wave,score,towers,enemies,shots,spawn,spawnT,sel=0,running,over;
+function reset(){gold=220;lives=20;wave=0;score=0;towers=[];enemies=[];shots=[];spawn=0;running=false;over=false;upd()}
+function upd(){hud.textContent=`Gold ${gold} · Lives ${lives} · Wave ${wave} · Score ${score} · Enemies ${enemies.length+spawn}`}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel=+b.dataset.t;document.querySelectorAll('[data-t]').forEach(z=>z.classList.toggle('sel',z==b))});
+restart.onclick=reset;
+waveBtn=document.getElementById('wave');waveBtn.onclick=()=>{if(running||over)return;wave++;spawn=6+wave*3;spawnT=0;running=true;upd()};
+cv.onclick=e=>{let r=cv.getBoundingClientRect();let gx=Math.floor((e.clientX-r.left)/r.width*12),gy=Math.floor((e.clientY-r.top)/r.height*9);let t=types[sel];
+ if(pathSet.has(gx+','+gy)||towers.some(a=>a.gx==gx&&a.gy==gy)||gold<t.cost)return;gold-=t.cost;towers.push({gx,gy,x:gx*T+30,y:gy*T+30,type:sel,cd:0});upd()};
+function spawnEnemy(){let hp=35+wave*22+Math.random()*20;enemies.push({seg:0,px:-20,py:2*T+30,hp,max:hp,sp:1+wave*.07+Math.random()*.4,slow:0,reward:10+wave})}
+function step(){if(running&&spawn>0&&--spawnT<=0){spawnEnemy();spawn--;spawnT=Math.max(18,55-wave*3)}
+ enemies=enemies.filter(e=>{let target=path[e.seg+1];if(!target){lives--;return false}let tx=target[0]*T+30,ty=target[1]*T+30,dx=tx-e.px,dy=ty-e.py,d=Math.hypot(dx,dy),sp=e.sp*(e.slow>0?.45:1);if(e.slow>0)e.slow--;
+  if(d<sp){e.px=tx;e.py=ty;e.seg++;if(e.seg>=path.length-1){lives--;return false}}else{e.px+=dx/d*sp;e.py+=dy/d*sp}return e.hp>0});
+ towers.forEach(t=>{if(t.cd>0)t.cd--;let ty=types[t.type];let e=enemies.filter(e=>Math.hypot(e.px-t.x,e.py-t.y)<ty.range).sort((a,b)=>b.seg-a.seg)[0];
+  if(e&&t.cd<=0){t.cd=ty.rate;shots.push({x:t.x,y:t.y,e,dmg:ty.dmg,col:ty.col,slow:ty.slow,splash:ty.splash})}});
+ shots=shots.filter(s=>{if(!enemies.includes(s.e))return false;let dx=s.e.px-s.x,dy=s.e.py-s.y,d=Math.hypot(dx,dy);if(d<10){let hit=s.splash?enemies.filter(e=>Math.hypot(e.px-s.e.px,e.py-s.e.py)<s.splash):[s.e];hit.forEach(e=>{e.hp-=s.dmg;if(s.slow)e.slow=90;if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.reward;score+=e.reward*10}});return false}s.x+=dx/d*8;s.y+=dy/d*8;return true});
+ enemies=enemies.filter(e=>e.hp>0);
+ if(running&&spawn==0&&enemies.length==0){running=false;gold+=40+wave*5}
+ if(lives<=0)over=true;upd();draw();requestAnimationFrame(step)}
+function draw(){x.clearRect(0,0,W,H);for(let i=0;i<12;i++)for(let j=0;j<9;j++){x.fillStyle=pathSet.has(i+','+j)?'#2a2350':'#141736';x.fillRect(i*T+1,j*T+1,T-2,T-2)}
+ x.fillStyle='#ff2e88';x.beginPath();x.arc(690,150,24,0,7);x.fill();x.fillStyle='#fff';x.fillText('CORE',672,154);
+ towers.forEach(t=>{x.fillStyle=types[t.type].col;x.beginPath();x.arc(t.x,t.y,20,0,7);x.fill();x.fillStyle='#07101f';x.font='bold 18px system-ui';x.fillText(types[t.type].n[0],t.x-6,t.y+6)});
+ enemies.forEach(e=>{x.fillStyle='#ff4757';x.beginPath();x.arc(e.px,e.py,15,0,7);x.fill();x.fillStyle='#0f0';x.fillRect(e.px-15,e.py-22,30*Math.max(0,e.hp/e.max),4)});
+ shots.forEach(s=>{x.fillStyle=s.col;x.beginPath();x.arc(s.x,s.y,5,0,7);x.fill()});
+ if(over){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='bold 48px system-ui';x.fillText('BASTION FALLEN',170,260);x.font='24px system-ui';x.fillText('Score '+score+' — press Restart',240,310)}
+ if(!running&&!over){x.fillStyle='#fff';x.font='bold 22px system-ui';x.fillText(wave?'Wave cleared! Build, then Start Wave':'Build towers, then Start Wave',190,35)}}
+reset();step();
+</script></body></html>

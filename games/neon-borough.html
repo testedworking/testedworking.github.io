@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Borough — City Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:#07111f;color:#eaf4ff}
+header{padding:14px 20px;background:linear-gradient(90deg,#0b1d33,#132a4a,#25184d);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:30px;letter-spacing:.04em}h1 span{color:#ffd84d}.sub{color:#a9c4df;font-size:13px;margin-top:3px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#ffffff14;border:1px solid #ffffff24;border-radius:12px;padding:8px 11px;min-width:92px}.stat b{display:block;font-size:17px}.stat small{color:#a9c4df;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 285px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+.panel{background:#0d1e33;border:1px solid #203a59;border-radius:16px;padding:14px;box-shadow:0 12px 30px #0006}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.12em;color:#8fd8ff;margin:0 0 10px}
+.tool{width:100%;text-align:left;margin:0 0 8px;padding:10px;border-radius:12px;border:1px solid #294766;background:#122842;color:#eaf4ff;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center}
+.tool:hover{border-color:#ffd84d}.tool.active{background:#27456e;border-color:#ffd84d;box-shadow:0 0 0 2px #ffd84d33}.tool .ic{font-size:24px;text-align:center}.tool small{display:block;color:#a9c4df;margin-top:2px;line-height:1.25}.cost{color:#ffd84d;font-weight:700;font-size:12px;white-space:nowrap}
+canvas{width:100%;height:auto;display:block;border-radius:16px;background:#79b96a;border:1px solid #294766;cursor:crosshair;touch-action:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button.act{background:#1b3a5f;color:white;border:1px solid #35608f;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:650}button.act:hover{background:#27527f}button.gold{background:#8a6410;border-color:#ffd84d}
+#msg{min-height:42px;background:#081627;border-radius:10px;padding:10px;color:#cfe8ff;line-height:1.4;font-size:14px}
+.quest{background:#122842;border:1px solid #294766;border-radius:12px;padding:11px;margin-bottom:9px}.quest.done{opacity:.55;border-color:#3f9d63}.quest b{color:#ffd84d}.bar{height:8px;background:#07111f;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#35d0ff,#7dff8a)}
+.meter{display:grid;grid-template-columns:92px 1fr 42px;gap:8px;align-items:center;font-size:13px;margin:8px 0}.meter .bar{margin:0}
+ul{padding-left:18px;color:#c7daf0;line-height:1.55;font-size:13px}.tiny{font-size:12px;color:#91abc6;line-height:1.5}
+@media(max-width:1050px){main{grid-template-columns:210px 1fr}.right{grid-column:1/-1}}
+@media(max-width:700px){main{grid-template-columns:1fr}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{margin:0}}
+</style></head><body>
+<header><div><h1>NEON <span>BOROUGH</span></h1><div class="sub">Build roads, homes, jobs and power. Balance happiness, taxes and growth — one day at a time.</div></div>
+<div class="stats" id="stats"></div></header>
+<main>
+<section class="panel"><h2>Build</h2><div class="tools" id="tools"></div>
+<div class="tiny">Keys <b>1–9</b> select tools, <b>B</b> bulldoze, <b>Space</b> pause. Buildings work best beside roads. Factories create jobs but lower nearby happiness; parks and solar help.</div></section>
+<section><canvas id="game" width="840" height="600" aria-label="City building grid"></canvas>
+<div class="controls"><button class="act" id="pause">⏸ Pause</button><button class="act" id="speed">Speed ×1</button><button class="act gold" id="save">💾 Save city</button><button class="act" id="load">↩ Load</button><button class="act" id="new">New city</button><button class="act" id="sound">🔊 Sound on</button></div>
+<p id="msg"></p></section>
+<aside class="panel right"><h2>Mayor’s office</h2><div id="meters"></div><h2 style="margin-top:18px">Quests</h2><div id="quests"></div>
+<h2 style="margin-top:18px">How it works</h2><ul><li>Homes fill when powered, road-connected and happy.</li><li>Shops earn from population; factories employ citizens.</li><li>Taxes arrive daily. Upkeep is charged daily.</li><li>Reach population milestones to grow from Hamlet to Metropolis.</li><li>Your city auto-saves in this browser.</li></ul></aside>
+</main>
+<script>
+'use strict';
+const W=14,H=10,CELL=60,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const TYPES={
+ road:{name:'Road',icon:'🛣️',cost:10,up:0,power:0,desc:'Connects buildings'},
+ house:{name:'House',icon:'🏠',cost:60,up:1,power:1,cap:6,desc:'6 residents'},
+ apartment:{name:'Apartment',icon:'🏢',cost:160,up:4,power:4,cap:28,desc:'28 residents'},
+ shop:{name:'Shop',icon:'🛍️',cost:110,up:3,power:2,jobs:8,desc:'8 jobs, sales tax'},
+ factory:{name:'Factory',icon:'🏭',cost:190,up:6,power:6,jobs:24,desc:'24 jobs, pollution'},
+ park:{name:'Park',icon:'🌳',cost:45,up:1,power:0,desc:'+happiness nearby'},
+ power:{name:'Power Plant',icon:'⚡',cost:220,up:8,power:-55,desc:'+55 power'},
+ solar:{name:'Solar Farm',icon:'☀️',cost:150,up:2,power:-24,desc:'+24 clean power'},
+ school:{name:'School',icon:'🎓',cost:180,up:6,power:3,jobs:10,desc:'10 jobs, +happiness'},
+ bulldoze:{name:'Bulldoze',icon:'🧨',cost:5,up:0,power:0,desc:'Clear a tile'}
+};
+const ORDER=Object.keys(TYPES);
+let tool='road',paused=false,speed=1,sound=true,hover=null,lastDay=0,cars=[];
+let S=fresh();
+function fresh(){return{coins:850,day:1,pop:0,grid:Array(W*H).fill('empty'),claimed:[],level:1,built:0,earned:0}}
+const idx=(x,y)=>y*W+x,inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+function neighbors(x,y){return[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>inside(x+dx,y+dy)).map(([dx,dy])=>S.grid[idx(x+dx,y+dy)])}
+function near(x,y,type,r=2){let n=0;for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(inside(xx,yy)&&S.grid[idx(xx,yy)]===type)n++;return n}
+function metrics(){
+ let cap=0,jobs=0,powerCap=12,powerUse=0,upkeep=0,shops=0,factories=0,parks=0,schools=0,roads=0,homes=0;
+ S.grid.forEach((t,i)=>{if(t==='empty')return;const d=TYPES[t],x=i%W,y=(i/W)|0;upkeep+=d.up||0;
+  if(d.power<0)powerCap+=-d.power;else powerUse+=d.power||0;
+  if(d.cap&&neighbors(x,y).includes('road'))cap+=d.cap;
+  if(d.jobs)jobs+=d.jobs; if(t==='shop')shops++; if(t==='factory')factories++; if(t==='park')parks++; if(t==='school')schools++; if(t==='road')roads++; if(t==='house'||t==='apartment')homes++;});
+ let powered=powerUse<=powerCap;
+ let happiness=62+Math.min(22,parks*5+schools*6)-Math.min(24,factories*6)-(powered?0:25)+(jobs>=S.pop*.35?8:-8);
+ happiness=Math.max(5,Math.min(100,Math.round(happiness)));
+ let employment=S.pop?Math.min(100,Math.round(jobs/Math.max(1,S.pop*.45)*100)):100;
+ let income=Math.round(S.pop*.22+shops*Math.min(28,S.pop*.18)+factories*16);
+ return{cap,jobs,powerCap,powerUse,powered,upkeep,shops,factories,parks,schools,roads,homes,happiness,employment,income,net:income-upkeep};
+}
+const QUESTS=[
+ {id:'roads',title:'Lay the foundations',text:'Build 8 road tiles',goal:()=>metrics().roads,target:8,reward:80},
+ {id:'homes',title:'First neighbours',text:'Reach 20 population',goal:()=>Math.floor(S.pop),target:20,reward:120},
+ {id:'jobs',title:'Open for business',text:'Create 30 jobs',goal:()=>metrics().jobs,target:30,reward:180},
+ {id:'happy',title:'A place to love',text:'Reach 75 happiness with 50+ pop',goal:()=>S.pop>=50?metrics().happiness:0,target:75,reward:220},
+ {id:'town',title:'Growing town',text:'Reach 150 population',goal:()=>Math.floor(S.pop),target:150,reward:350},
+ {id:'clean',title:'Clean energy',text:'Build 3 solar farms',goal:()=>S.grid.filter(t=>t==='solar').length,target:3,reward:300},
+ {id:'city',title:'City lights',text:'Reach 350 population',goal:()=>Math.floor(S.pop),target:350,reward:700},
+ {id:'metro',title:'Metropolis',text:'Reach 650 population',goal:()=>Math.floor(S.pop),target:650,reward:1500}];
+function levelName(){return S.pop>=650?'Metropolis':S.pop>=350?'City':S.pop>=150?'Town':S.pop>=50?'Village':'Hamlet'}
+function msg(t){document.getElementById('msg').textContent=t}
+function beep(f=660){if(!sound)return;try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.14);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function renderTools(){document.getElementById('tools').innerHTML=ORDER.map((k,i)=>{const d=TYPES[k];return`<button class="tool ${tool===k?'active':''}" data-tool="${k}"><span class="ic">${d.icon}</span><span><b>${i<9?i+1+'. ':''}${d.name}</b><small>${d.desc}${d.up?' · upkeep '+d.up+'/day':''}</small></span><span class="cost">◉${d.cost}</span></button>`}).join('');
+ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;renderTools();beep(520)});}
+function renderUI(){const m=metrics();
+ const stats=[['Coins','◉ '+Math.floor(S.coins)],['Day',S.day],['Population',Math.floor(S.pop)+' / '+m.cap],['Jobs',m.jobs],['Power',m.powerUse+' / '+m.powerCap],['Net / day',(m.net>=0?'+':'')+m.net],['Rank',levelName()]];
+ document.getElementById('stats').innerHTML=stats.map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+ const meters=[['Happiness',m.happiness],['Employment',m.employment],['Power',m.powerCap?Math.min(100,m.powerUse/m.powerCap*100):0]];
+ document.getElementById('meters').innerHTML=meters.map(([k,v])=>`<div class="meter"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><b>${Math.round(v)}%</b></div>`).join('')+
+ `<p class="tiny">Taxes & sales <b>+◉${m.income}/day</b> · upkeep <b>−◉${m.upkeep}/day</b>${m.powered?'':'<br><b style="color:#ff9b9b">⚠ Power shortage: growth and happiness reduced.</b>'}</p>`;
+ document.getElementById('quests').innerHTML=QUESTS.map(q=>{const v=Math.min(q.target,q.goal()),done=S.claimed.includes(q.id);return`<div class="quest ${done?'done':''}"><b>${done?'✓ ':''}${q.title}</b><div class="tiny">${q.text} · reward ◉${q.reward}</div><div class="bar"><i style="width:${v/q.target*100}%"></i></div><small>${v} / ${q.target}</small></div>`}).join('');}
+function seeded(x,y,n){let v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v)}
+function drawTile(x,y,t,time){const px=x*CELL,py=y*CELL;
+ ctx.fillStyle=(x+y)%2?'#7fbc68':'#74b25f';ctx.fillRect(px,py,CELL,CELL);
+ ctx.strokeStyle='#00000018';ctx.strokeRect(px+.5,py+.5,CELL-1,CELL-1);
+ // grass speckles
+ ctx.fillStyle='#ffffff22';for(let i=0;i<4;i++)ctx.fillRect(px+6+seeded(x,y,i)*48,py+6+seeded(y,x,i+9)*48,3,2);
+ if(t==='empty')return;
+ if(t==='road'){ctx.fillStyle='#39424e';ctx.fillRect(px,py+14,CELL,32);ctx.fillRect(px+14,py,32,CELL);ctx.strokeStyle='#ffd84d';ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(px,py+30);ctx.lineTo(px+CELL,py+30);ctx.moveTo(px+30,py);ctx.lineTo(px+30,py+CELL);ctx.stroke();ctx.setLineDash([]);return}
+ if(t==='park'){ctx.fillStyle='#4f9d55';ctx.fillRect(px+4,py+4,52,52);for(let i=0;i<5;i++){const tx=px+12+seeded(x,y,i)*36,ty=py+14+seeded(y,x,i)*32;ctx.fillStyle='#6b4a2b';ctx.fillRect(tx-2,ty+5,4,9);ctx.fillStyle=i%2?'#1f7a3d':'#2e9e4f';ctx.beginPath();ctx.arc(tx,ty,10,0,7);ctx.fill()}ctx.fillStyle='#ffe3f1';ctx.fillRect(px+10,py+46,5,5);ctx.fillRect(px+43,py+12,5,5);return}
+ if(t==='solar'){ctx.fillStyle='#24466e';for(let r=0;r<3;r++)for(let c=0;c<3;c++){ctx.fillRect(px+7+c*17,py+8+r*16,14,11);ctx.strokeStyle='#7dd7ff';ctx.strokeRect(px+7+c*17,py+8+r*16,14,11)}return}
+ const conf={house:['#f2c078','#b84a39',34,28],apartment:['#8fb7d9','#355d82',42,46],shop:['#ffd166','#8a5aa6',44,34],factory:['#a8b0b8','#5d6872',46,36],power:['#d9d3c5','#c0392b',44,40],school:['#f6e3b4','#3d7ea6',46,36]}[t];
+ if(!conf)return;const[body,roof,w,h]=conf,bx=px+(CELL-w)/2,by=py+CELL-h-5;
+ ctx.fillStyle='#0003';ctx.fillRect(bx+4,by+h-2,w,6);ctx.fillStyle=body;ctx.fillRect(bx,by,w,h);
+ ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(bx-4,by+3);ctx.lineTo(bx+w/2,by-11);ctx.lineTo(bx+w+4,by+3);ctx.closePath();ctx.fill();
+ // windows
+ for(let r=0;r<Math.floor(h/13);r++)for(let c=0;c<Math.floor(w/13);c++){ctx.fillStyle=seeded(x+c,y+r,time/4000|0)>.35?'#fff3a6':'#33566e';ctx.fillRect(bx+6+c*13,by+7+r*13,7,8)}
+ ctx.fillStyle='#4a3428';ctx.fillRect(px+26,py+43,9,13);
+ if(t==='factory'||t==='power'){ctx.fillStyle='#666';ctx.fillRect(px+40,py+4,9,24);ctx.fillStyle='#ffffff88';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(px+44+Math.sin(time/500+i)*3,py+2-i*7,5+i*2,0,7);ctx.fill()}}
+ if(t==='shop'){ctx.fillStyle='#ff5d8f';ctx.fillRect(bx,by+12,w,8)}
+ if(t==='school'){ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.fillText('ABC',px+18,py+22)}
+}
+function draw(time){ctx.clearRect(0,0,840,600);for(let y=0;y<H;y++)for(let x=0;x<W;x++)drawTile(x,y,S.grid[idx(x,y)],time);
+ // cars on roads
+ cars=cars.filter(c=>inside(c.x,c.y)&&S.grid[idx(c.x,c.y)]==='road');
+ if(cars.length<14&&Math.random()<.08){const roads=[];S.grid.forEach((t,i)=>{if(t==='road')roads.push(i)});if(roads.length){const i=roads[Math.random()*roads.length|0];cars.push({x:i%W,y:(i/W)|0,dx:1,dy:0,p:Math.random(),col:['#ff5964','#ffd84d','#35d0ff','#fff'][Math.random()*4|0]})}}
+ cars.forEach(c=>{c.p+=.012*speed;if(c.p>=1){c.p=0;const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>inside(c.x+dx,c.y+dy)&&S.grid[idx(c.x+dx,c.y+dy)]==='road');if(opts.length){const[dx,dy]=opts[Math.random()*opts.length|0];c.x+=dx;c.y+=dy;c.dx=dx;c.dy=dy}}ctx.fillStyle=c.col;const cx=c.x*CELL+30+c.dx*(c.p-.5)*44,cy=c.y*CELL+30+c.dy*(c.p-.5)*44;ctx.fillRect(cx-8,cy-5,16,10);ctx.fillStyle='#17324d';ctx.fillRect(cx-4,cy-3,8,6)});
+ if(hover){ctx.strokeStyle=S.coins>=TYPES[tool].cost?'#ffd84d':'#ff5964';ctx.lineWidth=3;ctx.strokeRect(hover.x*CELL+2,hover.y*CELL+2,CELL-4,CELL-4);ctx.lineWidth=1}
+ requestAnimationFrame(draw)}
+function place(x,y){const i=idx(x,y),cur=S.grid[i],d=TYPES[tool];
+ if(tool==='bulldoze'){if(cur==='empty')return msg('Nothing to bulldoze there.');if(S.coins<d.cost)return msg('Not enough coins.');S.coins-=d.cost;S.grid[i]='empty';msg('Tile cleared.');beep(180);after();return}
+ if(cur!=='empty')return msg('That tile is occupied — bulldoze it first.');
+ if(S.coins<d.cost)return msg(`Need ◉${d.cost} for ${d.name}. Grow population or complete quests.`);
+ S.coins-=d.cost;S.grid[i]=tool;S.built++;beep(tool==='road'?440:740);
+ msg(`${d.name} built.${d.cap&&!neighbors(x,y).includes('road')?' ⚠ It needs an adjacent road before residents move in.':''}`);after()}
+function after(){checkQuests();renderUI();save(false)}
+function checkQuests(){QUESTS.forEach(q=>{if(!S.claimed.includes(q.id)&&q.goal()>=q.target){S.claimed.push(q.id);S.coins+=q.reward;msg(`🏆 Quest complete: ${q.title} (+◉${q.reward})`);beep(980)}})}
+function tickDay(){const m=metrics();S.day++;S.coins+=m.net;S.earned+=Math.max(0,m.income);
+ let target=m.cap*(m.happiness/100)*(m.powered?1:.45);
+ if(m.jobs<S.pop*.25)target*=.82;
+ S.pop+= (target-S.pop)*.22; if(S.pop<0)S.pop=0;
+ if(Math.random()<.10){const ev=[['🎉 Street festival! +◉60',60],['🚧 Road repairs −◉35',-35],['🌱 Green grant +◉90',90],['📈 New families are looking at Neon Borough.',0]][Math.random()*4|0];S.coins+=ev[1];msg(ev[0])}
+ if(S.coins<0){S.coins=0;msg('⚠ Treasury empty — upkeep paused growth. Build shops/factories or reduce upkeep.')}
+ checkQuests();renderUI();save(false)}
+function save(announce=true){try{localStorage.setItem('neon-borough-save',JSON.stringify(S));if(announce)msg('💾 City saved in this browser.')}catch(e){if(announce)msg('Save unavailable in this browser.')}}
+function load(){try{const raw=localStorage.getItem('neon-borough-save');if(!raw)return msg('No saved city found.');const data=JSON.parse(raw);if(!Array.isArray(data.grid)||data.grid.length!==W*H)throw 0;S=data;renderUI();msg('↩ Saved city loaded.')}catch(e){msg('Saved city could not be loaded.')}}
+function pos(e){const r=canvas.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return inside(x,y)?{x,y}:null}
+let painting=false;
+canvas.addEventListener('pointerdown',e=>{const p=pos(e);if(p){painting=true;place(p.x,p.y)}});
+canvas.addEventListener('pointermove',e=>{hover=pos(e);if(painting&&hover&&(tool==='road'||tool==='bulldoze'))place(hover.x,hover.y)});
+addEventListener('pointerup',()=>painting=false);canvas.addEventListener('pointerleave',()=>hover=null);
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Resume':'⏸ Pause'};
+document.getElementById('speed').onclick=e=>{speed=speed===1?2:speed===2?4:1;e.target.textContent='Speed ×'+speed};
+document.getElementById('save').onclick=()=>save(true);document.getElementById('load').onclick=load;
+document.getElementById('new').onclick=()=>{if(confirm('Start a new city? Your saved city will be replaced.')){S=fresh();cars=[];renderUI();save(false);msg('New city founded with ◉850. Start with roads, houses and power.')}};
+document.getElementById('sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊 Sound on':'🔇 Sound off'};
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9'){tool=ORDER[+e.key-1];renderTools()}else if(e.key.toLowerCase()==='b'){tool='bulldoze';renderTools()}else if(e.key===' '){e.preventDefault();document.getElementById('pause').click()}});
+setInterval(()=>{if(!paused)tickDay()},2200);
+try{const raw=localStorage.getItem('neon-borough-save');if(raw){const d=JSON.parse(raw);if(Array.isArray(d.grid)&&d.grid.length===W*H)S=d}}catch(e){}
+renderTools();renderUI();msg('Welcome, Mayor. Lay roads first, add houses beside them, then shops, jobs and power. Complete quests for grants.');
+requestAnimationFrame(draw);
+</script></body></html>

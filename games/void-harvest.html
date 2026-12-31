@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Void Harvest</title><style>body{margin:0;background:#0a0618;color:#f3eaff;font-family:system-ui;text-align:center}canvas{background:#150b31;max-width:96vw;height:auto;border:2px solid #b26bff;border-radius:10px;touch-action:none}button{background:#24104d;color:#fff;border:1px solid #b26bff;border-radius:8px;padding:9px 12px;margin:4px;cursor:pointer}.hud{font-weight:700;margin:8px}</style></head><body><h1>🌌 VOID HARVEST</h1><div class="hud" id="hud"></div><div><button id="dmg"></button><button id="auto"></button><button id="heal"></button><button id="restart">New Run</button></div><canvas id="c" width="720" height="540"></canvas><p>Idle-roguelike: click / tap the void beast to strike. Drones auto-attack. Each floor is harder; choose upgrades, survive, harvest shards. Death keeps your best floor.</p><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let shards,floor,pow,drones,hp,maxhp,enemy,last=0,shake=0,best=+localStorage.getItem('vhbest')||0;
+function newEnemy(){let hpE=Math.floor(30*Math.pow(1.55,floor-1));enemy={hp:hpE,max:hpE,dps:1+floor*1.2,reward:8+floor*4,name:['Void Mite','Star Eater','Null Hound','Gravity Wraith','Event Horizon'][Math.min(4,Math.floor((floor-1)/3))] } }
+function reset(){shards=0;floor=1;pow=5;drones=0;maxhp=100;hp=100;newEnemy();upd()}
+function costs(){return{d:Math.floor(20*Math.pow(1.6,pow-5)),a:30+drones*35,h:25}}
+function upd(){let c=costs();hud.textContent=`Floor ${floor} · Shards ${shards} · HP ${Math.ceil(hp)}/${maxhp} · Power ${pow} · Drones ${drones} · Best floor ${best}`;
+ dmg.textContent=`⚔ Power +2 (${c.d})`;auto.textContent=`🤖 Drone (${c.a})`;heal.textContent=`💜 Heal 40 (${c.h})`}
+dmg.onclick=()=>{let c=costs().d;if(shards>=c){shards-=c;pow+=2;upd()}};
+auto.onclick=()=>{let c=costs().a;if(shards>=c){shards-=c;drones++;upd()}};
+heal.onclick=()=>{let c=costs().h;if(shards>=c&&hp<maxhp){shards-=c;hp=Math.min(maxhp,hp+40);upd()}};
+restart.onclick=reset;
+function hit(amount){enemy.hp-=amount;shake=6;if(enemy.hp<=0){shards+=enemy.reward;floor++;best=Math.max(best,floor);localStorage.setItem('vhbest',best);hp=Math.min(maxhp,hp+8);newEnemy()}upd()}
+cv.onclick=()=>hit(pow);
+function step(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(drones)enemy.hp-=drones*3*dt;if(enemy.hp<=0)hit(0);hp-=enemy.dps*dt;
+ if(hp<=0){alert('The void claims you on floor '+floor+'. Best floor '+best);reset()}
+ if(shake>0)shake--;draw();requestAnimationFrame(step)}
+function draw(){x.clearRect(0,0,720,540);for(let i=0;i<90;i++){x.fillStyle=i%3?'#6d5cff':'#fff';x.fillRect((i*97)%720,(i*57)%540,2,2)}
+ let sx=shake?(Math.random()-.5)*shake:0,cx=360+sx,cy=250+Math.sin(Date.now()/400)*10;
+ x.fillStyle='#7b2ff7';x.beginPath();x.arc(cx,cy,105,0,7);x.fill();x.fillStyle='#1a0533';x.beginPath();x.arc(cx,cy,68,0,7);x.fill();
+ x.fillStyle='#ff2e88';x.beginPath();x.arc(cx-32,cy-15,13,0,7);x.arc(cx+32,cy-15,13,0,7);x.fill();
+ x.strokeStyle='#e8d8ff';x.lineWidth=5;x.beginPath();x.arc(cx,cy+28,38,.15*Math.PI,.85*Math.PI);x.stroke();
+ for(let i=0;i<drones;i++){let a=Date.now()/700+i*6.28/Math.max(1,drones);x.fillStyle='#37e6ff';x.beginPath();x.arc(360+Math.cos(a)*170,250+Math.sin(a)*130,13,0,7);x.fill()}
+ x.fillStyle='#fff';x.font='bold 30px system-ui';x.textAlign='center';x.fillText(enemy.name+' · Floor '+floor,360,55);
+ x.fillStyle='#331';x.fillRect(160,75,400,22);x.fillStyle='#ff2e88';x.fillRect(160,75,400*Math.max(0,enemy.hp/enemy.max),22);
+ x.fillStyle='#fff';x.font='18px system-ui';x.fillText(Math.ceil(enemy.hp)+' / '+enemy.max+' HP — click to strike!',360,500)}
+reset();requestAnimationFrame(step);
+</script></body></html>
