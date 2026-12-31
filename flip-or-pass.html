@@ -73,11 +73,11 @@
       <input id="customRate" type="number" min="0" step="0.01" value="13.6" disabled>
     </div>
     <div>
-      <label for="target">Minimum profit you want</label>
-      <input id="target" type="number" min="0" step="0.01" value="10">
+      <label for="target">Minimum profit you want ($ floor)</label>
+      <input id="target" type="number" min="0" step="0.01" value="20">
     </div>
     <div>
-      <label for="marginTarget">Minimum profit margin you want (%)</label>
+      <label for="marginTarget">Minimum ROI on total cost you want (%)</label>
       <input id="marginTarget" type="number" min="0" step="0.01" value="50">
     </div>
   </div>
@@ -91,7 +91,8 @@
       <tr><td>Per-order fee</td><td id="orderFee">—</td></tr>
       <tr><td>Your costs</td><td id="costs">—</td></tr>
       <tr><td><strong>Profit</strong></td><td id="profit"><strong>—</strong></td></tr>
-      <tr><td>Profit margin on what you spent</td><td id="margin">—</td></tr>
+      <tr><td>ROI on what you spent</td><td id="margin">—</td></tr>
+      <tr><td>Net margin on sale price</td><td id="netMargin">—</td></tr>
       <tr><td>Highest buy price that still hits your targets</td><td id="maxBuy">—</td></tr>
     </table>
   </div>
@@ -100,6 +101,11 @@
     <p class="note">Fee defaults follow eBay's US rates as reported in December 2026: 13.6% of the item price plus shipping the buyer pays plus sales tax, plus $0.30 per order of $10 or less and $0.40 above $10. Rates change, and other marketplaces charge differently, so check the fee on your own sale. This is an estimate, not a guarantee of profit.</p>
     <p class="note">Want the checklist, listing templates, and trade tools that go with this?</p>
     <a class="cta" href="https://payhip.com/b/gbKtp">Reseller Bundle, $29</a>
+  </div>
+  <div class="card">
+    <p class="note"><strong>Why the rule looks like this (researched Dec 31, 2026).</strong> Our old rule — net profit at least 50% of total cost — is a 50% ROI, which is a ~33% net margin. That sits inside the healthy 20–35% net-margin range for eBay resellers, so the percentage was legitimate; what it missed was scale. On small items, time per transaction dominates, so experienced resellers demand much more (around 3× cost, or a 40–50% margin) <em>and</em> a minimum dollar profit, often $10–$15 after costs. On larger items a 25% net margin is a common floor. So the calculator now requires both: <strong>smaller buys — 50% ROI and at least $20 net; buys of $100+ total cost — 25% net margin and at least $40 net.</strong> A $6-cost item flipping for $9 profit is 150% ROI and still not worth your afternoon; a $120 console netting $45 at 27% margin is.</p>
+    <p class="note">Sources: <a href="https://blog.pricexpoint.com/blog/minimum-profit-margin-reselling">PriceXPoint, “Minimum Profit Margin for Reselling”</a> (20% net floor, 20–35% healthy, tiered 50%/30%/25% by price); <a href="https://cluzy.app/blog/reseller-profit-margin-calculator">Cluzy, “Reseller Profit Margin Calculator”</a> (40–50% margin plus $10–$15 minimum profit; margin vs markup); <a href="https://preownedmarketplace.com/how-to-flip-pre-owned-items-for-profit">PreOwned Marketplace reseller guide</a> (~3× cost on small items, 50% gross margin on larger); <a href="https://finalvaluefees.com/guides/ebay-video-game-console-fees">FinalValueFees eBay video-game fee guide</a> and <a href="https://seller-margin.com/en/blog/ebay-fees-2026/">Seller-Margin eBay fees 2026</a> (13.6% final value fee + $0.40/order, checked Dec 2026). Rules of thumb, not guarantees — your time, return rate and sell-through speed decide the real floor.</p>
+    <p class="note">Disagree with the thresholds? <a href="feedback.html">Tell us on the feedback form</a> — especially if you flip controllers and your numbers say otherwise.</p>
   </div>
 </main>
 <script>
@@ -157,9 +163,13 @@ function calc() {
   $("margin").textContent = (margin * 100).toFixed(1) + "%";
   $("maxBuy").textContent = maxBuy > 0 ? money(maxBuy) : "$0.00";
 
+  $("netMargin").textContent = (beforeTax > 0 ? (profit / beforeTax * 100).toFixed(1) : "0.0") + "%";
   const v = $("verdict");
-  if (profit >= target && margin >= marginTarget) {
-    v.textContent = "Flip";
+  const bigBuy = spent >= 100;
+  const clears = bigBuy ? (beforeTax > 0 && profit / beforeTax >= 0.25 && profit >= Math.max(target, 40))
+                        : (profit >= target && margin >= marginTarget);
+  if (clears) {
+    v.textContent = bigBuy ? "Flip (big-buy rule: 25% margin + $40)" : "Flip (50% ROI + $20 floor)";
     v.className = "verdict flip";
   } else if (profit > 0) {
     v.textContent = "Thin margin";

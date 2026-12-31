@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback — Tested &amp; Working</title><meta name="description" content="Tell Tested & Working what broke, what you loved, and what to build next. Bug reports, game ideas, shirt requests, reseller-tool wishes.">
+<link rel="canonical" href="https://testedworking.github.io/feedback.html">
+<meta property="og:title" content="Feedback — Tested &amp; Working"><meta property="og:description" content="Bug reports, game ideas, shirt requests — tell the workshop what to fix and build next."><meta property="og:url" content="https://testedworking.github.io/feedback.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:760px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+.sub{color:#aab6d8;max-width:680px}label{display:block;font-weight:700;margin:20px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#0d1430;color:#eef2ff;font:inherit}
+textarea{min-height:150px;resize:vertical}.stars{display:flex;gap:8px}.stars button{font-size:30px;background:transparent;border:0;cursor:pointer;color:#46538a;padding:2px}
+.stars button.on{color:#ffc933}.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:14px 28px;border-radius:999px;border:0;cursor:pointer;font-size:16px;margin:22px 10px 0 0}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.note{color:#7e8db4;font-size:14px;margin-top:16px}footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#shop">Shop</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap"><h1>Tell the <span class="a">workshop</span> <span class="c">what's next</span></h1>
+<p class="sub">A button that does nothing, a level that's too easy, a shirt you wish existed, a reseller tool you need — this is where it goes. Real playtest notes are how Neon Bastion got harder and how every game here keeps improving. Fill this in and send it; it lands in our public workshop log where fixes get tracked.</p>
+<label for="kind">What is this about?</label>
+<select id="kind"><option>Bug report — something broke</option><option>Game feedback — difficulty, controls, fun</option><option>New game idea</option><option>Shirt / design request</option><option>Reseller tool request</option><option>Shop / order question</option><option>Just saying hi</option></select>
+<label for="where">Which game, product or page? (optional)</label>
+<input id="where" type="text" placeholder="e.g. Neon Bastion, wave 7 — or the Reseller Bundle">
+<label>How was it?</label>
+<div class="stars" id="stars" role="radiogroup" aria-label="Star rating"></div>
+<label for="msg">Your message</label>
+<textarea id="msg" placeholder="What happened? What did you expect? What should we build or fix next? The more specific, the faster it ships."></textarea>
+<label for="contact">Name or handle (optional, shown publicly with your message)</label>
+<input id="contact" type="text" placeholder="e.g. PlayerTwo from Ohio">
+<div><button class="btn" id="send" type="button">Send feedback →</button><button class="btn ghost" id="copy" type="button">Copy instead</button></div>
+<p class="note" id="status">Sending opens our workshop log on GitHub with your message pre-filled — press “Submit new issue” there and it's in. A free GitHub account is needed to submit; “Copy instead” lets you paste it anywhere else. Please don't include passwords, payment details or anything private — the log is public.</p>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a></footer>
+<script>
+let rating=0;const stars=document.getElementById('stars');
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' star'+(i>1?'s':''));b.onclick=()=>{rating=i;[...stars.children].forEach((s,j)=>s.classList.toggle('on',j<i));};stars.appendChild(b);}
+function build(){const kind=document.getElementById('kind').value,where=document.getElementById('where').value.trim(),
+ msg=document.getElementById('msg').value.trim(),contact=document.getElementById('contact').value.trim();
+ const title='['+kind.split(' —')[0]+'] '+(where||'Hub feedback');
+ const body=['**Type:** '+kind,where?'**Where:** '+where:'',rating?'**Rating:** '+'★'.repeat(rating)+'☆'.repeat(5-rating):'','',msg||'(no message written)','',contact?'— '+contact:'','_Sent from the Tested & Working hub feedback form._'].filter(Boolean).join('\n');
+ return{title,body};}
+document.getElementById('send').onclick=()=>{const{title,body}=build();
+ if(!document.getElementById('msg').value.trim()){document.getElementById('status').textContent='Write a line or two first — even “wave 7 is too easy” helps.';document.getElementById('msg').focus();return;}
+ window.open('https://github.com/testedworking/testedworking.github.io/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener');
+ document.getElementById('status').textContent='Opened the workshop log with your message pre-filled — press “Submit new issue” there to finish sending. Thank you!';};
+document.getElementById('copy').onclick=async()=>{const{title,body}=build();
+ try{await navigator.clipboard.writeText(title+'\n\n'+body);document.getElementById('status').textContent='Copied! Paste it wherever you like.';}
+ catch(e){document.getElementById('status').textContent='Copy was blocked by your browser — select your message text and copy it manually.';}};
+</script></body></html>
