@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controller Test Bench — Free Stick Drift &amp; Button Tester | Tested &amp; Working</title>
+<meta name="description" content="Plug in any controller and test it free in your browser: stick drift readout, every button, analog triggers, vibration, and an honest A–D grade you can copy into a listing.">
+<link rel="canonical" href="https://testedworking.github.io/bench.html">
+<meta property="og:title" content="Controller Test Bench — free stick drift &amp; button tester">
+<meta property="og:description" content="Test sticks, buttons, triggers and rumble in your browser and get an honest A–D grade. No download, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/bench.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:900px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}.sub{color:#aab6d8;max-width:720px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:18px 0}
+#status{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.stickbox{text-align:center}.stick{position:relative;width:190px;height:190px;margin:10px auto;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:radial-gradient(circle,#131c42 0,#0a0f28 70%)}
+.stick .dead{position:absolute;left:50%;top:50%;width:38px;height:38px;border:1px dashed rgba(45,212,238,.6);border-radius:50%;transform:translate(-50%,-50%)}
+.stick .dot{position:absolute;width:26px;height:26px;border-radius:50%;background:#ffc933;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 14px rgba(255,201,51,.7)}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;color:#aab6d8}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.pad{font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#7e8db4}
+.pad.on{background:#ffc933;color:#171106;border-color:#ffc933;font-weight:700}.pad.seen{color:#2dd4ee;border-color:rgba(45,212,238,.6)}
+.bar{height:16px;border-radius:8px;background:#131c42;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2dd4ee,#ffc933)}
+.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:14px 28px;border-radius:999px;border:0;cursor:pointer;font-size:16px;margin:14px 10px 0 0;text-decoration:none}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+#grade{font-family:'Chakra Petch',sans-serif;font-size:64px;line-height:1;color:#ffc933}
+.note{color:#7e8db4;font-size:14px}footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+ol li{margin:6px 0}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="bench.html">Test Bench</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#shop">Shop</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>The controller <span class="a">test bench</span></h1>
+<p class="sub">This is the same check we run before calling anything “tested &amp; working”: sticks at rest, every button, analog triggers, rumble. Plug in a controller (USB or Bluetooth), press any button so your browser sees it, and work through the bench. Nothing is uploaded — it all runs on this page.</p>
+<div class="card"><div id="status">🎮 Waiting for a controller… connect one and press any button.</div></div>
+<div class="grid">
+<div class="card stickbox"><h2>Left stick</h2><div class="stick"><div class="dead"></div><div class="dot" id="dotL"></div></div>
+<div class="mono" id="readL">x 0.00 · y 0.00</div><div class="mono" id="driftL">resting drift: — (leave it alone for 2s)</div></div>
+<div class="card stickbox"><h2>Right stick</h2><div class="stick"><div class="dead"></div><div class="dot" id="dotR"></div></div>
+<div class="mono" id="readR">x 0.00 · y 0.00</div><div class="mono" id="driftR">resting drift: — (leave it alone for 2s)</div></div>
+</div>
+<div class="card"><h2>Buttons</h2><p class="sub">Press every button once. Amber = pressed right now, cyan outline = seen working. Labels follow the standard mapping; your pad may name them differently.</p>
+<div class="btns" id="btns"></div></div>
+<div class="card"><h2>Analog triggers</h2>
+<div class="mono">LT / L2 <span id="ltv">0%</span></div><div class="bar"><i id="lt"></i></div>
+<div class="mono">RT / R2 <span id="rtv">0%</span></div><div class="bar"><i id="rt"></i></div>
+<button class="btn ghost" id="rumble" type="button">Test rumble</button>
+<span class="note" id="rumbleNote"></span></div>
+<div class="card"><h2>Bench grade</h2>
+<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div id="grade">—</div>
+<p class="sub" id="gradeWhy" style="margin:0">Connect a controller and run the checks; the grade updates live. A = no meaningful drift, everything seen working. We grade honestly — a C that says so outsells an A that lies.</p></div>
+<button class="btn" id="copy" type="button">Copy bench report</button>
+<a class="btn ghost" href="guides/controller-testing.html">How we grade A–D</a>
+<p class="note" id="copyNote">Selling tested gear? Paste the report into your listing — buyers pay more for proof. The full grading + pricing workflow is in our <a href="https://payhip.com/b/R0M5P?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v16">Controller Testing &amp; Grading Checklist</a>.</p></div>
+<h2>How to run it like we do</h2>
+<ol>
+<li><strong>Rest test first.</strong> Hands off for two seconds. Resting drift under 0.10 is healthy; 0.10–0.20 is “mention it in the listing”; over 0.20 will move characters on its own.</li>
+<li><strong>Full circles.</strong> Roll each stick slowly around the rim — the dot should trace the edge smoothly, no flat spots or jumps.</li>
+<li><strong>Every button, twice.</strong> Once slow, once fast. Sticky or double-firing buttons show up here.</li>
+<li><strong>Triggers slow.</strong> Squeeze gently — the bar should climb smoothly, not jump from 0 to 100.</li>
+<li><strong>Then play.</strong> Numbers lie less after five minutes in a real game. <a href="games/index.html">Our 13 free games</a> are a decent road test — Starlight Salvage will find drift fast.</li>
+</ol>
+<p class="note">Works with most USB/Bluetooth pads in Chrome, Edge and Firefox. Safari support varies. Some retro adapters report buttons in a different order — the “seen working” check still counts them.</p>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a></footer>
+<script>
+const LABELS=['A / Cross','B / Circle','X / Square','Y / Triangle','LB / L1','RB / R1','LT / L2','RT / R2','Back / Share','Start / Options','L3','R3','D-Up','D-Down','D-Left','D-Right','Home'];
+const btnsEl=document.getElementById('btns'),pads=[];
+LABELS.forEach(l=>{const s=document.createElement('span');s.className='pad';s.textContent=l;btnsEl.appendChild(s);pads.push(s);});
+const seen=new Set();let padId='',restL=null,restR=null,restSince=0,lastMove=performance.now(),rumbleOk=null;
+const $=id=>document.getElementById(id);
+function fmt(v){return (v>=0?' ':'')+v.toFixed(2);}
+function driftWord(d){return d<0.10?'healthy':d<0.20?'mention it in the listing':'will drift in games';}
+function grade(){
+  if(!padId)return['—','Connect a controller and run the checks; the grade updates live.'];
+  const d=Math.max(restL||0,restR||0),missed=LABELS.length-seen.size;
+  if(restL===null||restR===null)return['…','Hands off the sticks for two seconds so the bench can measure resting drift.'];
+  let g='A',why='No meaningful drift and everything seen working. List it proud.';
+  if(d>=0.20||missed>=5){g='D';why='Serious drift or several dead inputs — parts/repair territory. Say so plainly.';}
+  else if(d>=0.10||missed>=2){g='C';why='Usable, but drift or missing inputs a buyer will notice. Price and describe it as a C.';}
+  else if(d>=0.05||missed>=1){g='B';why='Light wear only. A fair B beats an optimistic A every time.';}
+  return[g,why+' (worst resting drift '+d.toFixed(2)+', '+seen.size+'/'+LABELS.length+' buttons seen)'];
+}
+function poll(){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  let gp=null;for(const g of gps){if(g&&g.connected){gp=g;break;}}
+  if(gp){
+    if(gp.id!==padId){padId=gp.id;seen.clear();restL=restR=null;
+      $('status').textContent='🎮 Connected: '+gp.id.slice(0,90);}
+    const ax=gp.axes||[],lx=ax[0]||0,ly=ax[1]||0,rx=ax[2]||0,ry=ax[3]||0;
+    $('dotL').style.left=(50+lx*44)+'%';$('dotL').style.top=(50+ly*44)+'%';
+    $('dotR').style.left=(50+rx*44)+'%';$('dotR').style.top=(50+ry*44)+'%';
+    $('readL').textContent='x '+fmt(lx)+' · y '+fmt(ly);
+    $('readR').textContent='x '+fmt(rx)+' · y '+fmt(ry);
+    const magL=Math.hypot(lx,ly),magR=Math.hypot(rx,ry),now=performance.now();
+    if(magL>0.35||magR>0.35){lastMove=now;restSince=0;}
+    else if(now-lastMove>2000){ // hands-off window: record worst resting offset
+      if(restL===null||magL>restL)restL=magL;
+      if(restR===null||magR>restR)restR=magR;
+      $('driftL').textContent='resting drift: '+restL.toFixed(2)+' — '+driftWord(restL);
+      $('driftR').textContent='resting drift: '+restR.toFixed(2)+' — '+driftWord(restR);
+    }
+    (gp.buttons||[]).forEach((b,i)=>{if(i>=pads.length)return;
+      pads[i].classList.toggle('on',!!b.pressed);
+      if(b.pressed){seen.add(i);pads[i].classList.add('seen');}});
+    const lt=gp.buttons[6]?gp.buttons[6].value:0,rt=gp.buttons[7]?gp.buttons[7].value:0;
+    $('lt').style.width=(lt*100)+'%';$('rt').style.width=(rt*100)+'%';
+    $('ltv').textContent=Math.round(lt*100)+'%';$('rtv').textContent=Math.round(rt*100)+'%';
+    const[g,why]=grade();$('grade').textContent=g;$('gradeWhy').textContent=why;
+  }
+  requestAnimationFrame(poll);
+}
+addEventListener('gamepadconnected',e=>{$('status').textContent='🎮 Connected: '+e.gamepad.id.slice(0,90);});
+addEventListener('gamepaddisconnected',()=>{padId='';$('status').textContent='🎮 Controller disconnected — reconnect and press any button.';});
+$('rumble').onclick=async()=>{
+  const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;
+  for(const g of gps){if(g&&g.connected){gp=g;break;}}
+  if(!gp){$('rumbleNote').textContent=' Connect a controller first.';return;}
+  if(gp.vibrationActuator&&gp.vibrationActuator.playEffect){
+    try{await gp.vibrationActuator.playEffect('dual-rumble',{duration:600,strongMagnitude:0.8,weakMagnitude:0.4});
+      rumbleOk=true;$('rumbleNote').textContent=' Rumble fired — did you feel both motors?';}
+    catch(e){rumbleOk=false;$('rumbleNote').textContent=' Rumble call failed on this pad/browser.';}
+  }else{rumbleOk=false;$('rumbleNote').textContent=' This browser/pad does not expose rumble here — test it in a game.';}
+};
+$('copy').onclick=async()=>{
+  const[g,why]=grade();
+  const lines=['Tested & Working — Controller Test Bench report',
+    'Controller: '+(padId||'(none connected)'),
+    'Left stick resting drift: '+(restL===null?'not measured':restL.toFixed(2)+' ('+driftWord(restL)+')'),
+    'Right stick resting drift: '+(restR===null?'not measured':restR.toFixed(2)+' ('+driftWord(restR)+')'),
+    'Buttons seen working: '+seen.size+'/'+LABELS.length+(seen.size<LABELS.length?' (not seen: '+LABELS.filter((_,i)=>!seen.has(i)).join(', ')+')':''),
+    'Rumble: '+(rumbleOk===null?'not tested':rumbleOk?'fired':'not available here'),
+    'Bench grade: '+g+' — '+why,
+    'Tested free at https://testedworking.github.io/bench.html'];
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copyNote').textContent='Copied! Paste it into your listing or notes.';}
+  catch(e){$('copyNote').textContent='Copy was blocked by your browser — the grade and drift numbers above are the report.';}
+};
+poll();
+</script></body></html>
