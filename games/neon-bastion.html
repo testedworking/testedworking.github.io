@@ -6,6 +6,10 @@ h1{margin:6px}.hud{font-weight:800;margin:8px;font-size:17px}
 button{background:#17204a;color:#fff;border:1px solid #37e6ff;border-radius:8px;padding:8px 11px;margin:3px;cursor:pointer;font-weight:700}
 button.sel{background:#ff2e88}button:disabled{opacity:.38;cursor:not-allowed}
 button.spell{border-color:#c77dff;background:#2a1450}button.spell.ready{box-shadow:0 0 12px #c77dff}
+#wave{font-size:17px;padding:11px 18px;transition:transform .08s,box-shadow .15s}
+#wave.ready{box-shadow:0 0 16px #37e6ff;animation:twPulse 1.1s ease-in-out infinite}
+#wave.clicked{transform:scale(.93);box-shadow:0 0 26px #ffe600}
+@keyframes twPulse{50%{box-shadow:0 0 4px #37e6ff}}
 .wrap{position:relative;width:min(720px,96vw);margin:0 auto}canvas{background:#10122b;width:100%;height:auto;border:2px solid #37e6ff;border-radius:10px;touch-action:none}
 #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,8,22,.9);border-radius:10px;padding:20px}
 #overlay h2{margin:0;font-size:34px}#overlay p{max-width:560px;line-height:1.5;margin:0}
@@ -76,7 +80,7 @@ function showTips(){const off=localStorage.getItem('neonBastionTipsOff')==='1';
  $('tipbar').style.display=off?'none':'block';if(!off)$('tip').textContent='💡 '+TIPS[tipIdx%TIPS.length];}
 $('tipNext').onclick=()=>{tipIdx++;showTips()};
 $('tipOff').onclick=()=>{localStorage.setItem('neonBastionTipsOff','1');showTips()};
-function reset(){gold=240;lives=20;wave=0;score=0;towers=[];enemies=[];shots=[];spawn=0;running=false;over=false;
+function reset(){gold=260;lives=20;wave=0;score=0;towers=[];enemies=[];shots=[];spawn=0;running=false;over=false;
  sel=0;selTower=null;moving=null;spellCd=SPELLS.map(()=>0);redeploy=false;inventory=[];placingInv=null;fx=[];
  setMap(0);buildButtons();upd();selPanel();}
 function unlocked(t){return wave+1>=t.unlock}
@@ -93,13 +97,16 @@ function buildButtons(){
    showBanner(`📦 Click a free tile off the path to place your Lv${it.lv} ${t.n} — free!`)};$('weapons').appendChild(b)});
  $('spells').innerHTML='';SPELLS.forEach((s,i)=>{const b=document.createElement('button');
   const ready=unlocked(s)&&spellCd[i]<=0;b.className='spell'+(ready?' ready':'');
-  b.disabled=spellCd[i]>0; // locked/no-enemy casts stay clickable so they can explain themselves
+  b.disabled=false; b.setAttribute('aria-disabled', spellCd[i]>0?'true':'false'); // never silently disabled: cast() explains locked/recharging/no-enemy
   b.textContent=!unlocked(s)?`🔒 ${s.icon} ${s.n} (wave ${s.unlock})`:
    spellCd[i]>0?`${s.icon} ${s.n} (${Math.ceil(spellCd[i]/60)}s)`:`${s.icon} ${s.n} — cast!`;
   b.title=s.desc+' · unlimited range';b.onclick=()=>cast(i);$('spells').appendChild(b)});}
 function upd(){$('hud').textContent=`💰 ${gold} · ❤️ ${lives} · 🌊 Wave ${wave} · ⭐ ${score} · 👾 ${enemies.length+spawn} · 🗺️ ${MAPS[mapIdx].name} · Best wave ${best}`;
- $('wave').disabled=over;
- $('wave').textContent=over?'💀 Bastion fallen':running?`🌊 Wave ${wave} running — ${enemies.length+spawn} enemies left`:
+ const wb=$('wave'); wb.disabled=false; // Next Wave is NEVER disabled: a click always responds and explains itself
+ wb.classList.toggle('ready', started&&!running&&!over);
+ wb.setAttribute('aria-disabled', (running||over)?'true':'false');
+ wb.title=over?'The bastion has fallen — click for restart guidance':running?`Wave ${wave} is running — click for status`:`Start wave ${wave+1}`;
+ wb.textContent=over?'💀 Bastion fallen — click for restart help':running?`🌊 Wave ${wave} running — ${enemies.length+spawn} left (click for status)`:
   redeploy?`▶ Done redeploying — Start Wave ${wave+1}`:`▶ Start Wave ${wave+1}`;}
 function selPanel(){const p=$('selpanel');
  if(moving){p.innerHTML=`🚚 Moving <b>${TYPES[moving.type].n}</b> Lv${moving.lv} — click a free tile off the path${redeploy?' (FREE redeploy: move it as often as you like)':' (its one free move)'}. <button onclick="cancelMove()">Cancel</button>`;return}
@@ -178,11 +185,12 @@ function startWave(){
  if(next>1&&(next-1)%5===0&&mapIdx!==block%MAPS.length){enterRedeploy(block);return} // safety net
  redeploy=false;placingInv=null;moving=null;wave=next;
  if(wave>best){best=wave;localStorage.setItem('neonBastionBest',best)}
- spawn=7+wave*2;spawnT=0;running=true;
+ spawn=8+Math.ceil(wave*2.6);spawnT=0;running=true; // v12 harder: ~26% more enemies per wave
  showBanner(`🌊 Wave ${wave} incoming on ${MAPS[mapIdx].name} — ${spawn} enemies!`);
  buildButtons();upd();selPanel();}
 window.startWave=startWave;
-$('wave').onclick=startWave;
+$('wave').onclick=()=>{const wb=$('wave');wb.classList.remove('clicked');void wb.offsetWidth;wb.classList.add('clicked');
+ setTimeout(()=>wb.classList.remove('clicked'),180);startWave();};
 function tileAt(e){const r=cv.getBoundingClientRect();
  return{gx:Math.floor((e.clientX-r.left)/r.width*COLS),gy:Math.floor((e.clientY-r.top)/r.height*ROWS)}}
 cv.onpointermove=e=>{hover=tileAt(e)};
@@ -211,12 +219,12 @@ cv.onclick=e=>{if(!started||over){if(over)showBanner('💀 The bastion has falle
  gold-=t.cost;const tw={gx,gy,x:gx*T+30,y:gy*T+30,type:sel,cd:0,lv:1,moved:false};
  towers.push(tw);selTower=tw;buildButtons();upd();selPanel()};
 function spawnEnemy(){const block=Math.floor((wave-1)/5),inBlock=(wave-1)%5;
- const sp=(0.62+inBlock*0.24+block*0.16)*(0.9+Math.random()*0.25);
- const hp=(34+wave*20)*(1+block*0.35)+Math.random()*18;
- const p0=pathPts[0];enemies.push({seg:0,px:-20,py:p0[1]*T+30,hp,max:hp,sp,slow:0,frozen:0,burn:0,burnDps:0,reward:9+wave});}
+ const sp=(0.79+inBlock*0.30+block*0.20)*(0.9+Math.random()*0.25); // v12: ~27% faster
+ const hp=(44+wave*26)*(1+block*0.45)+Math.random()*18; // v12: ~30% more HP
+ const p0=pathPts[0];enemies.push({seg:0,px:-20,py:p0[1]*T+30,hp,max:hp,sp,slow:0,frozen:0,burn:0,burnDps:0,reward:11+wave,wob:Math.random()*6.28});}
 function damage(e,d){e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.reward;score+=e.reward*10}}
 function tick(){
- if(running&&spawn>0&&--spawnT<=0){spawnEnemy();spawn--;spawnT=Math.max(16,52-wave*2)}
+ if(running&&spawn>0&&--spawnT<=0){spawnEnemy();spawn--;spawnT=Math.max(13,44-wave*2)} // v12: tighter spawn cadence
  enemies=enemies.filter(e=>{
   if(e.burn>0){e.burn--;damage(e,e.burnDps/60)}
   if(e.hp<=0)return false;
@@ -243,14 +251,18 @@ function tick(){
  enemies=enemies.filter(e=>e.hp>0);
  let becameReady=false;spellCd=spellCd.map(c=>{if(c===1)becameReady=true;return c>0?c-1:0});
  frame++;if(becameReady||(frame%30===0&&(running||spellCd.some(c=>c>0))))buildButtons();
- if(running&&spawn===0&&enemies.length===0){running=false;const bonus=40+wave*5;gold+=bonus;
+ if(running&&spawn===0&&enemies.length===0){running=false;const bonus=50+wave*6;gold+=bonus;
   if(wave%5===0){showBanner(`✅ Wave ${wave} cleared! +$${bonus} bonus`,6000);enterRedeploy(Math.floor(wave/5));}
   else{showBanner(`✅ Wave ${wave} cleared! +$${bonus} bonus — build/upgrade, then ▶ Start Wave ${wave+1}`,6000);
    buildButtons();selPanel();}}
  if(lives<=0&&!over){over=true;showBanner(`💀 BASTION FALLEN on wave ${wave} — press Restart to defend again`,9000)}
  upd();}
 function draw(){const m=MAPS[mapIdx];x.clearRect(0,0,W,H);
- for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){x.fillStyle=pathSet.has(i+','+j)?m.path:m.bg;x.fillRect(i*T+1,j*T+1,T-2,T-2)}
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){x.fillStyle=pathSet.has(i+','+j)?m.path:m.bg;x.fillRect(i*T+1,j*T+1,T-2,T-2);
+  if(!pathSet.has(i+','+j)&&(i*7+j*13)%9===0){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(i*T+28,j*T+28,4,4)}} // circuit sparkle
+ x.strokeStyle=m.edge;x.globalAlpha=.5;x.lineWidth=3;x.beginPath(); // glowing path spine
+ pathPts.forEach((p,k)=>{const px=p[0]*T+30,py=p[1]*T+30;k?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+ x.globalAlpha=1;x.lineWidth=1;
  const end=pathPts[pathPts.length-1],cx=end[0]*T+30,cy=end[1]*T+30;
  x.fillStyle='#ff2e88';x.beginPath();x.arc(cx,cy,24,0,7);x.fill();
  x.fillStyle='#fff';x.font='bold 12px system-ui';x.fillText('CORE',cx-16,cy+4);
@@ -263,13 +275,30 @@ function draw(){const m=MAPS[mapIdx];x.clearRect(0,0,W,H);
   else if(!occupied){const t=TYPES[sel];preview(hx,hy,t.tiles,t.col,unlocked(t)&&gold>=t.cost&&!pathSet.has(hover.gx+','+hover.gy));
    x.globalAlpha=.55;x.fillStyle=t.col;x.beginPath();x.arc(hx,hy,20,0,7);x.fill();x.globalAlpha=1}}
  if(selTower&&!moving)preview(selTower.x,selTower.y,TYPES[selTower.type].tiles,TYPES[selTower.type].col,true);
- towers.forEach(t=>{const ty=TYPES[t.type];x.fillStyle=ty.col;x.beginPath();x.arc(t.x,t.y,20,0,7);x.fill();
+ towers.forEach(t=>{const ty=TYPES[t.type];
+  x.fillStyle='#0b0e26';x.beginPath();x.arc(t.x,t.y,25,0,7);x.fill(); // armoured base plate
+  x.strokeStyle=ty.col;x.lineWidth=2;x.stroke();x.lineWidth=1;
+  x.fillStyle='#cfe9ff';for(let k=0;k<4;k++){const a=k*1.571+.785;x.beginPath();x.arc(t.x+Math.cos(a)*21,t.y+Math.sin(a)*21,2.2,0,7);x.fill()} // rivets
+  x.fillStyle=ty.col;x.beginPath();x.arc(t.x,t.y,20,0,7);x.fill();
+  for(let k=0;k<t.lv;k++){x.fillStyle='#ffe600';x.beginPath();x.arc(t.x-12+k*6,t.y+24,2.4,0,7);x.fill()} // level pips
   if(t===selTower){x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.lineWidth=1}
   x.fillStyle='#07101f';x.font='bold 17px system-ui';x.fillText(ty.icon,t.x-11,t.y+6);
   if(t.lv>1){x.fillStyle='#ffe600';x.font='bold 12px system-ui';x.fillText('Lv'+t.lv,t.x-11,t.y+34)}});
- enemies.forEach(e=>{x.fillStyle=e.frozen>0?'#aef3ff':e.burn>0?'#ff8c42':'#ff4757';
-  x.beginPath();x.arc(e.px,e.py,15,0,7);x.fill();
-  x.fillStyle='#0f0';x.fillRect(e.px-15,e.py-22,30*Math.max(0,e.hp/e.max),4)});
+ enemies.forEach(e=>{const bob=Math.sin(frame*.35+(e.wob||0))*2,ey=e.py+bob;
+  x.strokeStyle='#7a1020';x.lineWidth=3;x.beginPath(); // animated legs
+  x.moveTo(e.px-8,ey+11);x.lineTo(e.px-11,ey+18+Math.sin(frame*.6+(e.wob||0))*3);
+  x.moveTo(e.px+8,ey+11);x.lineTo(e.px+11,ey+18-Math.sin(frame*.6+(e.wob||0))*3);x.stroke();x.lineWidth=1;
+  x.fillStyle=e.frozen>0?'#aef3ff':e.burn>0?'#ff8c42':'#ff4757'; // horned body
+  x.beginPath();x.moveTo(e.px-13,ey-8);x.lineTo(e.px-19,ey-20);x.lineTo(e.px-5,ey-14);
+  x.moveTo(e.px+13,ey-8);x.lineTo(e.px+19,ey-20);x.lineTo(e.px+5,ey-14);x.fill();
+  x.beginPath();x.arc(e.px,ey,15,0,7);x.fill();
+  x.fillStyle='#2b0a12';x.beginPath();x.arc(e.px,ey+3,9,0,7);x.fill(); // face plate
+  x.fillStyle=e.frozen>0?'#dff8ff':'#ffe600'; // glowing eyes
+  x.beginPath();x.arc(e.px-4,ey,2.6,0,7);x.arc(e.px+4,ey,2.6,0,7);x.fill();
+  x.strokeStyle='#ffe600';x.beginPath();x.moveTo(e.px-5,ey+7);x.lineTo(e.px-2,ey+4);x.lineTo(e.px+1,ey+7);x.lineTo(e.px+4,ey+4);x.stroke(); // jagged mouth
+  if(e.max>420){x.strokeStyle='rgba(199,125,255,.85)';x.lineWidth=2;x.beginPath();x.arc(e.px,ey,20,frame*.05,frame*.05+4.4);x.stroke();x.lineWidth=1} // tank shield ring
+  x.fillStyle='#300';x.fillRect(e.px-15,e.py-26,30,5);
+  x.fillStyle='#0f0';x.fillRect(e.px-15,e.py-26,30*Math.max(0,e.hp/e.max),5)});
  shots.forEach(s=>{x.fillStyle=s.col;x.beginPath();x.arc(s.x,s.y,5,0,7);x.fill()});
  fx.forEach(f=>{const k=f.t/f.ttl;x.globalAlpha=1-k;
   if(f.kind==='ring'){x.strokeStyle=f.col;x.lineWidth=4;x.beginPath();
@@ -290,4 +319,63 @@ function draw(){const m=MAPS[mapIdx];x.clearRect(0,0,W,H);
 function step(){if(started&&!over)for(let i=0;i<speedMul;i++)tick();
  fx=fx.filter(f=>++f.t<f.ttl);draw();requestAnimationFrame(step)}
 showTips();reset();step();
-</script></body></html>
+</script>
+<!-- Tested & Working v12: shared chiptune + SFX + persistent mute + mascot figure (no person/stock imagery) -->
+<style>
+#twMute{position:fixed;top:10px;right:10px;z-index:99999;display:flex;align-items:center;gap:6px;
+ background:rgba(10,14,34,.92);color:#ffe9a8;border:2px solid #ffc933;border-radius:999px;
+ padding:6px 12px 6px 7px;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#twMute:hover{filter:brightness(1.2)}#twMute svg{animation:twBob 1.6s ease-in-out infinite}
+@keyframes twBob{50%{transform:translateY(-2px)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.5;
+ background:radial-gradient(circle at 12% 18%,rgba(55,230,255,.07),transparent 26%),
+ radial-gradient(circle at 88% 82%,rgba(255,46,136,.06),transparent 26%),
+ repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.05) 3px 4px)}
+</style>
+<button id="twMute" type="button" aria-label="Toggle game music and sound effects"></button>
+<script>
+(function(){'use strict';
+var CFG={"root": 233, "step": 165, "seed": 13, "music": 1},KEY='tw-muted',muted=false;
+try{muted=localStorage.getItem(KEY)==='1'}catch(e){}
+var AC=null,master=null,stepI=0,timer=null,lastSfx=0;
+var SCALE=[0,3,5,7,10,12,15],PAT=[];
+for(var i=0;i<32;i++){var v=(CFG.seed*(i+3)*2654435761)>>>0;PAT.push(v%5===0?-1:SCALE[v%SCALE.length])}
+var btn=document.getElementById('twMute');
+var BOT='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#ffc933"/><rect x="10.8" y="2.5" width="2.4" height="4.5" fill="#37e6ff"/><circle cx="12" cy="2.4" r="1.8" fill="#ff2e88"/><circle cx="9" cy="12" r="1.9" fill="#171106"/><circle cx="15" cy="12" r="1.9" fill="#171106"/><rect x="8.5" y="15.6" width="7" height="1.8" rx=".9" fill="#171106"/></svg>';
+function label(){btn.innerHTML=BOT+'<span>'+(muted?'🔇 Sound off':'🔊 Sound on')+'</span>';
+ btn.setAttribute('aria-pressed',muted?'true':'false');btn.title=muted?'Unmute music + SFX':'Mute music + SFX'}
+function ctx(){if(!AC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+ AC=new A();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,dur,type,vol,when){if(muted||!ctx())return;var t=AC.currentTime+(when||0);
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;
+ g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+function musicStep(){if(muted||!CFG.music)return;var n=PAT[stepI%32];
+ if(n>=0)tone(CFG.root*Math.pow(2,n/12),CFG.step/1000*.92,'square',.026);
+ if(stepI%4===0)tone(CFG.root/2*Math.pow(2,[0,0,-4,-2][(stepI>>3)%4]/12),CFG.step/1000*3.4,'triangle',.05);
+ if(stepI%8===4)tone(CFG.root*4,0.05,'square',.008);stepI++}
+function startMusic(){if(timer||muted||!CFG.music)return;ctx();musicStep();
+ timer=setInterval(musicStep,CFG.step)}
+function sfx(kind){var now=Date.now();if(now-lastSfx<70)return;lastSfx=now;
+ if(kind==='big'){tone(CFG.root*2,.12,'square',.05);tone(CFG.root*3,.16,'square',.045,.07)}
+ else if(kind==='key')tone(CFG.root*1.5,.05,'triangle',.022);
+ else tone(CFG.root*2.4,.06,'square',.032)}
+function syncExisting(){ // keep a game's own sound toggle in step with ours, by its label
+ var ids=['muteBtn','mute','sound'];for(var k=0;k<ids.length;k++){var el=document.getElementById(ids[k]);
+  if(el&&el!==btn){var t=(el.textContent||'').toLowerCase();
+   if(muted&&/on/.test(t)&&!/off/.test(t))el.click();
+   else if(!muted&&(/off/.test(t)||/muted/.test(t)))el.click();break}}}
+btn.addEventListener('click',function(){muted=!muted;
+ try{localStorage.setItem(KEY,muted?'1':'0')}catch(e){}label();syncExisting();
+ if(!muted){startMusic();sfx('big')}});
+document.addEventListener('pointerdown',function(e){
+ if(e.target!==btn&&!btn.contains(e.target)){startMusic();
+  sfx(e.target.closest&&e.target.closest('button')?'click':'key')}},true);
+document.addEventListener('keydown',function(e){
+ if(/^(Arrow|Key[WASD]|Space)/.test(e.code||'')){startMusic();sfx('key')}},true);
+label();if(muted)syncExisting();
+window.TWAudio={sfx:sfx,isMuted:function(){return muted},config:CFG};
+})();
+</script>
+</body></html>

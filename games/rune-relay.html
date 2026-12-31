@@ -675,4 +675,63 @@ updateMute();updateHUD();
 window.RuneRelay={findMatchesInGrid,possibleMovesInGrid,LEVELS,RUNES,
   getState:()=>({state,score,movesLeft,level:levelIdx+1,best})};
 </script>
+
+<!-- Tested & Working v12: shared chiptune + SFX + persistent mute + mascot figure (no person/stock imagery) -->
+<style>
+#twMute{position:fixed;top:10px;right:10px;z-index:99999;display:flex;align-items:center;gap:6px;
+ background:rgba(10,14,34,.92);color:#ffe9a8;border:2px solid #ffc933;border-radius:999px;
+ padding:6px 12px 6px 7px;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#twMute:hover{filter:brightness(1.2)}#twMute svg{animation:twBob 1.6s ease-in-out infinite}
+@keyframes twBob{50%{transform:translateY(-2px)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.5;
+ background:radial-gradient(circle at 12% 18%,rgba(55,230,255,.07),transparent 26%),
+ radial-gradient(circle at 88% 82%,rgba(255,46,136,.06),transparent 26%),
+ repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.05) 3px 4px)}
+</style>
+<button id="twMute" type="button" aria-label="Toggle game music and sound effects"></button>
+<script>
+(function(){'use strict';
+var CFG={"root": 277, "step": 180, "seed": 19, "music": 1},KEY='tw-muted',muted=false;
+try{muted=localStorage.getItem(KEY)==='1'}catch(e){}
+var AC=null,master=null,stepI=0,timer=null,lastSfx=0;
+var SCALE=[0,3,5,7,10,12,15],PAT=[];
+for(var i=0;i<32;i++){var v=(CFG.seed*(i+3)*2654435761)>>>0;PAT.push(v%5===0?-1:SCALE[v%SCALE.length])}
+var btn=document.getElementById('twMute');
+var BOT='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#ffc933"/><rect x="10.8" y="2.5" width="2.4" height="4.5" fill="#37e6ff"/><circle cx="12" cy="2.4" r="1.8" fill="#ff2e88"/><circle cx="9" cy="12" r="1.9" fill="#171106"/><circle cx="15" cy="12" r="1.9" fill="#171106"/><rect x="8.5" y="15.6" width="7" height="1.8" rx=".9" fill="#171106"/></svg>';
+function label(){btn.innerHTML=BOT+'<span>'+(muted?'🔇 Sound off':'🔊 Sound on')+'</span>';
+ btn.setAttribute('aria-pressed',muted?'true':'false');btn.title=muted?'Unmute music + SFX':'Mute music + SFX'}
+function ctx(){if(!AC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+ AC=new A();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,dur,type,vol,when){if(muted||!ctx())return;var t=AC.currentTime+(when||0);
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;
+ g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+function musicStep(){if(muted||!CFG.music)return;var n=PAT[stepI%32];
+ if(n>=0)tone(CFG.root*Math.pow(2,n/12),CFG.step/1000*.92,'square',.026);
+ if(stepI%4===0)tone(CFG.root/2*Math.pow(2,[0,0,-4,-2][(stepI>>3)%4]/12),CFG.step/1000*3.4,'triangle',.05);
+ if(stepI%8===4)tone(CFG.root*4,0.05,'square',.008);stepI++}
+function startMusic(){if(timer||muted||!CFG.music)return;ctx();musicStep();
+ timer=setInterval(musicStep,CFG.step)}
+function sfx(kind){var now=Date.now();if(now-lastSfx<70)return;lastSfx=now;
+ if(kind==='big'){tone(CFG.root*2,.12,'square',.05);tone(CFG.root*3,.16,'square',.045,.07)}
+ else if(kind==='key')tone(CFG.root*1.5,.05,'triangle',.022);
+ else tone(CFG.root*2.4,.06,'square',.032)}
+function syncExisting(){ // keep a game's own sound toggle in step with ours, by its label
+ var ids=['muteBtn','mute','sound'];for(var k=0;k<ids.length;k++){var el=document.getElementById(ids[k]);
+  if(el&&el!==btn){var t=(el.textContent||'').toLowerCase();
+   if(muted&&/on/.test(t)&&!/off/.test(t))el.click();
+   else if(!muted&&(/off/.test(t)||/muted/.test(t)))el.click();break}}}
+btn.addEventListener('click',function(){muted=!muted;
+ try{localStorage.setItem(KEY,muted?'1':'0')}catch(e){}label();syncExisting();
+ if(!muted){startMusic();sfx('big')}});
+document.addEventListener('pointerdown',function(e){
+ if(e.target!==btn&&!btn.contains(e.target)){startMusic();
+  sfx(e.target.closest&&e.target.closest('button')?'click':'key')}},true);
+document.addEventListener('keydown',function(e){
+ if(/^(Arrow|Key[WASD]|Space)/.test(e.code||'')){startMusic();sfx('key')}},true);
+label();if(muted)syncExisting();
+window.TWAudio={sfx:sfx,isMuted:function(){return muted},config:CFG};
+})();
+</script>
 </body></html>
