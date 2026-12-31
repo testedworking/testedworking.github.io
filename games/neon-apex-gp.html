@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 <div class="tgroup"><button class="tbtn" data-k="down">▼</button><button class="tbtn" data-k="nitro">⚡</button><button class="tbtn" data-k="up">▲</button></div></div>
 <div class="panel" id="menu"><div class="card">
 <div class="pill">TESTED &amp; WORKING ARCADE</div><h1>Neon <span>Apex GP</span></h1>
-<p class="sub">Three circuits. Seven rival drivers. Drift the corners, spend nitro on the straights, earn credits, upgrade your machine, and unlock the championship.</p>
+<p class="sub">Three circuits. Seven rival drivers with real racecraft — they take the racing line, brake for corners, overtake, defend, draft, and occasionally crack under pressure. Drift the corners, spend nitro on the straights, earn credits, upgrade your machine, and unlock the championship.</p>
 <div class="row"><b id="credits"></b><span class="meta">Controls: <span class="kbd">W A S D</span> / arrows · <span class="kbd">Shift</span> nitro · <span class="kbd">Space</span> handbrake · <span class="kbd">P</span> pause · touch buttons on mobile</span></div>
 <div class="grid" id="tracks"></div>
 <h2>Garage upgrades</h2><div class="grid" id="garage"></div>
@@ -86,7 +86,9 @@ function makeCars(){
  cars=[];const up=save.up;
  for(let i=0;i<8;i++){let row=Math.floor(i/2),side=i%2?1:-1,idx=(line.length-18-row*9)%line.length,p=line[idx];
   cars.push({i,name:NAMES[i],color:COLORS[i],x:p.x+p.nx*side*34,y:p.y+p.ny*side*34,a:p.a,vx:0,vy:0,speed:0,prog:-18-row*9,lap:1,lapStart:0,lastLap:Infinity,best:Infinity,finished:0,
-  skill:i===0?1:.88+Math.random()*.14,aggro:.4+Math.random()*.6,lat:(Math.random()*2-1)*38,nitro:i===0?70+up.nitro*12:60,
+  skill:i===0?1:.86+Math.random()*.15,aggro:.3+Math.random()*.7,lat:(Math.random()*2-1)*30,nitro:i===0?70+up.nitro*12:60,
+  brakeSkill:.82+Math.random()*.3,consistency:.75+Math.random()*.25,reaction:i===0?0:Math.random()*.45,
+  mistakeT:4+Math.random()*14,offT:0,defends:Math.random()<.55,lineBias:(Math.random()*2-1)*14,
   max:i===0?355+up.engine*22:330+Math.random()*28,acc:i===0?205+up.engine*18:185+Math.random()*25,grip:i===0?7.2+up.grip*.8:7.4});}
 }
 function nearestProg(c){
@@ -112,20 +114,71 @@ function updateCar(c,dt){
  if(state!=="race")return;
  if(c.i===0){throttle=(keys.up?1:0);brake=keys.down?1:0;steer=(keys.left?-1:0)+(keys.right?1:0);nitro=keys.nitro&&c.nitro>0;hand=keys.hand;}
  else{
-  let look=34+c.speed*.11,idx=((Math.round(c.prog+look)%line.length)+line.length)%line.length,p=line[idx];
-  // avoid car ahead
-  let lat=c.lat;for(let o of cars)if(o!==c&&o.prog>c.prog&&o.prog-c.prog<18)lat+=c.aggro*34*(c.lat>=0?1:-1);
-  lat=clamp(lat,-track.width/2+24,track.width/2-24);
-  let tx=p.x+p.nx*lat,ty=p.y+p.ny*lat,desired=Math.atan2(ty-c.y,tx-c.x),diff=angDiff(desired,c.a);
-  steer=clamp(diff*2.2,-1,1);
-  let curve=p.curve,target=c.max*c.skill*(1-clamp(curve*1.15,0,.48));
-  let player=cars[0];target*=clamp(1+(player.prog-c.prog)*.00012,.94,1.06); // mild rubber-band
-  throttle=c.speed<target?1:0;brake=c.speed>target+35?1:0;
-  nitro=Math.abs(diff)<.12&&curve<.12&&c.nitro>25;if(nitro)c.nitro-=dt*22;else c.nitro=Math.min(100,c.nitro+dt*3);
+  // --- AI redo: racing line, braking zones, overtaking, defending, mistakes, recovery ---
+  const N=line.length, idxAt=d=>((Math.round(c.prog+d)%N)+N)%N;
+  // reaction time off the line / after restarts
+  if(c.reaction>0){c.reaction-=dt;throttle=0;steer=0;brake=0;nitro=false;}
+  else{
+   // upcoming curvature: target speed = fastest speed now that can still
+   // brake down to each upcoming corner's allowed speed in time
+   let maxCurve=0,curveAt=0,target=c.max*c.skill;
+   const pxPerProg=13,brakeDecel=270*c.brakeSkill;
+   for(let d=4;d<120;d+=4){const cv2=line[idxAt(d)].curve;
+    if(cv2>maxCurve){maxCurve=cv2;curveAt=d}
+    const vAllow=c.max*c.skill*(1-clamp(cv2*.85,0,.38));
+    const vNow=Math.sqrt(vAllow*vAllow+2*brakeDecel*d*pxPerProg);
+    if(vNow<target)target=vNow;}
+   const cornerSpeed=c.max*c.skill*(1-clamp(maxCurve*.85,0,.38));
+   const brakeDist=Math.max(0,(c.speed*c.speed-cornerSpeed*cornerSpeed)/(2*brakeDecel))/pxPerProg;
+   // racing line: outside on approach, apex at the bend, biased per driver
+   const bend=line[idxAt(Math.max(10,curveAt))];
+   const bendDir=Math.sign(angDiff(Math.atan2(line[idxAt(curveAt+30)].y-bend.y,line[idxAt(curveAt+30)].x-bend.x),bend.a))||1;
+   let lat=c.lineBias;
+   if(maxCurve>.08)lat=clamp(-bendDir*(track.width/2-38)*clamp(maxCurve*1.6,0,1)*(curveAt>brakeDist+18?-0.4:0.75)+c.lineBias*.6,-track.width/2+34,track.width/2-34);
+   // traffic: overtake slower car ahead, defend against a close car behind
+   let ahead=null,aheadGap=1e9,behind=null,behindGap=1e9;
+   for(const o of cars){if(o===c)continue;const gap=o.prog-c.prog;
+    if(gap>0&&gap<aheadGap){aheadGap=gap;ahead=o}
+    if(gap<0&&-gap<behindGap){behindGap=-gap;behind=o}}
+   let wantNitro=false;
+   if(ahead&&aheadGap<18&&c.speed>ahead.speed+8){
+    const side=(c.x-ahead.x)*ahead.center.nx+(c.y-ahead.y)*ahead.center.ny>=0?1:-1;
+    lat=clamp(((ahead.x-line[idxAt(0)].x)*line[idxAt(0)].nx+(ahead.y-line[idxAt(0)].y)*line[idxAt(0)].ny)
+      +side*(26+c.aggro*14),-track.width/2+22,track.width/2-22);
+    if(aheadGap<14&&Math.abs(c.speed)>Math.abs(ahead.speed)+18&&c.aggro>.45)wantNitro=true; // slingshot pass
+    if(aheadGap<5&&c.speed>ahead.speed+70)brake=c.aggro<.6?1:0; // lift instead of punting
+   }else if(behind&&behindGap<8&&c.defends&&maxCurve<.12){
+    lat=clamp(((behind.x-line[idxAt(0)].x)*line[idxAt(0)].nx+(behind.y-line[idxAt(0)].y)*line[idxAt(0)].ny)*.8,
+      -track.width/2+24,track.width/2-24); // one defensive move toward the threat
+   }
+   // mistakes under pressure: rare, scaled by consistency and how close rivals are
+   c.mistakeT-=dt*(aheadGap<16||behindGap<10?2.2:1);
+   if(c.mistakeT<=0){c.mistakeT=6+Math.random()*16;
+    if(Math.random()>c.consistency)lat=clamp(lat+(Math.random()<.5?-1:1)*(16+Math.random()*18),-track.width/2+18,track.width/2-18);}
+   // recovery: if off track or pointing the wrong way, aim back at the centerline slowly
+   const here=line[idxAt(0)],headingErr=Math.abs(angDiff(here.a,c.a));
+   if(c.off)c.offT+=dt;else c.offT=0;
+   const recovering=c.offT>.6||headingErr>2.2;
+   lat=clamp(lat,-track.width/2+34,track.width/2-34);
+   const look=recovering?14:34+c.speed*.11;
+   const p=line[idxAt(look)];
+   const tx=recovering?p.x:p.x+p.nx*lat,ty=recovering?p.y:p.y+p.ny*lat;
+   const diff=angDiff(Math.atan2(ty-c.y,tx-c.x),c.a);
+   steer=clamp(diff*(recovering?1.6:2.4),-1,1);
+   if(recovering)target=Math.min(target,c.max*.58);
+   const player=cars[0];target*=clamp(1+(player.prog-c.prog)*.00007,.965,1.035); // gentle rubber-band only
+   throttle=c.speed<target?1:0;
+   if(c.speed>target+24)brake=1;
+   if(recovering&&headingErr>2.6&&Math.abs(c.speed)<25){throttle=0;brake=1;steer=-steer} // reverse out of a spin
+   nitro=(wantNitro||(Math.abs(diff)<.1&&maxCurve<.07&&c.speed>c.max*.55))&&c.nitro>18;
+   if(nitro)c.nitro-=dt*22;else c.nitro=Math.min(100,c.nitro+dt*3.2);
+  }
  }
  let fx=Math.cos(c.a),fy=Math.sin(c.a),forward=c.vx*fx+c.vy*fy,side=-c.vx*fy+c.vy*fx;
  let max=c.max*(c.off?.48:1)*(nitro?1.28:1);
- if(throttle)forward+=c.acc*(nitro?1.75:1)*dt;
+ let draft=1;for(const o of cars)if(o!==c){const gap=o.prog-c.prog;
+  if(gap>2&&gap<16&&Math.abs(o.x-c.x)<60&&Math.abs(o.y-c.y)<60)draft=1.22}
+ if(throttle)forward+=c.acc*(nitro?1.75:1)*draft*dt;
  if(brake)forward-=(forward>15?330:150)*dt;
  forward-=forward*(c.off?.75:.16)*dt;forward=clamp(forward,-95,max);
  let steerPower=(hand?2.75:2.05)*(c.i===0?1+save.up.grip*.05:1);

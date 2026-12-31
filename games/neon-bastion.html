@@ -1,33 +1,195 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neon Bastion</title><style>body{margin:0;background:#070816;color:#e8f6ff;font-family:system-ui;text-align:center}canvas{background:#10122b;max-width:96vw;height:auto;border:2px solid #37e6ff;border-radius:10px;touch-action:none}button{background:#17204a;color:#fff;border:1px solid #37e6ff;border-radius:8px;padding:9px 13px;margin:4px;cursor:pointer}button.sel{background:#ff2e88}.hud{font-weight:700;margin:8px}.wrap{position:relative;width:min(720px,96vw);margin:0 auto}canvas{width:100%}#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,8,22,.88);border-radius:10px;padding:20px;box-sizing:border-box}#overlay h2{margin:0;font-size:34px}#overlay p{max-width:540px;line-height:1.5;margin:0}#overlay .big{font-size:20px;font-weight:800;padding:14px 28px;background:#ff2e88}</style></head><body><h1>🏰 NEON BASTION</h1><div class="hud" id="hud"></div><div><button data-t="0" class="sel">Blaster $50</button><button data-t="1">Frost $80</button><button data-t="2">Cannon $120</button><button id="wave">▶ Start Wave</button><button id="restart">Restart</button></div><div class="wrap"><canvas id="c" width="720" height="540"></canvas><div id="overlay"><h2>🏰 NEON BASTION</h2><p>The swarm is heading for your core. Select a tower above, then click or tap an empty tile off the path to build it. <b>Blasters</b> ($50) wear enemies down, <b>Frost</b> ($80) slows them, and <b>Cannons</b> ($120) blast groups apart. You start with 20 lives — press <b>Start Wave</b> when you're ready, and build between waves.</p><button id="startBtn" class="big">▶ Start Defense</button><p>Free to play — no download.</p></div></div><p>Select a tower, then click or tap an empty tile off the path to build it. Slow the swarm with Frost, blast groups with Cannons, and stop them reaching the core on the right. Start each wave when you're ready.</p><script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');const W=720,H=540,T=60;
-const path=[[0,2],[3,2],[3,6],[7,6],[7,2],[11,2]];let pathSet=new Set();
-for(let i=0;i<path.length-1;i++){let[a,b]=path[i],[c,d]=path[i+1];let dx=Math.sign(c-a),dy=Math.sign(d-b);let px=a,py=b;pathSet.add(px+','+py);while(px!=c||py!=d){px+=dx;py+=dy;pathSet.add(px+','+py)}}
-const types=[{n:'Blaster',cost:50,range:130,dmg:14,rate:28,col:'#37e6ff'},{n:'Frost',cost:80,range:120,dmg:5,rate:35,col:'#aef',slow:.45},{n:'Cannon',cost:120,range:150,dmg:45,rate:80,col:'#ffb020',splash:55}];
-let gold,lives,wave,score,towers,enemies,shots,spawn,spawnT,sel=0,running,over,started=false;
-function reset(){gold=220;lives=20;wave=0;score=0;towers=[];enemies=[];shots=[];spawn=0;running=false;over=false;upd()}
-function upd(){hud.textContent=`Gold ${gold} · Lives ${lives} · Wave ${wave} · Score ${score} · Enemies ${enemies.length+spawn}`}
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel=+b.dataset.t;document.querySelectorAll('[data-t]').forEach(z=>z.classList.toggle('sel',z==b))});
-restart.onclick=()=>{reset();started=true;document.getElementById('overlay').style.display='none'};
-document.getElementById('startBtn').onclick=()=>{started=true;document.getElementById('overlay').style.display='none'};
-waveBtn=document.getElementById('wave');waveBtn.onclick=()=>{if(!started||running||over)return;wave++;spawn=6+wave*3;spawnT=0;running=true;upd()};
-cv.onclick=e=>{if(!started)return;let r=cv.getBoundingClientRect();let gx=Math.floor((e.clientX-r.left)/r.width*12),gy=Math.floor((e.clientY-r.top)/r.height*9);let t=types[sel];
- if(pathSet.has(gx+','+gy)||towers.some(a=>a.gx==gx&&a.gy==gy)||gold<t.cost)return;gold-=t.cost;towers.push({gx,gy,x:gx*T+30,y:gy*T+30,type:sel,cd:0});upd()};
-function spawnEnemy(){let hp=35+wave*22+Math.random()*20;enemies.push({seg:0,px:-20,py:2*T+30,hp,max:hp,sp:1+wave*.07+Math.random()*.4,slow:0,reward:10+wave})}
-function step(){if(!started){draw();requestAnimationFrame(step);return}if(running&&spawn>0&&--spawnT<=0){spawnEnemy();spawn--;spawnT=Math.max(18,55-wave*3)}
- enemies=enemies.filter(e=>{let target=path[e.seg+1];if(!target){lives--;return false}let tx=target[0]*T+30,ty=target[1]*T+30,dx=tx-e.px,dy=ty-e.py,d=Math.hypot(dx,dy),sp=e.sp*(e.slow>0?.45:1);if(e.slow>0)e.slow--;
-  if(d<sp){e.px=tx;e.py=ty;e.seg++;if(e.seg>=path.length-1){lives--;return false}}else{e.px+=dx/d*sp;e.py+=dy/d*sp}return e.hp>0});
- towers.forEach(t=>{if(t.cd>0)t.cd--;let ty=types[t.type];let e=enemies.filter(e=>Math.hypot(e.px-t.x,e.py-t.y)<ty.range).sort((a,b)=>b.seg-a.seg)[0];
-  if(e&&t.cd<=0){t.cd=ty.rate;shots.push({x:t.x,y:t.y,e,dmg:ty.dmg,col:ty.col,slow:ty.slow,splash:ty.splash})}});
- shots=shots.filter(s=>{if(!enemies.includes(s.e))return false;let dx=s.e.px-s.x,dy=s.e.py-s.y,d=Math.hypot(dx,dy);if(d<10){let hit=s.splash?enemies.filter(e=>Math.hypot(e.px-s.e.px,e.py-s.e.py)<s.splash):[s.e];hit.forEach(e=>{e.hp-=s.dmg;if(s.slow)e.slow=90;if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.reward;score+=e.reward*10}});return false}s.x+=dx/d*8;s.y+=dy/d*8;return true});
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Bastion — Tower Defense</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070816;color:#e8f6ff;font-family:system-ui;text-align:center;padding:10px}
+h1{margin:6px}.hud{font-weight:800;margin:8px;font-size:17px}
+button{background:#17204a;color:#fff;border:1px solid #37e6ff;border-radius:8px;padding:8px 11px;margin:3px;cursor:pointer;font-weight:700}
+button.sel{background:#ff2e88}button:disabled{opacity:.38;cursor:not-allowed}
+button.spell{border-color:#c77dff;background:#2a1450}button.spell.ready{box-shadow:0 0 12px #c77dff}
+.wrap{position:relative;width:min(720px,96vw);margin:0 auto}canvas{background:#10122b;width:100%;height:auto;border:2px solid #37e6ff;border-radius:10px;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,8,22,.9);border-radius:10px;padding:20px}
+#overlay h2{margin:0;font-size:34px}#overlay p{max-width:560px;line-height:1.5;margin:0}
+#overlay .big{font-size:20px;font-weight:800;padding:14px 28px;background:#ff2e88}
+#tipbar{max-width:720px;margin:8px auto;background:#141736;border:1px solid #37e6ff55;border-radius:10px;padding:8px 12px}
+#selpanel{max-width:720px;margin:8px auto;min-height:44px}
+.small{font-size:13px;color:#b9c7ff}.legend{max-width:720px;margin:6px auto;line-height:1.5}
+</style></head><body>
+<h1>🏰 NEON BASTION</h1>
+<div class="hud" id="hud"></div>
+<div id="weapons"></div>
+<div id="spells"></div>
+<div><button id="wave">▶ Start Wave</button><button id="speedBtn">⏩ 1×</button><button id="restart">Restart</button></div>
+<div id="tipbar"><span id="tip"></span> <button id="tipNext">Next tip</button><button id="tipOff">🚫 Don't show tips again</button></div>
+<div class="wrap"><canvas id="c" width="720" height="540"></canvas>
+<div id="overlay"><h2>🏰 NEON BASTION</h2>
+<p>Hold the core. Pick a weapon, hover/tap a tile to preview its range, then click to build. Click a built tower to <b>upgrade its damage</b>, <b>move it once</b>, or <b>remove it</b> for a refund. New weapons and unlimited-range spells unlock as waves progress. Every 5 waves the map and theme change — and enemies get faster within each 5-wave block while their numbers keep growing.</p>
+<button id="startBtn" class="big">▶ Start Defense</button><p class="small">Free to play — no download. Best wave saves in this browser.</p></div></div>
+<div id="selpanel" class="small">Select a weapon above, or click a built tower to upgrade / move / remove it.</div>
+<p class="legend"><b>Ranges (tiles):</b> Blaster 1 · Freeze 1 (always chills at least 2 enemies) · Flame 1 (burns groups) · Cannon 2 (splash) · Crossbow 3 (heavy bolts) · Mortar 4 (big splash).<br>
+<b>Spells</b> unlock as you advance and have <b>unlimited range</b> — cast them anywhere, any time their cooldown is ready.</p>
+<script>
+"use strict";
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=720,H=540,T=60,COLS=12,ROWS=9;
+const $=id=>document.getElementById(id);
+const MAPS=[
+{name:"Neon Grid",bg:"#141736",path:"#2a2350",edge:"#37e6ff",pts:[[0,2],[3,2],[3,6],[7,6],[7,2],[11,2]]},
+{name:"Ember Dunes",bg:"#2b1a10",path:"#4a2c14",edge:"#ffb020",pts:[[0,7],[4,7],[4,1],[8,1],[8,7],[11,7]]},
+{name:"Frozen Relay",bg:"#0d2233",path:"#1d4258",edge:"#aef3ff",pts:[[0,4],[2,4],[2,1],[6,1],[6,7],[9,7],[9,4],[11,4]]},
+{name:"Void Spiral",bg:"#1c0f2e",path:"#35195c",edge:"#c77dff",pts:[[0,1],[9,1],[9,7],[2,7],[2,4],[11,4]]}];
+let mapIdx=0,pathSet=new Set(),pathPts=[];
+function setMap(i){mapIdx=((i%MAPS.length)+MAPS.length)%MAPS.length;const m=MAPS[mapIdx];pathSet=new Set();pathPts=m.pts;
+ for(let k=0;k<pathPts.length-1;k++){let[a,b]=pathPts[k],[c,d]=pathPts[k+1],dx=Math.sign(c-a),dy=Math.sign(d-b),px=a,py=b;
+  pathSet.add(px+','+py);while(px!=c||py!=d){px+=dx;py+=dy;pathSet.add(px+','+py)}}
+ cv.style.borderColor=m.edge;}
+const TYPES=[
+{n:'Blaster',icon:'🔫',cost:50,tiles:1,dmg:16,rate:26,col:'#37e6ff',unlock:1,desc:'fast shots'},
+{n:'Freeze',icon:'❄️',cost:80,tiles:1,dmg:7,rate:34,col:'#aef3ff',unlock:2,slow:110,desc:'chills 2+ at once'},
+{n:'Cannon',icon:'💣',cost:120,tiles:2,dmg:48,rate:78,col:'#ffb020',unlock:4,splash:62,desc:'splash'},
+{n:'Flame',icon:'🔥',cost:110,tiles:1,dmg:9,rate:16,col:'#ff6b35',unlock:6,splash:58,burn:150,desc:'burns groups'},
+{n:'Crossbow',icon:'🏹',cost:150,tiles:3,dmg:85,rate:95,col:'#7CFC00',unlock:8,desc:'heavy bolt, long range'},
+{n:'Mortar',icon:'🎯',cost:220,tiles:4,dmg:110,rate:130,col:'#ff2e88',unlock:11,splash:85,desc:'huge splash, max range'}];
+const rangePx=t=>t.tiles*T+35;
+const SPELLS=[
+{n:'Meteor',icon:'☄️',unlock:3,cd:1800,desc:'200 dmg to every enemy on the map'},
+{n:'Chain Lightning',icon:'⚡',unlock:7,cd:2400,desc:'120 dmg chaining through up to 8 enemies'},
+{n:'Time Freeze',icon:'🧊',unlock:12,cd:3600,desc:'freezes every enemy for 4 seconds'},
+{n:'Core Nova',icon:'💥',unlock:16,cd:4200,desc:'350 dmg to all + restore 2 lives'}];
+let gold,lives,wave,score,towers,enemies,shots,spawn,spawnT,sel=0,selTower=null,moving=null;
+let running,over,started=false,hover=null,speedMul=1,spellCd=[],best=+localStorage.getItem('neonBastionBest')||0;
+const TIPS=["Hover a tile before building — the circle is the weapon's exact range.",
+"Freeze always chills at least 2 enemies: the frost jumps to a second target.",
+"Every 5 waves the map and theme change. Towers left on the new path are refunded in full.",
+"Enemies speed up within each 5-wave block, and each wave sends more of them. Save a spell for wave 5, 10, 15…",
+"Click a built tower to upgrade its damage (+60% per level, up to Lv5), move it once for free, or remove it for 70% back.",
+"Spells have unlimited range — Meteor hits the whole map, wherever the swarm is.",
+"Crossbow (3 tiles) and Mortar (4 tiles) cover bends in the path from far away.",
+"Flame burn stacks with Freeze slow: slowed enemies cook longer."];
+let tipIdx=0;
+function showTips(){const off=localStorage.getItem('neonBastionTipsOff')==='1';
+ $('tipbar').style.display=off?'none':'block';if(!off)$('tip').textContent='💡 '+TIPS[tipIdx%TIPS.length];}
+$('tipNext').onclick=()=>{tipIdx++;showTips()};
+$('tipOff').onclick=()=>{localStorage.setItem('neonBastionTipsOff','1');showTips()};
+function reset(){gold=240;lives=20;wave=0;score=0;towers=[];enemies=[];shots=[];spawn=0;running=false;over=false;
+ sel=0;selTower=null;moving=null;spellCd=SPELLS.map(()=>0);setMap(0);buildButtons();upd();selPanel();}
+function unlocked(t){return wave+1>=t.unlock}
+function buildButtons(){
+ $('weapons').innerHTML='';TYPES.forEach((t,i)=>{const b=document.createElement('button');
+  b.className=i===sel?'sel':'';b.disabled=!unlocked(t)||gold<t.cost;
+  b.textContent=unlocked(t)?`${t.icon} ${t.n} $${t.cost} · rng ${t.tiles}`:`🔒 ${t.n} (wave ${t.unlock})`;
+  b.title=`${t.n}: ${t.desc}, range ${t.tiles} tile(s), damage ${t.dmg}`;
+  b.onclick=()=>{sel=i;selTower=null;moving=null;buildButtons();selPanel()};$('weapons').appendChild(b)});
+ $('spells').innerHTML='';SPELLS.forEach((s,i)=>{const b=document.createElement('button');
+  const ready=unlocked(s)&&spellCd[i]<=0;b.className='spell'+(ready?' ready':'');b.disabled=!ready;
+  b.textContent=!unlocked(s)?`🔒 ${s.icon} ${s.n} (wave ${s.unlock})`:
+   spellCd[i]>0?`${s.icon} ${s.n} (${Math.ceil(spellCd[i]/60)}s)`:`${s.icon} ${s.n} — cast!`;
+  b.title=s.desc+' · unlimited range';b.onclick=()=>cast(i);$('spells').appendChild(b)});}
+function upd(){$('hud').textContent=`💰 ${gold} · ❤️ ${lives} · 🌊 Wave ${wave} · ⭐ ${score} · 👾 ${enemies.length+spawn} · 🗺️ ${MAPS[mapIdx].name} · Best wave ${best}`;
+ $('wave').disabled=!started||running||over;$('wave').textContent=running?'🌊 Wave in progress…':`▶ Start Wave ${wave+1}`;}
+function selPanel(){const p=$('selpanel');
+ if(moving){p.innerHTML=`🚚 Moving <b>${TYPES[moving.type].n}</b> — click a free tile off the path (its one free move). <button onclick="cancelMove()">Cancel</button>`;return}
+ if(!selTower){const t=TYPES[sel];p.innerHTML=unlocked(t)?`Building: <b>${t.icon} ${t.n}</b> $${t.cost} · range ${t.tiles} tile(s) · dmg ${t.dmg} · ${t.desc}. Hover to preview range, click a tile to build.`:`🔒 ${t.n} unlocks at wave ${t.unlock}.`;return}
+ const t=selTower,ty=TYPES[t.type],upCost=Math.round(ty.cost*.8*t.lv),refund=Math.round(ty.cost*.7);
+ p.innerHTML=`<b>${ty.icon} ${ty.n}</b> Lv${t.lv} · dmg ${Math.round(ty.dmg*Math.pow(1.6,t.lv-1))} · range ${ty.tiles} tile(s) `+
+ (t.lv<5?`<button onclick="upgradeSel()">⬆️ Damage upgrade $${upCost} (+60%)</button>`:'<b>MAX damage</b> ')+
+ (t.moved?'<span>(move used)</span>':`<button onclick="startMove()">🚚 Move (1 free)</button>`)+
+ `<button onclick="removeSel()">🗑️ Remove (+$${refund})</button>`;}
+window.cancelMove=()=>{moving=null;selPanel()};
+window.startMove=()=>{if(selTower&&!selTower.moved){moving=selTower;selPanel()}};
+window.removeSel=()=>{if(!selTower)return;gold+=Math.round(TYPES[selTower.type].cost*.7);
+ towers=towers.filter(t=>t!==selTower);selTower=null;buildButtons();upd();selPanel()};
+window.upgradeSel=()=>{if(!selTower||selTower.lv>=5)return;const c=Math.round(TYPES[selTower.type].cost*.8*selTower.lv);
+ if(gold<c)return;gold-=c;selTower.lv++;buildButtons();upd();selPanel()};
+function cast(i){if(!started||over||spellCd[i]>0||!unlocked(SPELLS[i]))return;spellCd[i]=SPELLS[i].cd;
+ const hit=(e,d)=>{e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.reward;score+=e.reward*10}};
+ if(i===0)enemies.forEach(e=>hit(e,200));
+ if(i===1)[...enemies].sort((a,b)=>b.seg-a.seg).slice(0,8).forEach((e,k)=>hit(e,120-k*10));
+ if(i===2)enemies.forEach(e=>e.frozen=240);
+ if(i===3){enemies.forEach(e=>hit(e,350));lives=Math.min(30,lives+2)}
+ enemies=enemies.filter(e=>e.hp>0);buildButtons();upd();}
+$('restart').onclick=()=>{reset();started=true;$('overlay').style.display='none';upd()};
+$('startBtn').onclick=()=>{started=true;$('overlay').style.display='none';upd()};
+$('speedBtn').onclick=e=>{speedMul=speedMul===1?2:1;e.target.textContent='⏩ '+speedMul+'×'};
+$('wave').onclick=()=>{if(!started||running||over)return;wave++;
+ if(wave>best){best=wave;localStorage.setItem('neonBastionBest',best)}
+ const block=Math.floor((wave-1)/5);
+ if(wave>1&&(wave-1)%5===0){setMap(block);let refund=0;
+  towers=towers.filter(t=>{if(pathSet.has(t.gx+','+t.gy)){refund+=TYPES[t.type].cost;return false}return true});
+  gold+=refund;selTower=null;moving=null;}
+ spawn=7+wave*2;spawnT=0;running=true;buildButtons();upd();selPanel()};
+function tileAt(e){const r=cv.getBoundingClientRect();
+ return{gx:Math.floor((e.clientX-r.left)/r.width*COLS),gy:Math.floor((e.clientY-r.top)/r.height*ROWS)}}
+cv.onpointermove=e=>{hover=tileAt(e)};
+cv.onpointerleave=()=>hover=null;
+cv.onclick=e=>{if(!started||over)return;const{gx,gy}=tileAt(e);if(gx<0||gy<0||gx>=COLS||gy>=ROWS)return;
+ const existing=towers.find(a=>a.gx===gx&&a.gy===gy);
+ if(moving){if(!existing&&!pathSet.has(gx+','+gy)){moving.gx=gx;moving.gy=gy;moving.x=gx*T+30;moving.y=gy*T+30;
+   moving.moved=true;selTower=moving;moving=null;selPanel()}return}
+ if(existing){selTower=existing;buildButtons();selPanel();return}
+ const t=TYPES[sel];if(!unlocked(t)||pathSet.has(gx+','+gy)||gold<t.cost)return;
+ gold-=t.cost;const tw={gx,gy,x:gx*T+30,y:gy*T+30,type:sel,cd:0,lv:1,moved:false};
+ towers.push(tw);selTower=tw;buildButtons();upd();selPanel()};
+function spawnEnemy(){const block=Math.floor((wave-1)/5),inBlock=(wave-1)%5;
+ const sp=(0.62+inBlock*0.24+block*0.16)*(0.9+Math.random()*0.25);
+ const hp=(34+wave*20)*(1+block*0.35)+Math.random()*18;
+ const p0=pathPts[0];enemies.push({seg:0,px:-20,py:p0[1]*T+30,hp,max:hp,sp,slow:0,frozen:0,burn:0,burnDps:0,reward:9+wave});}
+function damage(e,d){e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.reward;score+=e.reward*10}}
+function tick(){
+ if(running&&spawn>0&&--spawnT<=0){spawnEnemy();spawn--;spawnT=Math.max(16,52-wave*2)}
+ enemies=enemies.filter(e=>{
+  if(e.burn>0){e.burn--;damage(e,e.burnDps/60)}
+  if(e.hp<=0)return false;
+  const target=pathPts[e.seg+1];if(!target){lives--;return false}
+  const tx=target[0]*T+30,ty=target[1]*T+30,dx=tx-e.px,dy=ty-e.py,d=Math.hypot(dx,dy);
+  let sp=e.frozen>0?0:e.sp*(e.slow>0?0.45:1);if(e.slow>0)e.slow--;if(e.frozen>0)e.frozen--;
+  if(d<sp){e.px=tx;e.py=ty;e.seg++;if(e.seg>=pathPts.length-1){lives--;return false}}
+  else if(d>0){e.px+=dx/d*sp;e.py+=dy/d*sp}
+  return true});
+ towers.forEach(t=>{if(t.cd>0)t.cd--;const ty=TYPES[t.type],rng=rangePx(ty);
+  const e=enemies.filter(en=>Math.hypot(en.px-t.x,en.py-t.y)<=rng).sort((a,b)=>b.seg-a.seg)[0];
+  if(e&&t.cd<=0){t.cd=ty.rate;shots.push({x:t.x,y:t.y,e,type:t.type,dmg:ty.dmg*Math.pow(1.6,t.lv-1),col:ty.col})}});
+ shots=shots.filter(s=>{if(!enemies.includes(s.e)||s.e.hp<=0)return false;
+  const ty=TYPES[s.type],dx=s.e.px-s.x,dy=s.e.py-s.y,d=Math.hypot(dx,dy);
+  if(d<12){let hit=ty.splash?enemies.filter(en=>Math.hypot(en.px-s.e.px,en.py-s.e.py)<ty.splash):[s.e];
+   if(ty.slow&&hit.length<2&&enemies.length>=2){
+    const second=enemies.filter(en=>en!==s.e).sort((a,b)=>
+     Math.hypot(a.px-s.e.px,a.py-s.e.py)-Math.hypot(b.px-s.e.px,b.py-s.e.py))[0];
+    if(second)hit.push(second);}
+   hit.forEach(en=>{damage(en,s.dmg);if(ty.slow)en.slow=Math.max(en.slow,ty.slow);
+    if(ty.burn){en.burn=ty.burn;en.burnDps=Math.max(en.burnDps,s.dmg*0.55)}});
+   return false}
+  s.x+=dx/d*9;s.y+=dy/d*9;return true});
  enemies=enemies.filter(e=>e.hp>0);
- if(running&&spawn==0&&enemies.length==0){running=false;gold+=40+wave*5}
- if(lives<=0)over=true;upd();draw();requestAnimationFrame(step)}
-function draw(){x.clearRect(0,0,W,H);for(let i=0;i<12;i++)for(let j=0;j<9;j++){x.fillStyle=pathSet.has(i+','+j)?'#2a2350':'#141736';x.fillRect(i*T+1,j*T+1,T-2,T-2)}
- x.fillStyle='#ff2e88';x.beginPath();x.arc(690,150,24,0,7);x.fill();x.fillStyle='#fff';x.fillText('CORE',672,154);
- towers.forEach(t=>{x.fillStyle=types[t.type].col;x.beginPath();x.arc(t.x,t.y,20,0,7);x.fill();x.fillStyle='#07101f';x.font='bold 18px system-ui';x.fillText(types[t.type].n[0],t.x-6,t.y+6)});
- enemies.forEach(e=>{x.fillStyle='#ff4757';x.beginPath();x.arc(e.px,e.py,15,0,7);x.fill();x.fillStyle='#0f0';x.fillRect(e.px-15,e.py-22,30*Math.max(0,e.hp/e.max),4)});
+ let becameReady=false;spellCd=spellCd.map(c=>{if(c===1)becameReady=true;return c>0?c-1:0});
+ if(becameReady)buildButtons();
+ if(running&&spawn===0&&enemies.length===0){running=false;gold+=40+wave*5;buildButtons();selPanel()}
+ if(lives<=0)over=true;upd();}
+function draw(){const m=MAPS[mapIdx];x.clearRect(0,0,W,H);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){x.fillStyle=pathSet.has(i+','+j)?m.path:m.bg;x.fillRect(i*T+1,j*T+1,T-2,T-2)}
+ const end=pathPts[pathPts.length-1],cx=end[0]*T+30,cy=end[1]*T+30;
+ x.fillStyle='#ff2e88';x.beginPath();x.arc(cx,cy,24,0,7);x.fill();
+ x.fillStyle='#fff';x.font='bold 12px system-ui';x.fillText('CORE',cx-16,cy+4);
+ const preview=(px,py,tiles,col,ok)=>{x.beginPath();x.arc(px,py,tiles*T+35,0,7);
+  x.fillStyle=ok?'rgba(55,230,255,.13)':'rgba(255,60,60,.13)';x.fill();
+  x.strokeStyle=col;x.setLineDash([7,6]);x.stroke();x.setLineDash([])};
+ if(started&&!over&&hover&&hover.gx>=0&&hover.gy>=0&&hover.gx<COLS&&hover.gy<ROWS){
+  const hx=hover.gx*T+30,hy=hover.gy*T+30,occupied=towers.some(a=>a.gx===hover.gx&&a.gy===hover.gy);
+  if(moving)preview(hx,hy,TYPES[moving.type].tiles,TYPES[moving.type].col,!occupied&&!pathSet.has(hover.gx+','+hover.gy));
+  else if(!occupied){const t=TYPES[sel];preview(hx,hy,t.tiles,t.col,unlocked(t)&&gold>=t.cost&&!pathSet.has(hover.gx+','+hover.gy));
+   x.globalAlpha=.55;x.fillStyle=t.col;x.beginPath();x.arc(hx,hy,20,0,7);x.fill();x.globalAlpha=1}}
+ if(selTower&&!moving)preview(selTower.x,selTower.y,TYPES[selTower.type].tiles,TYPES[selTower.type].col,true);
+ towers.forEach(t=>{const ty=TYPES[t.type];x.fillStyle=ty.col;x.beginPath();x.arc(t.x,t.y,20,0,7);x.fill();
+  if(t===selTower){x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.lineWidth=1}
+  x.fillStyle='#07101f';x.font='bold 17px system-ui';x.fillText(ty.icon,t.x-11,t.y+6);
+  if(t.lv>1){x.fillStyle='#ffe600';x.font='bold 12px system-ui';x.fillText('Lv'+t.lv,t.x-11,t.y+34)}});
+ enemies.forEach(e=>{x.fillStyle=e.frozen>0?'#aef3ff':e.burn>0?'#ff8c42':'#ff4757';
+  x.beginPath();x.arc(e.px,e.py,15,0,7);x.fill();
+  x.fillStyle='#0f0';x.fillRect(e.px-15,e.py-22,30*Math.max(0,e.hp/e.max),4)});
  shots.forEach(s=>{x.fillStyle=s.col;x.beginPath();x.arc(s.x,s.y,5,0,7);x.fill()});
- if(over){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='bold 48px system-ui';x.fillText('BASTION FALLEN',170,260);x.font='24px system-ui';x.fillText('Score '+score+' — press Restart',240,310)}
- if(!running&&!over){x.fillStyle='#fff';x.font='bold 22px system-ui';x.fillText(wave?'Wave cleared! Build, then Start Wave':'Build towers, then Start Wave',190,35)}}
-reset();step();
+ if(over){x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,0,W,H);x.fillStyle='#fff';
+  x.font='bold 48px system-ui';x.fillText('BASTION FALLEN',160,255);x.font='24px system-ui';
+  x.fillText(`Wave ${wave} · Score ${score} — press Restart`,205,305)}
+ else if(started&&!running){x.fillStyle='#fff';x.font='bold 21px system-ui';
+  x.fillText(wave?`Wave ${wave} cleared! Build, then Start Wave ${wave+1}`:'Build towers, then Start Wave 1',185,32)}}
+function step(){if(started&&!over)for(let i=0;i<speedMul;i++)tick();draw();requestAnimationFrame(step)}
+showTips();reset();step();
 </script></body></html>
