@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crate Circuit — Tested &amp; Working (Hub Exclusive)</title><meta name="description" content="Hub-exclusive free arcade game: run the warehouse floor, grab every battery, dodge the forklift bots. Music, SFX, no signup.">
+<link rel="canonical" href="https://testedworking.github.io/games/crate-circuit.html">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;text-align:center}
+.wrap{max-width:780px;margin:0 auto;padding:18px 14px 50px}h1{font-size:clamp(28px,5vw,44px);margin:10px 0 4px}h1 span{color:#ffc933}
+.sub{color:#aab6d8;max-width:640px;margin:0 auto 14px;line-height:1.55}canvas{width:100%;max-width:720px;height:auto;border:2px solid #2a3565;border-radius:16px;background:#0d1430;touch-action:none}
+.btn{background:#ffc933;color:#171106;font-weight:800;border:0;border-radius:999px;padding:13px 26px;font-size:17px;cursor:pointer;margin:6px}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid #46538a}.hud{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-weight:700;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}.pad button{padding:16px 0;font-size:20px;border-radius:14px;border:1px solid #46538a;background:#121a38;color:#fff;cursor:pointer}
+a{color:#2dd4ee}</style></head><body><div class="wrap">
+<p><a href="index.html">← All games</a> · <a href="../index.html">Hub home</a> · ★ Hub exclusive</p>
+<h1>Crate <span>Circuit</span></h1>
+<p class="sub">You're the little warehouse runner in the amber cap. Grab every glowing battery on the floor, then hit the green dock door. Forklift bots patrol the aisles — touching one costs a life. Each floor adds bots and speed. Free, right here, no signup.</p>
+<div class="hud"><span id="score">Score 0</span><span id="level">Floor 1</span><span id="lives">Lives ♥♥♥</span><span id="left">Batteries left 0</span><span id="best">Best 0</span></div>
+<canvas id="cv" width="720" height="440" aria-label="Crate Circuit game board"></canvas>
+<div><button class="btn" id="start" type="button">▶ Start shift</button><button class="btn ghost" id="pause" type="button">Pause</button><button class="btn ghost" id="mute" type="button">🔊 Sound on</button></div>
+<p class="sub" id="msg">Controls: WASD / arrow keys, or the touch pad below. P pauses, M mutes.</p>
+<div class="pad"><span></span><button data-k="up" type="button" aria-label="Move up">▲</button><span></span><button data-k="left" type="button" aria-label="Move left">◀</button><button data-k="down" type="button" aria-label="Move down">▼</button><button data-k="right" type="button" aria-label="Move right">▶</button></div>
+<p class="sub" style="margin-top:20px">Found a bug or want a harder floor? <a href="../feedback.html">Tell us on the feedback form</a>.</p>
+</div><script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),$=id=>document.getElementById(id);
+let AC=null,muted=false,musicTimer=null,noteI=0;
+function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();}if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d=.12,type='square',v=.05,when=0){if(muted)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+when);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+when+d);o.connect(g).connect(a.destination);o.start(a.currentTime+when);o.stop(a.currentTime+when+d);}catch(e){}}
+const MEL=[262,330,392,523,392,330,294,392];
+function music(){clearInterval(musicTimer);musicTimer=setInterval(()=>{if(state.playing&&!state.paused&&!muted)tone(MEL[noteI++%MEL.length],.22,'triangle',.035);},260);}
+const state={playing:false,paused:false,score:0,level:1,lives:3,best:+(localStorage.getItem('tw-crate-best')||0),batteries:[],bots:[],crates:[],player:{x:60,y:380},keys:{},invuln:0,frame:0};
+window.__game=state;
+function layout(){const L=state.level;state.player={x:60,y:380};state.invuln=0;
+ state.crates=[[180,90],[180,180],[180,270],[360,60],[360,150],[360,240],[360,330],[540,90],[540,180],[540,270]].map(c=>({x:c[0],y:c[1],w:54,h:54}));
+ state.batteries=[];const spots=[[110,60],[270,120],[450,80],[630,60],[110,200],[270,300],[450,210],[630,200],[110,330],[630,340],[270,60],[450,350]];
+ for(let i=0;i<Math.min(6+L,spots.length);i++)state.batteries.push({x:spots[i][0],y:spots[i][1],got:false});
+ state.bots=[];for(let i=0;i<2+L;i++)state.bots.push({x:140+i*130,y:70+(i%3)*120,vx:(i%2?1:-1)*(1.1+L*.25),vy:0,horiz:i%2===0,ph:i*40});
+ hud();}
+function hud(){$('score').textContent='Score '+state.score;$('level').textContent='Floor '+state.level;$('lives').textContent='Lives '+'♥'.repeat(Math.max(0,state.lives));$('left').textContent='Batteries left '+state.batteries.filter(b=>!b.got).length;$('best').textContent='Best '+state.best;}
+function figure(px,py,cap,shirt){x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(px,py+20,14,5,0,0,7);x.fill();
+ const step=state.frame%20<10?4:-4;x.strokeStyle='#1c2340';x.lineWidth=5;x.beginPath();x.moveTo(px,py+8);x.lineTo(px-step,py+20);x.moveTo(px,py+8);x.lineTo(px+step,py+20);x.stroke();
+ x.fillStyle=shirt;x.beginPath();x.roundRect(px-9,py-8,18,18,5);x.fill();x.fillStyle='#f2c79b';x.beginPath();x.arc(px,py-16,8,0,7);x.fill();
+ x.fillStyle=cap;x.beginPath();x.arc(px,py-19,9,Math.PI,0);x.fill();x.fillRect(px-2,py-21,15,4);
+ x.fillStyle='#141a33';x.fillRect(px+3,py-17,2.5,2.5);}
+function bot(b){x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(b.x,b.y+18,20,6,0,0,7);x.fill();
+ x.fillStyle='#ff7a45';x.beginPath();x.roundRect(b.x-18,b.y-12,36,26,6);x.fill();x.fillStyle='#2a3565';x.fillRect(b.x-12,b.y-24,24,14);
+ x.fillStyle='#bfe9ff';x.fillRect(b.x-9,b.y-21,18,8);x.fillStyle='#111';x.beginPath();x.arc(b.x-11,b.y+16,7,0,7);x.arc(b.x+11,b.y+16,7,0,7);x.fill();
+ x.strokeStyle='#d7deff';x.lineWidth=4;x.beginPath();const d=b.vx>=0?1:-1;x.moveTo(b.x+d*18,b.y+8);x.lineTo(b.x+d*34,b.y+8);x.moveTo(b.x+d*34,b.y+8);x.lineTo(b.x+d*34,b.y-8);x.stroke();
+ x.fillStyle=(state.frame+b.ph)%40<20?'#ffe14d':'#ff4d4d';x.beginPath();x.arc(b.x,b.y-28,4,0,7);x.fill();}
+function draw(){x.fillStyle='#0d1430';x.fillRect(0,0,720,440);
+ for(let i=0;i<12;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#101a3e':'#0d1634';x.fillRect(i*60,j*55,60,55);}
+ x.strokeStyle='#ffc933';x.setLineDash([10,8]);x.lineWidth=3;x.beginPath();x.moveTo(0,392);x.lineTo(720,392);x.stroke();x.setLineDash([]);
+ state.crates.forEach(c=>{x.fillStyle='#8a5a2b';x.beginPath();x.roundRect(c.x,c.y,c.w,c.h,6);x.fill();x.strokeStyle='#5d3c18';x.lineWidth=4;x.strokeRect(c.x+4,c.y+4,c.w-8,c.h-8);x.beginPath();x.moveTo(c.x,c.y);x.lineTo(c.x+c.w,c.y+c.h);x.moveTo(c.x+c.w,c.y);x.lineTo(c.x,c.y+c.h);x.stroke();});
+ const open=state.batteries.every(b=>b.got);x.fillStyle=open?'#1f9d63':'#3a456e';x.beginPath();x.roundRect(648,368,58,64,8);x.fill();
+ x.fillStyle='#fff';x.font='bold 13px sans-serif';x.textAlign='center';x.fillText(open?'DOCK ✓':'DOCK',677,404);
+ state.batteries.forEach(b=>{if(b.got)return;const p=1+Math.sin(state.frame/8)*.12;x.save();x.translate(b.x,b.y);x.scale(p,p);
+  x.fillStyle='#ffe14d';x.beginPath();x.roundRect(-9,-15,18,30,4);x.fill();x.fillStyle='#171106';x.fillRect(-4,-20,8,6);
+  x.fillStyle='#ff7a45';x.font='bold 16px sans-serif';x.fillText('⚡',0,6);x.restore();});
+ state.bots.forEach(bot);
+ if(!(state.invuln>0&&state.frame%10<5))figure(state.player.x,state.player.y,'#ffc933','#2dd4ee');
+ if(!state.playing){x.fillStyle='rgba(4,6,15,.72)';x.fillRect(0,0,720,440);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';
+  x.fillText(state.lives<=0?'Shift over!':'Crate Circuit',360,200);x.font='18px sans-serif';x.fillStyle='#aab6d8';
+  x.fillText(state.lives<=0?'Final score '+state.score+' — press Start shift to run it again.':'Grab every battery, dodge the forklifts, reach the dock.',360,236);}}
+function hitCrate(px,py){return state.crates.some(c=>px>c.x-12&&px<c.x+c.w+12&&py>c.y-12&&py<c.y+c.h+12);}
+function step(){state.frame++;
+ if(state.playing&&!state.paused){const p=state.player,s=3.4;let dx=0,dy=0;
+  if(state.keys.left)dx-=s;if(state.keys.right)dx+=s;if(state.keys.up)dy-=s;if(state.keys.down)dy+=s;
+  if(dx&&!hitCrate(p.x+dx,p.y))p.x=Math.max(22,Math.min(698,p.x+dx));
+  if(dy&&!hitCrate(p.x,p.y+dy))p.y=Math.max(34,Math.min(412,p.y+dy));
+  state.bots.forEach(b=>{if(b.horiz){b.x+=b.vx;if(b.x<40||b.x>680)b.vx*=-1;}else{b.y+=b.vx;if(b.y<50||b.y>390)b.vx*=-1;}});
+  state.batteries.forEach(b=>{if(!b.got&&Math.hypot(p.x-b.x,p.y-b.y)<26){b.got=true;state.score+=50;tone(880,.1,'square',.05);tone(1320,.14,'square',.04,.07);hud();
+   if(state.batteries.every(z=>z.got))$('msg').textContent='All batteries! Head for the green DOCK door, bottom right.';}});
+  if(state.invuln>0)state.invuln--;
+  if(state.invuln===0&&state.bots.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<30)){state.lives--;state.invuln=110;tone(160,.3,'sawtooth',.07);hud();
+   $('msg').textContent=state.lives>0?'Forklift bump! '+state.lives+' lives left — you blink while you recover.':'Out of lives. Press Start shift to try again.';
+   if(state.lives<=0){state.playing=false;saveBest();}}
+  if(state.batteries.every(b=>b.got)&&p.x>648&&p.y>360){state.score+=200+state.level*50;tone(523,.15);tone(659,.15,'square',.05,.12);tone(784,.25,'square',.05,.24);
+   state.level++;$('msg').textContent='Floor cleared! Floor '+state.level+' has more batteries and faster forklifts.';layout();}}
+ draw();requestAnimationFrame(step);}
+function saveBest(){if(state.score>state.best){state.best=state.score;localStorage.setItem('tw-crate-best',state.best);}hud();}
+function start(){audio();state.score=0;state.level=1;state.lives=3;state.playing=true;state.paused=false;layout();music();
+ $('msg').textContent='Shift started! Grab every ⚡ battery, dodge the forklifts.';tone(392,.12);tone(523,.16,'square',.05,.1);}
+$('start').onclick=start;
+$('pause').onclick=()=>{state.paused=!state.paused;$('pause').textContent=state.paused?'Resume':'Pause';$('msg').textContent=state.paused?'Paused.':'Back to work!';};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on';};
+const KEY={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
+addEventListener('keydown',e=>{const k=KEY[e.key]||KEY[e.key.toLowerCase()];if(k){state.keys[k]=true;e.preventDefault();}
+ if(e.key==='p'||e.key==='P')$('pause').click();if(e.key==='m'||e.key==='M')$('mute').click();});
+addEventListener('keyup',e=>{const k=KEY[e.key]||KEY[e.key.toLowerCase()];if(k)state.keys[k]=false;});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();state.keys[k]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>state.keys[k]=false));});
+layout();step();
+</script></body></html>

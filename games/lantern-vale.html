@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Vale — Tested &amp; Working (Hub Exclusive)</title><meta name="description" content="Hub-exclusive free adventure: carry the lantern, gather fireflies before dark, outrun the shades. Music, SFX, no signup.">
+<link rel="canonical" href="https://testedworking.github.io/games/lantern-vale.html">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;text-align:center}
+.wrap{max-width:780px;margin:0 auto;padding:18px 14px 50px}h1{font-size:clamp(28px,5vw,44px);margin:10px 0 4px}h1 span{color:#2dd4ee}
+.sub{color:#aab6d8;max-width:640px;margin:0 auto 14px;line-height:1.55}canvas{width:100%;max-width:720px;height:auto;border:2px solid #2a3565;border-radius:16px;background:#081426;touch-action:none}
+.btn{background:#ffc933;color:#171106;font-weight:800;border:0;border-radius:999px;padding:13px 26px;font-size:17px;cursor:pointer;margin:6px}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid #46538a}.hud{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-weight:700;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}.pad button{padding:16px 0;font-size:20px;border-radius:14px;border:1px solid #46538a;background:#121a38;color:#fff;cursor:pointer}
+a{color:#2dd4ee}</style></head><body><div class="wrap">
+<p><a href="index.html">← All games</a> · <a href="../index.html">Hub home</a> · ★ Hub exclusive</p>
+<h1>Lantern <span>Vale</span></h1>
+<p class="sub">You are the little lantern keeper in the teal hood. Gather every firefly in the vale before the light runs out, then step into the moon gate. Shades drift toward your lantern — a touch dims you and costs a heart. Shift dashes. Free, right here, no signup.</p>
+<div class="hud"><span id="score">Score 0</span><span id="level">Night 1</span><span id="lives">Hearts ♥♥♥</span><span id="left">Fireflies left 0</span><span id="time">Light 60</span><span id="best">Best 0</span></div>
+<canvas id="cv" width="720" height="440" aria-label="Lantern Vale game board"></canvas>
+<div><button class="btn" id="start" type="button">▶ Light the lantern</button><button class="btn ghost" id="pause" type="button">Pause</button><button class="btn ghost" id="mute" type="button">🔊 Sound on</button></div>
+<p class="sub" id="msg">Controls: WASD / arrow keys, Shift dash, or the touch pad. P pauses, M mutes.</p>
+<div class="pad"><span></span><button data-k="up" type="button" aria-label="Move up">▲</button><span></span><button data-k="left" type="button" aria-label="Move left">◀</button><button data-k="down" type="button" aria-label="Move down">▼</button><button data-k="right" type="button" aria-label="Move right">▶</button></div>
+<p class="sub" style="margin-top:20px">Found a bug or want a darker night? <a href="../feedback.html">Tell us on the feedback form</a>.</p>
+</div><script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),$=id=>document.getElementById(id);
+let AC=null,muted=false,musicTimer=null,noteI=0;
+function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d=.14,type='sine',v=.05,when=0){if(muted)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+when);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+when+d);o.connect(g).connect(a.destination);o.start(a.currentTime+when);o.stop(a.currentTime+when+d);}catch(e){}}
+const MEL=[440,523,659,784,659,523,587,659];
+function music(){clearInterval(musicTimer);musicTimer=setInterval(()=>{if(state.playing&&!state.paused&&!muted)tone(MEL[noteI++%MEL.length],.3,'sine',.04);},340);}
+const state={playing:false,paused:false,score:0,level:1,lives:3,time:60,best:+(localStorage.getItem('tw-lantern-best')||0),flies:[],shades:[],trees:[],player:{x:70,y:370},keys:{},invuln:0,frame:0,lastSec:0};
+window.__game=state;
+function layout(){const L=state.level;state.player={x:70,y:370};state.invuln=0;state.time=Math.max(35,65-L*3);
+ state.trees=[[150,90],[300,60],[470,110],[620,70],[210,240],[400,270],[580,250],[120,330],[330,370]].map(t=>({x:t[0],y:t[1]}));
+ state.flies=[];const spots=[[110,60],[250,140],[390,70],[540,150],[660,110],[90,190],[300,200],[480,320],[640,330],[180,390],[420,390],[600,200]];
+ for(let i=0;i<Math.min(5+L,spots.length);i++)state.flies.push({x:spots[i][0],y:spots[i][1],got:false,ph:i*37});
+ state.shades=[];for(let i=0;i<1+L;i++)state.shades.push({x:650-i*90,y:60+(i%3)*90,sp:.55+L*.12,ph:i*50});
+ hud();}
+function hud(){$('score').textContent='Score '+state.score;$('level').textContent='Night '+state.level;$('lives').textContent='Hearts '+'♥'.repeat(Math.max(0,state.lives));
+ $('left').textContent='Fireflies left '+state.flies.filter(f=>!f.got).length;$('time').textContent='Light '+Math.ceil(state.time);$('best').textContent='Best '+state.best;}
+function keeper(px,py){const glow=x.createRadialGradient(px+16,py-2,4,px+16,py-2,86);glow.addColorStop(0,'rgba(255,220,120,.55)');glow.addColorStop(1,'rgba(255,220,120,0)');
+ x.fillStyle=glow;x.beginPath();x.arc(px+16,py-2,86,0,7);x.fill();
+ x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(px,py+21,14,5,0,0,7);x.fill();
+ const step=state.frame%20<10?4:-4;x.strokeStyle='#10182e';x.lineWidth=5;x.beginPath();x.moveTo(px,py+8);x.lineTo(px-step,py+21);x.moveTo(px,py+8);x.lineTo(px+step,py+21);x.stroke();
+ x.fillStyle='#0f766e';x.beginPath();x.roundRect(px-10,py-9,20,19,6);x.fill();
+ x.fillStyle='#f2c79b';x.beginPath();x.arc(px,py-16,8,0,7);x.fill();x.fillStyle='#134e4a';x.beginPath();x.arc(px,py-18,10,Math.PI*.95,Math.PI*2.05);x.fill();
+ x.fillStyle='#141a33';x.fillRect(px+3,py-17,2.5,2.5);
+ x.strokeStyle='#8a5a2b';x.lineWidth=3;x.beginPath();x.moveTo(px+8,py-4);x.lineTo(px+17,py-10);x.stroke();
+ x.fillStyle='#3a2c12';x.fillRect(px+11,py-10,12,16);x.fillStyle='#ffe9a3';x.fillRect(px+14,py-7,6,10);}
+function shade(s){x.fillStyle='rgba(10,8,30,.88)';x.beginPath();x.arc(s.x,s.y-8,16,Math.PI,0);
+ x.lineTo(s.x+16,s.y+16);for(let i=0;i<4;i++)x.lineTo(s.x+12-i*8,s.y+10+(i%2)*7);x.lineTo(s.x-16,s.y+16);x.closePath();x.fill();
+ x.strokeStyle='#7c6cff';x.lineWidth=2;x.stroke();x.fillStyle='#cfc6ff';x.beginPath();x.arc(s.x-6,s.y-8,3,0,7);x.arc(s.x+6,s.y-8,3,0,7);x.fill();}
+function draw(){const g=x.createLinearGradient(0,0,0,440);g.addColorStop(0,'#0a1a3a');g.addColorStop(1,'#071224');x.fillStyle=g;x.fillRect(0,0,720,440);
+ for(let i=0;i<70;i++){x.fillStyle='rgba(255,255,255,'+(.25+((i*37)%60)/100)+')';x.fillRect((i*97)%720,(i*53)%200,2,2);}
+ x.fillStyle='#f5f0d8';x.beginPath();x.arc(660,48,24,0,7);x.fill();x.fillStyle='#0a1a3a';x.beginPath();x.arc(648,42,20,0,7);x.fill();
+ x.fillStyle='#0d2b26';x.fillRect(0,392,720,48);x.fillStyle='#14532d';for(let i=0;i<36;i++)x.fillRect(i*20+((i*13)%9),392+((i*29)%34),3,9);
+ state.trees.forEach(t=>{x.fillStyle='#4a3220';x.fillRect(t.x-4,t.y,8,26);x.fillStyle='#166534';x.beginPath();x.moveTo(t.x,t.y-52);x.lineTo(t.x+24,t.y+6);x.lineTo(t.x-24,t.y+6);x.closePath();x.fill();
+  x.fillStyle='#22c55e';x.beginPath();x.moveTo(t.x,t.y-64);x.lineTo(t.x+17,t.y-22);x.lineTo(t.x-17,t.y-22);x.closePath();x.fill();});
+ const open=state.flies.every(f=>f.got);x.strokeStyle=open?'#ffe9a3':'#46538a';x.lineWidth=5;x.beginPath();x.arc(677,398,30,Math.PI,0);x.stroke();
+ x.fillStyle=open?'#ffe9a3':'#7e8db4';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText(open?'MOON GATE ✓':'MOON GATE',677,434);
+ state.flies.forEach(f=>{if(f.got)return;const bob=Math.sin((state.frame+f.ph)/10)*5;
+  const gl=x.createRadialGradient(f.x,f.y+bob,1,f.x,f.y+bob,20);gl.addColorStop(0,'rgba(255,240,160,.95)');gl.addColorStop(1,'rgba(255,240,160,0)');
+  x.fillStyle=gl;x.beginPath();x.arc(f.x,f.y+bob,20,0,7);x.fill();x.fillStyle='#fff7c2';x.beginPath();x.arc(f.x,f.y+bob,4,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.ellipse(f.x-6,f.y-4+bob,6,3,-.6,0,7);x.ellipse(f.x+6,f.y-4+bob,6,3,.6,0,7);x.fill();});
+ state.shades.forEach(shade);
+ if(!(state.invuln>0&&state.frame%10<5))keeper(state.player.x,state.player.y);
+ if(!state.playing){x.fillStyle='rgba(4,6,15,.72)';x.fillRect(0,0,720,440);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';
+  x.fillText(state.lives<=0||state.time<=0?'The light went out':'Lantern Vale',360,200);x.font='18px sans-serif';x.fillStyle='#aab6d8';
+  x.fillText(state.score>0&&!state.playing?'Score '+state.score+' — press Light the lantern to walk again.':'Gather every firefly, then reach the moon gate.',360,236);}}
+function step(ts){state.frame++;
+ if(state.playing&&!state.paused){const p=state.player,s=state.keys.dash?5.6:3.3;let dx=0,dy=0;
+  if(state.keys.left)dx-=s;if(state.keys.right)dx+=s;if(state.keys.up)dy-=s;if(state.keys.down)dy+=s;
+  p.x=Math.max(22,Math.min(698,p.x+dx));p.y=Math.max(36,Math.min(412,p.y+dy));
+  if(ts-state.lastSec>1000){state.lastSec=ts;state.time--;hud();
+   if(state.time<=0){state.playing=false;saveBest();$('msg').textContent='Out of light! Press Light the lantern to try the night again.';}}
+  state.shades.forEach(sh=>{const d=Math.hypot(p.x-sh.x,p.y-sh.y)||1;sh.x+=(p.x-sh.x)/d*sh.sp;sh.y+=(p.y-sh.y)/d*sh.sp+Math.sin((state.frame+sh.ph)/16)*.4;});
+  state.flies.forEach(f=>{if(!f.got&&Math.hypot(p.x-f.x,p.y-f.y)<28){f.got=true;state.score+=60;state.time+=2;tone(1046,.16,'sine',.05);tone(1568,.2,'sine',.035,.08);hud();
+   if(state.flies.every(z=>z.got))$('msg').textContent='Every firefly gathered! Step into the glowing MOON GATE, bottom right.';}});
+  if(state.invuln>0)state.invuln--;
+  if(state.invuln===0&&state.shades.some(sh=>Math.hypot(p.x-sh.x,p.y-sh.y)<30)){state.lives--;state.invuln=120;state.time=Math.max(0,state.time-5);tone(196,.35,'sawtooth',.05);hud();
+   $('msg').textContent=state.lives>0?'A shade dimmed your lantern! '+state.lives+' hearts left, 5 seconds of light lost.':'The shades took the last heart. Press Light the lantern to try again.';
+   if(state.lives<=0){state.playing=false;saveBest();}}
+  if(state.flies.every(f=>f.got)&&p.x>645&&p.y>368){state.score+=250+state.level*50+Math.ceil(state.time)*5;tone(659,.18);tone(784,.18,'sine',.05,.14);tone(1046,.3,'sine',.05,.28);
+   state.level++;$('msg').textContent='Night cleared! Night '+state.level+' has more fireflies, more shades, less light.';layout();}}
+ draw();requestAnimationFrame(step);}
+function saveBest(){if(state.score>state.best){state.best=state.score;localStorage.setItem('tw-lantern-best',state.best);}hud();}
+function start(){audio();state.score=0;state.level=1;state.lives=3;state.playing=true;state.paused=false;state.lastSec=performance.now();layout();music();
+ $('msg').textContent='Lantern lit! Gather every firefly before the light runs out.';tone(523,.16);tone(784,.22,'sine',.05,.12);}
+$('start').onclick=start;
+$('pause').onclick=()=>{state.paused=!state.paused;$('pause').textContent=state.paused?'Resume':'Pause';$('msg').textContent=state.paused?'Paused. The vale waits.':'Back into the vale!';};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on';};
+const KEY={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',Shift:'dash'};
+addEventListener('keydown',e=>{const k=KEY[e.key]||KEY[e.key.toLowerCase()];if(k){state.keys[k]=true;e.preventDefault();}
+ if(e.key==='p'||e.key==='P')$('pause').click();if(e.key==='m'||e.key==='M')$('mute').click();});
+addEventListener('keyup',e=>{const k=KEY[e.key]||KEY[e.key.toLowerCase()];if(k)state.keys[k]=false;});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();state.keys[k]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>state.keys[k]=false));});
+layout();requestAnimationFrame(step);
+</script></body></html>
