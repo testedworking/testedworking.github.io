@@ -9,7 +9,7 @@
 button{background:#1e2a5a;color:#fff;border:1px solid #4f6bff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700}
 button:hover{background:#2a3a7a}
 #stage{position:relative;width:min(96vw,720px);aspect-ratio:4/3;max-height:82vh}
-canvas{width:100%;height:100%;display:block;background:#070b22;border:2px solid #334; border-radius:14px;touch-action:none;box-shadow:0 20px 60px #0009}
+canvas{width:100%;height:100%;display:block;cursor:crosshair;background:#070b22;border:2px solid #334; border-radius:14px;touch-action:none;box-shadow:0 20px 60px #0009}
 #hint{font-size:13px;opacity:.85;text-align:center}
 @media(max-width:560px){#hud{font-size:12px}#hint{font-size:12px}}
 </style></head><body>
@@ -195,6 +195,10 @@ function draw(){
    if(player.shield){ctx.strokeStyle='#7df9ff';ctx.globalAlpha=.7+Math.sin(time*6)*.25;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,26,0,7);ctx.stroke();ctx.globalAlpha=1;}
    if(player.dashCd<=0){ctx.fillStyle='#7df9ff';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('DASH READY',player.x,player.y+36);}
  }
+ if(mouse.active&&state==='playing'){ctx.strokeStyle='#7df9ff';ctx.lineWidth=1.6;ctx.globalAlpha=.85;
+   ctx.beginPath();ctx.arc(mouse.x,mouse.y,9,0,7);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(mouse.x-14,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+14,mouse.y);
+   ctx.moveTo(mouse.x,mouse.y-14);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+14);ctx.stroke();ctx.globalAlpha=1;}
  parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;
  floaters.forEach(f=>{ctx.globalAlpha=Math.min(1,f.life);ctx.fillStyle=f.color;ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y);});ctx.globalAlpha=1;
  if(bannerT>0){ctx.globalAlpha=Math.min(1,bannerT);ctx.fillStyle='#fff';ctx.font='900 42px system-ui';ctx.textAlign='center';ctx.shadowColor='#5a3dff';ctx.shadowBlur=22;ctx.fillText(banner,W/2,H/2-70);ctx.shadowBlur=0;ctx.globalAlpha=1;}
@@ -202,6 +206,19 @@ function draw(){
  if(state==='title'||state==='paused'||state==='over'){
    ctx.fillStyle='#050816c9';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
    if(state==='title'){
+     // start art: ringed planet, salvage crates, rogue fleet silhouettes
+     ctx.save();ctx.globalAlpha=.9;const pg=ctx.createRadialGradient(96,74,8,110,90,64);
+     pg.addColorStop(0,'#7df9ff');pg.addColorStop(.6,'#3a6bd8');pg.addColorStop(1,'#1b2450');
+     ctx.fillStyle=pg;ctx.beginPath();ctx.arc(110,90,52,0,7);ctx.fill();
+     ctx.strokeStyle='#ffd166';ctx.lineWidth=5;ctx.globalAlpha=.75;
+     ctx.beginPath();ctx.ellipse(110,96,86,20,-.35,0,7);ctx.stroke();ctx.restore();
+     [[612,66,'#ff6b9d'],[656,118,'#c77dff'],[584,140,'#ff9f43']].forEach(([ex,ey,ec])=>{
+       ctx.save();ctx.translate(ex,ey);ctx.fillStyle=ec;ctx.globalAlpha=.85;
+       ctx.beginPath();ctx.moveTo(0,16);ctx.lineTo(15,-11);ctx.lineTo(0,-4);ctx.lineTo(-15,-11);ctx.closePath();ctx.fill();
+       ctx.fillStyle='#ffe66d';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();ctx.restore();});
+     [[70,452],[112,470],[640,458]].forEach(([cx,cy],i)=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(i*.5+time*.15);
+       ctx.strokeStyle='#ffd166';ctx.lineWidth=2.4;ctx.strokeRect(-14,-14,28,28);
+       ctx.beginPath();ctx.moveTo(-14,-14);ctx.lineTo(14,14);ctx.moveTo(14,-14);ctx.lineTo(-14,14);ctx.stroke();ctx.restore();});
      ctx.fillStyle='#7df9ff';ctx.font='900 54px system-ui';ctx.fillText('STARLIGHT',W/2,150);
      ctx.fillStyle='#ffd166';ctx.fillText('SALVAGE',W/2,208);
      ship(W/2,268,'#38b6ff',1.5);
@@ -237,13 +254,35 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyR'&&state!=='title')start();
 });
 addEventListener('keyup',e=>keys[e.code]=false);
-function pos(e){ const r=cvs.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height}; }
-cvs.addEventListener('mousemove',e=>{const p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.active=true;});
-cvs.addEventListener('mousedown',e=>{ensureAudio();const p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.active=true;mouse.down=true; if(state==='title'||state==='over')start();});
-addEventListener('mouseup',()=>mouse.down=false);
-cvs.addEventListener('touchstart',e=>{e.preventDefault();ensureAudio();const p=pos(e);mouse.x=p.x;mouse.y=p.y-55;mouse.active=true;mouse.down=true; if(state==='title'||state==='over')start();},{passive:false});
-cvs.addEventListener('touchmove',e=>{e.preventDefault();const p=pos(e);mouse.x=p.x;mouse.y=p.y-55;mouse.active=true;},{passive:false});
-cvs.addEventListener('touchend',e=>{e.preventDefault();mouse.down=false;},{passive:false});
+// Pointer handling (v15 fix): exact content-box mapping (canvas border excluded, so the
+// aim point is where the cursor actually is), pointer capture while firing so dragging
+// outside the window keeps tracking instead of sticking, and leave/blur cleanup so the
+// ship never chases a stale point or keeps firing after the mouse leaves and re-enters.
+function pos(e){ const r=cvs.getBoundingClientRect();
+ const cw=cvs.clientWidth||r.width, ch=cvs.clientHeight||r.height;
+ const ox=r.left+cvs.clientLeft, oy=r.top+cvs.clientTop;
+ const t=e.touches?e.touches[0]:e;
+ return {x:Math.max(0,Math.min(W,(t.clientX-ox)*W/cw)), y:Math.max(0,Math.min(H,(t.clientY-oy)*H/ch))}; }
+let capturedId=null;
+function syncMouse(e,lift){ const p=pos(e); mouse.x=p.x; mouse.y=p.y-(lift?55:0); mouse.active=true; }
+cvs.addEventListener('pointermove',e=>{ if(e.pointerType==='touch')return; syncMouse(e,false); });
+cvs.addEventListener('pointerenter',e=>{ if(e.pointerType==='touch')return; syncMouse(e,false); }); // re-entry re-syncs from absolute position: no aim offset
+cvs.addEventListener('pointerleave',e=>{ if(capturedId===null){ mouse.active=false; mouse.down=false; } });
+cvs.addEventListener('pointerdown',e=>{ ensureAudio();
+ const touch=e.pointerType==='touch'; syncMouse(e,touch); mouse.down=true;
+ try{ cvs.setPointerCapture(e.pointerId); capturedId=e.pointerId; }catch(err){}
+ if(state==='title'||state==='over')start(); });
+cvs.addEventListener('pointermove',e=>{ if(capturedId!==null&&e.pointerId===capturedId)syncMouse(e,e.pointerType==='touch'); });
+function endPointer(e){ if(capturedId!==null&&e.pointerId===capturedId){ capturedId=null;
+   try{ cvs.releasePointerCapture(e.pointerId); }catch(err){} }
+ mouse.down=false; }
+cvs.addEventListener('pointerup',endPointer);
+cvs.addEventListener('pointercancel',e=>{ endPointer(e); mouse.active=false; });
+addEventListener('pointerup',()=>{ mouse.down=false; });
+addEventListener('blur',()=>{ keys={}; mouse.down=false; mouse.active=false; capturedId=null;
+ if(state==='playing')togglePause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ keys={}; mouse.down=false; mouse.active=false;
+ if(state==='playing')togglePause(); } });
 $('pauseBtn').onclick=()=>{ensureAudio();togglePause();};
 $('muteBtn').onclick=toggleMute;
 $('restartBtn').onclick=start;
