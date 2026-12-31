@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rune Relay — Free Tile-Matching Puzzle | Tested &amp; Working</title>
+<meta name="description" content="Rune Relay is a free original tile-matching puzzle: swap glowing runes, chain cascades, charge blast runes and clear six levels. No download, no signup.">
+<meta name="theme-color" content="#0b0721">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0721'/%3E%3Cpath d='M32 8 L52 32 L32 56 L12 32 Z' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ffd23f;--cyan:#22d3ee;--ink:#eef2ff;--muted:#aeb9d6;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;overflow-x:hidden;
+background:
+radial-gradient(900px 480px at 12% -6%,rgba(124,58,237,.42),transparent 60%),
+radial-gradient(820px 460px at 92% 4%,rgba(8,145,178,.36),transparent 60%),
+radial-gradient(700px 520px at 50% 112%,rgba(217,119,6,.20),transparent 62%),
+radial-gradient(2px 2px at 18% 22%,#ffffffaa 50%,transparent 51%),
+radial-gradient(1.5px 1.5px at 78% 16%,#ffffff99 50%,transparent 51%),
+radial-gradient(1.5px 1.5px at 64% 78%,#ffffff77 50%,transparent 51%),
+radial-gradient(2px 2px at 34% 88%,#ffffff88 50%,transparent 51%),
+linear-gradient(180deg,#120a33,#0b0721 55%,#05030f)}
+a{color:var(--cyan);font-weight:800;text-decoration:none}a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
+#wrap{max-width:1120px;margin:0 auto;padding:18px 16px 42px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:950;letter-spacing:.05em;font-size:14px}.brand b{color:var(--gold)}
+h1{margin:14px 0 4px;font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:.02em;
+background:linear-gradient(180deg,#fff7cc,#ffd23f 52%,#f59e0b 78%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 4px 18px rgba(255,210,63,.28))}
+.sub{color:var(--muted);max-width:780px;margin:6px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,600px) minmax(260px,1fr);gap:22px;align-items:start;margin-top:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.boardShell{position:relative;padding:14px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+border:1px solid rgba(255,210,63,.45);box-shadow:0 28px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.28),0 0 54px rgba(124,58,237,.28)}
+.boardShell:before,.boardShell:after{content:"◆";position:absolute;color:var(--gold);font-size:18px;text-shadow:0 0 14px rgba(255,210,63,.9);z-index:3}
+.boardShell:before{top:2px;left:10px}.boardShell:after{bottom:2px;right:10px}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,1.1vw,8px);touch-action:none;user-select:none;-webkit-user-select:none;
+padding:clamp(6px,1.6vw,12px);border-radius:20px;background:
+radial-gradient(420px 300px at 50% 0%,rgba(124,58,237,.34),transparent),
+repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px),
+linear-gradient(180deg,#1b1247,#0d0830);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 18px 42px rgba(0,0,0,.55)}
+.tile{position:relative;aspect-ratio:1;border:1px solid rgba(255,255,255,.28);border-radius:22%;cursor:pointer;padding:7%;
+display:flex;align-items:center;justify-content:center;color:#fff;
+box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -7px 12px rgba(0,0,0,.42),0 5px 10px rgba(0,0,0,.42);
+transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.tile svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,255,255,.28));pointer-events:none}
+.tile:hover{filter:brightness(1.14);transform:translateY(-2px)}
+.tile[data-t="0"]{background:radial-gradient(circle at 32% 22%,#fed7aa,#f97316 42%,#c2410c 72%,#7c2d12)}
+.tile[data-t="1"]{background:radial-gradient(circle at 32% 22%,#cffafe,#22d3ee 40%,#0369a1 74%,#082f49)}
+.tile[data-t="2"]{background:radial-gradient(circle at 32% 22%,#d1fae5,#2dd4bf 42%,#0f766e 74%,#042f2e)}
+.tile[data-t="3"]{background:radial-gradient(circle at 32% 22%,#fef9c3,#facc15 42%,#d97706 74%,#713f12)}
+.tile[data-t="4"]{background:radial-gradient(circle at 32% 22%,#ede9fe,#a78bfa 42%,#6d28d9 74%,#2e1065)}
+.tile[data-t="5"]{background:radial-gradient(circle at 32% 22%,#fce7f3,#f472b6 42%,#be185d 74%,#500724)}
+.tile.selected{transform:scale(1.1);z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 0 26px rgba(255,210,63,.95),inset 0 2px 3px rgba(255,255,255,.6)}
+.tile.hint{animation:hintPulse .45s ease-in-out infinite alternate;z-index:2}
+@keyframes hintPulse{from{box-shadow:0 0 0 2px #fff,0 0 10px rgba(34,211,238,.7)}to{box-shadow:0 0 0 4px var(--cyan),0 0 30px rgba(34,211,238,1);transform:scale(1.08)}}
+.tile.clearing{animation:clearPop .3s ease-in forwards;z-index:3}
+@keyframes clearPop{35%{transform:scale(1.22) rotate(4deg);filter:brightness(2.1)}100%{transform:scale(.1) rotate(-10deg);opacity:0;filter:brightness(2.6)}}
+.tile.spawn{animation:dropIn .34s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dropIn{from{transform:translateY(-130%) scale(.75);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.tile.fall{animation:fallIn .3s ease}
+@keyframes fallIn{from{transform:translateY(-46%)}to{transform:translateY(0)}}
+.tile.shake{animation:shake .32s ease}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+.tile .badge{position:absolute;top:-4px;right:-4px;width:42%;height:42%;border-radius:50%;display:none;align-items:center;justify-content:center;
+font-size:clamp(11px,2.4vw,17px);font-weight:950;color:#111827;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 55%,#f59e0b);
+border:2px solid #fff7cc;box-shadow:0 0 16px rgba(255,210,63,.95);pointer-events:none}
+.tile.special-cross .badge,.tile.special-nova .badge{display:flex}
+.tile.special-cross{box-shadow:0 0 0 2px rgba(255,247,204,.9),0 0 24px rgba(255,210,63,.8),inset 0 -7px 12px rgba(0,0,0,.42)}
+.tile.special-nova{animation:novaGlow .7s ease-in-out infinite alternate}
+@keyframes novaGlow{from{box-shadow:0 0 0 2px #fff,0 0 18px rgba(244,114,182,.8)}to{box-shadow:0 0 0 3px #fff,0 0 38px rgba(244,114,182,1);filter:brightness(1.25)}}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px;z-index:5}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;box-shadow:0 0 12px currentColor}
+.floatScore{position:absolute;transform:translate(-50%,-50%);font-weight:950;font-size:clamp(17px,3.4vw,26px);color:#fff;
+text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px rgba(255,210,63,.95);pointer-events:none;white-space:nowrap}
+#comboBanner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);z-index:6;pointer-events:none;opacity:0;
+font-size:clamp(26px,6vw,44px);font-weight:950;letter-spacing:.04em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 30px rgba(34,211,238,.95)}
+#comboBanner.show{animation:banner .85s ease forwards}
+@keyframes banner{18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-72%) scale(1)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 46px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+.panel h2{margin:0 0 4px;font-size:23px}.panel h3{margin:18px 0 8px;font-size:16px;letter-spacing:.06em;color:var(--gold)}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:rgba(2,6,23,.55);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.stat span{display:block;font-size:11px;font-weight:850;letter-spacing:.13em;color:var(--muted)}
+.stat strong{font-size:24px;line-height:1.15}.stat.warn strong{color:#f87171}
+.bar{height:13px;border-radius:999px;background:rgba(2,6,23,.7);border:1px solid var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),#a78bfa,var(--gold));transition:width .35s ease}
+.goalRow{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(2,6,23,.45);border:1px solid var(--line);border-radius:14px;padding:8px 11px;font-weight:850}
+.goalRow.done{border-color:rgba(74,222,128,.7);color:#bbf7d0}
+.goalRow .mini{width:30px;height:30px;flex:0 0 30px;border-radius:9px;padding:3px;border:1px solid rgba(255,255,255,.3)}
+.goalRow .mini svg{width:100%;height:100%;display:block}
+.goalRow .count{margin-left:auto;font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button.btn,button.chip{font:inherit;font-weight:900;cursor:pointer;border-radius:13px;padding:11px 15px;color:#111827;border:1px solid rgba(255,255,255,.35);
+background:linear-gradient(180deg,#ffe97a,var(--gold) 55%,#f59e0b);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 #fff;transition:transform .12s,filter .12s}
+button.btn:hover,button.chip:hover{transform:translateY(-2px);filter:brightness(1.07)}
+button.btn.alt{background:rgba(255,255,255,.1);color:var(--ink)}
+button.btn:disabled,button.chip:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button.chip{padding:8px 12px;background:rgba(255,255,255,.1);color:var(--ink)}
+button.chip.on{background:linear-gradient(180deg,#ffe97a,var(--gold));color:#111827;border-color:#fff3b0}
+#status{min-height:26px;margin:14px 2px 0;color:#fde68a;font-weight:850}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.legend div{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;font-weight:750}
+.legend .mini{width:32px;height:32px;border-radius:10px;padding:3px;border:1px solid rgba(255,255,255,.3);flex:0 0 32px}
+.legend .mini svg{width:100%;height:100%;display:block}
+.legend .dim{opacity:.38}
+.how{color:var(--muted);padding-left:20px;margin:8px 0}.how li{margin:6px 0}.how b{color:var(--ink)}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;border-radius:26px;
+background:rgba(5,3,18,.78);backdrop-filter:blur(7px);text-align:center}
+.overlay[hidden]{display:none}
+.sheet{max-width:460px;width:100%;background:linear-gradient(165deg,rgba(49,32,110,.96),rgba(13,8,48,.97));border:1px solid rgba(255,210,63,.55);
+border-radius:24px;padding:26px 24px;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 44px rgba(124,58,237,.4)}
+.sheet h2{margin:0 0 8px;font-size:clamp(28px,6vw,40px)}
+.sheet p{color:var(--muted);margin:8px 0}
+.sheet .levels{justify-content:center;margin:16px 0}
+.sheet .controls{justify-content:center}
+.stars{font-size:34px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 20px rgba(255,210,63,.8);min-height:42px}
+footer{margin-top:30px;color:var(--muted);font-size:14px}
+@media(max-width:560px){#wrap{padding:12px 10px 34px}.boardShell{padding:8px;border-radius:20px}.panel{padding:15px}.hud{grid-template-columns:1fr 1fr}.stat strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-ember" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cc"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="g-tide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecfeff"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<linearGradient id="g-gale" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#047857"/></linearGradient>
+<linearGradient id="g-solar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".55" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+<linearGradient id="g-luna" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f3ff"/><stop offset=".55" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+<linearGradient id="g-crystal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf2f8"/><stop offset=".5" stop-color="#f9a8d4"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+</defs></svg>
+
+<div id="wrap">
+<div class="top"><span class="brand">TESTED <b>&amp;</b> WORKING · FREE GAME</span><a href="../index.html#play">← All free games</a></div>
+<h1>RUNE RELAY</h1>
+<p class="sub">Swap neighbouring runes to match three or more. Chain cascades for combo multipliers, charge blast runes with matches of four and five, and hit each level's score and collection goals before your moves run out.</p>
+
+<div class="layout">
+<div class="boardShell" id="shell">
+<div id="board" role="grid" aria-label="Rune Relay 8 by 8 board"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="comboBanner" aria-hidden="true"></div>
+
+<div class="overlay" id="startOverlay"><div class="sheet" role="dialog" aria-labelledby="startTitle">
+<div class="stars" aria-hidden="true">◆ ✦ ◆</div>
+<h2 id="startTitle">The relay awaits</h2>
+<p id="startText">Pick a level, then press start. Swap adjacent runes, match 3+, and clear the goals before your moves run out. Nothing moves until you start.</p>
+<div class="levels" id="startLevels" aria-label="Choose level"></div>
+<div class="controls"><button class="btn" id="startBtn" type="button">▶ Start level</button>
+<button class="btn alt" id="startMuteBtn" type="button">Sound: on</button></div>
+<p style="font-size:13px">Best score: <b id="startBest" style="color:var(--gold)">0</b> · Progress saves on this device.</p>
+</div></div>
+
+<div class="overlay" id="pauseOverlay" hidden><div class="sheet" role="dialog" aria-labelledby="pauseTitle">
+<h2 id="pauseTitle">Paused</h2><p>The runes hold their breath. Your moves, score and board are exactly as you left them.</p>
+<div class="controls"><button class="btn" id="resumeBtn" type="button">▶ Resume</button>
+<button class="btn alt" id="pauseRestartBtn" type="button">↻ Restart level</button>
+<button class="btn alt" id="pauseMenuBtn" type="button">Level menu</button></div>
+</div></div>
+
+<div class="overlay" id="endOverlay" hidden><div class="sheet" role="dialog" aria-labelledby="endTitle">
+<div class="stars" id="endStars" aria-hidden="true"></div>
+<h2 id="endTitle">Level cleared</h2><p id="endText"></p>
+<div class="controls"><button class="btn" id="nextBtn" type="button">Next level →</button>
+<button class="btn alt" id="retryBtn" type="button">↻ Play again</button>
+<button class="btn alt" id="endMenuBtn" type="button">Level menu</button></div>
+</div></div>
+</div>
+
+<aside class="panel" aria-label="Level status and controls">
+<h2 id="levelTitle">Level 1 · Dawn Relay</h2>
+<div style="color:var(--muted);font-size:14px" id="levelBlurb"></div>
+<div class="hud">
+<div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
+<div class="stat" id="movesStat"><span>MOVES LEFT</span><strong id="moves">0</strong></div>
+<div class="stat"><span>TARGET</span><strong id="target">0</strong><div class="bar"><i id="targetBar"></i></div></div>
+<div class="stat"><span>BEST</span><strong id="best">0</strong></div>
+</div>
+<div id="goals" aria-label="Collection goals"></div>
+<p id="status" aria-live="polite">Choose a level and press start.</p>
+<div class="controls">
+<button class="btn alt" id="hintBtn" type="button">💡 Hint (3)</button>
+<button class="btn alt" id="shuffleBtn" type="button">⇄ Shuffle (2)</button>
+<button class="btn alt" id="pauseBtn" type="button">⏸ Pause</button>
+<button class="btn alt" id="restartBtn" type="button">↻ Restart</button>
+<button class="btn alt" id="muteBtn" type="button">🔊 Sound on</button>
+</div>
+<h3>LEVELS</h3><div class="levels" id="sideLevels" aria-label="Levels"></div>
+<h3>THE SIX RUNES</h3><div class="legend" id="legend"></div>
+<h3>HOW TO PLAY</h3>
+<ul class="how">
+<li><b>Swap:</b> tap two neighbouring runes, drag / swipe one, or use arrow keys + Enter.</li>
+<li><b>Match 3+</b> to clear runes. Falling runes can chain <b>cascades</b> — each chain step multiplies points.</li>
+<li><b>Match 4</b> charges a <b>✦ blast rune</b> (clears its row + column when matched). <b>Match 5</b> charges a <b>◎ nova rune</b> (3×3 blast plus every rune of its kind).</li>
+<li>Hit the <b>score target</b> and <b>collect</b> the named runes before moves run out. Leftover moves pay 100 points each.</li>
+<li>Stuck? Use a <b>hint</b> or <b>shuffle</b> — and if no move exists, the board reshuffles itself for free.</li>
+<li>Keys: <b>H</b> hint · <b>P</b> pause · <b>R</b> restart · <b>M</b> mute.</li>
+</ul>
+</aside>
+</div>
+<footer>Original game from <a href="../index.html">Tested &amp; Working</a> — free, no download, no signup. Best scores and unlocked levels are stored only in your browser.</footer>
+</div>
+
+<script>
+'use strict';
+const COLS=8,ROWS=8,N=COLS*ROWS;
+const RUNES=[
+{name:'Ember',grad:'g-ember',color:'#fb923c',svg:'<path d="M50 6 C58 24 76 34 76 56 C76 76 64 90 50 90 C36 90 24 76 24 56 C24 44 30 36 36 27 C38 36 42 40 46 42 C43 29 45 16 50 6 Z" fill="url(#g-ember)" stroke="#fff7cc" stroke-width="3" stroke-linejoin="round"/><path d="M50 44 C56 53 62 58 62 68 C62 79 56 85 50 85 C44 85 38 79 38 68 C38 59 45 53 50 44 Z" fill="#fff7cc" opacity=".92"/><circle cx="42" cy="34" r="3.4" fill="#fff7cc"/><circle cx="63" cy="27" r="2.6" fill="#fde68a"/>'},
+{name:'Tide',grad:'g-tide',color:'#22d3ee',svg:'<path d="M50 5 C58 22 78 40 78 60 C78 78 66 91 50 91 C34 91 22 78 22 60 C22 40 42 22 50 5 Z" fill="url(#g-tide)" stroke="#ecfeff" stroke-width="3" stroke-linejoin="round"/><path d="M31 63 C39 55 45 71 53 63 C59 57 64 61 69 66 C64 78 58 84 50 84 C41 84 34 76 31 63 Z" fill="#e0f2fe" opacity=".9"/><ellipse cx="40" cy="42" rx="6" ry="11" fill="#ffffff" opacity=".55" transform="rotate(-18 40 42)"/>'},
+{name:'Gale',grad:'g-gale',color:'#2dd4bf',svg:'<path d="M50 50 m-34 0 a34 34 0 1 1 34 34 a26 26 0 1 0 -26 -26 a18 18 0 1 1 18 18 a10 10 0 1 0 -10 -10" fill="none" stroke="url(#g-gale)" stroke-width="10" stroke-linecap="round"/><path d="M50 50 m-34 0 a34 34 0 1 1 34 34 a26 26 0 1 0 -26 -26 a18 18 0 1 1 18 18 a10 10 0 1 0 -10 -10" fill="none" stroke="#ecfdf5" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><circle cx="50" cy="50" r="6" fill="#ecfdf5"/><path d="M14 26 q14 -10 28 -6 M58 82 q14 4 26 -6" fill="none" stroke="#99f6e4" stroke-width="4" stroke-linecap="round" opacity=".8"/>'},
+{name:'Solar',grad:'g-solar',color:'#facc15',svg:'<g stroke="url(#g-solar)" stroke-width="7" stroke-linecap="round"><path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l9 9M74 74l9 9M83 17l-9 9M26 74l-9 9"/></g><circle cx="50" cy="50" r="25" fill="url(#g-solar)" stroke="#fffbeb" stroke-width="3"/><circle cx="50" cy="50" r="14" fill="none" stroke="#b45309" stroke-width="3" opacity=".65"/><circle cx="42" cy="42" r="4.5" fill="#ffffff" opacity=".85"/><path d="M38 58 q12 8 24 0" fill="none" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/>'},
+{name:'Luna',grad:'g-luna',color:'#a78bfa',svg:'<path d="M66 8 A42 42 0 1 0 92 62 A33 33 0 0 1 66 8 Z" fill="url(#g-luna)" stroke="#f5f3ff" stroke-width="3" stroke-linejoin="round"/><path d="M74 18 l3.2 8.4 L86 29 l-8.8 2.6 L74 40 l-3.2 -8.4 L62 29 l8.8 -2.6 Z" fill="#fff7cc" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="38" cy="38" r="6" fill="#7c3aed" opacity=".38"/><circle cx="30" cy="62" r="4.4" fill="#7c3aed" opacity=".34"/><circle cx="48" cy="74" r="3.2" fill="#7c3aed" opacity=".3"/>'},
+{name:'Crystal',grad:'g-crystal',color:'#f472b6',svg:'<path d="M30 14 h40 l16 24 L50 90 L14 38 Z" fill="url(#g-crystal)" stroke="#fdf2f8" stroke-width="3" stroke-linejoin="round"/><path d="M14 38 h72 M30 14 l12 24 l8 52 M70 14 L58 38 L50 90 M30 14 l20 24 l20 -24" fill="none" stroke="#fdf2f8" stroke-width="2.6" opacity=".85"/><path d="M30 14 h40 l-20 24 Z" fill="#ffffff" opacity=".5"/><path d="M24 30 l4 8 M80 24 l2 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}
+];
+const LEVELS=[
+{name:'Dawn Relay',target:2600,moves:24,types:5,collect:[[3,12]],blurb:'Warm up the relay: collect Solar runes and reach the target.'},
+{name:'Tidegate',target:4200,moves:24,types:5,collect:[[1,16]],blurb:'Open the Tidegate — gather Tide runes in long, splashy chains.'},
+{name:'Ember Vault',target:6200,moves:22,types:6,collect:[[0,18]],blurb:'Crystal runes join the board. Stock the vault with Ember.'},
+{name:'Gale Spire',target:8400,moves:22,types:6,collect:[[2,18],[5,10]],blurb:'Two collections at once: Gale winds and Crystal shards.'},
+{name:'Luna Archive',target:11000,moves:20,types:6,collect:[[4,20],[3,14]],blurb:'Moonlight and sunlight, filed together. Fewer moves, bigger chains.'},
+{name:'Prism Crown',target:14500,moves:20,types:6,collect:[[5,24],[0,14]],blurb:'The final relay. Charge nova runes and take the crown.'}
+];
+const $=id=>document.getElementById(id);
+const boardEl=$('board'),fxEl=$('fx'),statusEl=$('status');
+let board=[],tiles=[],selected=null,hintPair=null,clearing=new Set(),spawnSet=new Set(),fallSet=new Set(),shakeSet=new Set();
+let levelIdx=0,pendingLevel=0,score=0,movesLeft=0,collected={},hintsLeft=3,shufflesLeft=2,bestCombo=0;
+let state='menu',busy=false,paused=false,runId=0,focusIdx=0,suppressClickUntil=0;
+let best=+(localStorage.getItem('rr-best')||0);
+let unlocked=Math.min(LEVELS.length,Math.max(1,+(localStorage.getItem('rr-unlocked')||1)));
+let muted=localStorage.getItem('rr-muted')==='1';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const idx=(r,c)=>r*COLS+c, rowOf=i=>Math.floor(i/COLS), colOf=i=>i%COLS;
+const adjacent=(a,b)=>Math.abs(rowOf(a)-rowOf(b))+Math.abs(colOf(a)-colOf(b))===1;
+const level=()=>LEVELS[levelIdx];
+const randType=()=>Math.floor(Math.random()*level().types);
+
+/* ---------- pure match logic (also exposed for testing) ---------- */
+function findMatchesInGrid(grid){
+  const runs=[];
+  for(let r=0;r<ROWS;r++){let c=0;while(c<COLS){const t=grid[idx(r,c)];let len=1;
+    while(c+len<COLS&&grid[idx(r,c+len)]===t)len++;
+    if(t!=null&&len>=3)runs.push({type:t,dir:'h',cells:Array.from({length:len},(_,k)=>idx(r,c+k))});
+    c+=len;}}
+  for(let c=0;c<COLS;c++){let r=0;while(r<ROWS){const t=grid[idx(r,c)];let len=1;
+    while(r+len<ROWS&&grid[idx(r+len,c)]===t)len++;
+    if(t!=null&&len>=3)runs.push({type:t,dir:'v',cells:Array.from({length:len},(_,k)=>idx(r+k,c))});
+    r+=len;}}
+  return runs;
+}
+function possibleMovesInGrid(grid){
+  const out=[];
+  const trySwap=(a,b)=>{const g=grid.slice();[g[a],g[b]]=[g[b],g[a]];
+    const runs=findMatchesInGrid(g);
+    if(runs.length){const cells=new Set();runs.forEach(r=>r.cells.forEach(i=>cells.add(i)));
+      out.push({a,b,size:cells.size,longest:Math.max(...runs.map(r=>r.cells.length))});}};
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const i=idx(r,c);
+    if(c<COLS-1)trySwap(i,i+1); if(r<ROWS-1)trySwap(i,i+COLS);}
+  return out;
+}
+const typesGrid=()=>board.map(cell=>cell?cell.t:null);
+const currentMatches=()=>findMatchesInGrid(typesGrid());
+const currentMoves=()=>possibleMovesInGrid(typesGrid());
+
+function makeBoard(){
+  for(let attempt=0;attempt<300;attempt++){
+    const grid=new Array(N).fill(null);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      let t,tries=0;
+      do{t=randType();tries++;}
+      while(tries<40&&((c>=2&&grid[idx(r,c-1)]===t&&grid[idx(r,c-2)]===t)||(r>=2&&grid[idx(r-1,c)]===t&&grid[idx(r-2,c)]===t)));
+      grid[idx(r,c)]=t;
+    }
+    if(!findMatchesInGrid(grid).length&&possibleMovesInGrid(grid).length)
+      return grid.map(t=>({t,special:null}));
+  }
+  return Array.from({length:N},(_,i)=>({t:i%level().types,special:null}));
+}
+
+/* ---------- sound (WebAudio, no files) ---------- */
+let audioCtx=null;
+function tone(freq,dur,type,vol,delay){
+  if(muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(vol||.12,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g).connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+.02);
+  }catch(e){/* audio unavailable: stay silent */}
+}
+const sfx={
+  select:()=>tone(660,.07,'sine',.07),
+  swap:()=>{tone(440,.08,'triangle',.09);tone(587,.09,'triangle',.09,.06);},
+  invalid:()=>tone(160,.16,'sawtooth',.06),
+  match:combo=>{[523,659,784,1047,1319].forEach((f,k)=>{if(k<2+combo)tone(f*Math.pow(1.059,combo-1),.14,'triangle',.11,k*.055);});},
+  special:()=>{[784,1047,1568].forEach((f,k)=>tone(f,.18,'square',.05,k*.07));},
+  shuffle:()=>{[392,523,659,784].forEach((f,k)=>tone(f,.1,'sine',.08,k*.06));},
+  win:()=>{[523,659,784,1047,1319,1568].forEach((f,k)=>tone(f,.24,'triangle',.12,k*.11));},
+  lose:()=>{[392,330,262,196].forEach((f,k)=>tone(f,.26,'triangle',.1,k*.14));}
+};
+function updateMute(){
+  $('muteBtn').textContent=muted?'🔇 Sound off':'🔊 Sound on';
+  $('startMuteBtn').textContent=muted?'Sound: off':'Sound: on';
+  localStorage.setItem('rr-muted',muted?'1':'0');
+}
+function toggleMute(){muted=!muted;updateMute();if(!muted)sfx.select();}
+
+/* ---------- rendering ---------- */
+function runeSVG(t){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+RUNES[t].svg+'</svg>';}
+function buildTiles(){
+  boardEl.innerHTML='';tiles=[];
+  for(let i=0;i<N;i++){
+    const b=document.createElement('button');
+    b.type='button';b.className='tile';b.dataset.i=i;b.setAttribute('role','gridcell');
+    b.addEventListener('click',()=>{if(Date.now()<suppressClickUntil)return;clickTile(i);});
+    b.addEventListener('focus',()=>{focusIdx=i;syncTabIndex();});
+    boardEl.appendChild(b);tiles.push(b);
+  }
+  syncTabIndex();
+}
+function syncTabIndex(){tiles.forEach((b,i)=>{b.tabIndex=i===focusIdx?0:-1;});}
+function render(){
+  for(let i=0;i<N;i++){
+    const cell=board[i],b=tiles[i];if(!b)continue;
+    if(!cell){b.style.visibility='hidden';continue;}
+    b.style.visibility='visible';b.dataset.t=cell.t;
+    const specialLabel=cell.special==='nova'?', nova blast rune':cell.special==='cross'?', charged blast rune':'';
+    b.setAttribute('aria-label',RUNES[cell.t].name+' rune, row '+(rowOf(i)+1)+', column '+(colOf(i)+1)+specialLabel);
+    b.innerHTML=runeSVG(cell.t)+'<span class="badge" aria-hidden="true">'+(cell.special==='nova'?'◎':'✦')+'</span>';
+    b.className='tile'+(cell.special?' special-'+cell.special:'')
+      +(selected===i?' selected':'')
+      +(hintPair&&hintPair.includes(i)?' hint':'')
+      +(clearing.has(i)?' clearing':'')
+      +(spawnSet.has(i)?' spawn':'')
+      +(fallSet.has(i)?' fall':'')
+      +(shakeSet.has(i)?' shake':'');
+  }
+  syncTabIndex();
+}
+function goalsMet(){
+  return score>=level().target&&level().collect.every(([t,n])=>(collected[t]||0)>=n);
+}
+function updateHUD(){
+  $('levelTitle').textContent='Level '+(levelIdx+1)+' · '+level().name;
+  $('levelBlurb').textContent=level().blurb;
+  $('score').textContent=score.toLocaleString();
+  $('moves').textContent=movesLeft;
+  $('movesStat').classList.toggle('warn',state==='playing'&&movesLeft<=5);
+  $('target').textContent=level().target.toLocaleString();
+  $('targetBar').style.width=Math.min(100,score/level().target*100)+'%';
+  $('best').textContent=best.toLocaleString();
+  $('startBest').textContent=best.toLocaleString();
+  $('goals').innerHTML=level().collect.map(([t,n])=>{
+    const have=Math.min(collected[t]||0,n),done=have>=n;
+    return '<div class="goalRow'+(done?' done':'')+'"><span class="mini" style="background:rgba(2,6,23,.6)">'+runeSVG(t)+'</span>'
+      +'<span>Collect '+RUNES[t].name+' runes</span><span class="count">'+have+' / '+n+(done?' ✓':'')+'</span></div>';
+  }).join('');
+  $('hintBtn').textContent='💡 Hint ('+hintsLeft+')';
+  $('shuffleBtn').textContent='⇄ Shuffle ('+shufflesLeft+')';
+  const canAct=state==='playing'&&!busy&&!paused;
+  $('hintBtn').disabled=!canAct||hintsLeft<=0;
+  $('shuffleBtn').disabled=!canAct||shufflesLeft<=0;
+  $('pauseBtn').disabled=state!=='playing';
+  $('legend').innerHTML=RUNES.map((r,t)=>
+    '<div class="'+(t<level().types?'':'dim')+'"><span class="mini" style="background:rgba(2,6,23,.6)">'+runeSVG(t)+'</span>'+r.name+(t<level().types?'':' · later levels')+'</div>').join('');
+  renderLevelButtons();
+}
+function renderLevelButtons(){
+  const make=active=>LEVELS.map((l,i)=>
+    '<button type="button" class="chip'+(i===active?' on':'')+'" data-level="'+i+'" '+(i<unlocked?'':'disabled title="Clear level '+i+' to unlock"')+'>'
+    +(i<unlocked?(i+1)+' · '+l.name:'🔒 '+(i+1))+'</button>').join('');
+  $('startLevels').innerHTML=make(pendingLevel);
+  $('sideLevels').innerHTML=make(levelIdx);
+  $('startLevels').querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{
+    pendingLevel=+b.dataset.level;levelIdx=pendingLevel;previewLevel();sfx.select();
+  }));
+  $('sideLevels').querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{
+    if(busy)return;pendingLevel=+b.dataset.level;startLevel(pendingLevel);
+  }));
+}
+function setStatus(msg){statusEl.textContent=msg;}
+function cellCenter(i){
+  const br=boardEl.getBoundingClientRect(),tr=tiles[i].getBoundingClientRect();
+  return {x:tr.left-br.left+tr.width/2,y:tr.top-br.top+tr.height/2,w:tr.width};
+}
+function burst(i,color){
+  if(reduced)return;
+  const c=cellCenter(i);
+  for(let k=0;k<9;k++){
+    const p=document.createElement('span');p.className='particle';
+    p.style.background=color;p.style.color=color;
+    p.style.left=(c.x-4)+'px';p.style.top=(c.y-4)+'px';fxEl.appendChild(p);
+    const ang=Math.random()*Math.PI*2,dist=c.w*(.55+Math.random()*.75);
+    p.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:'translate('+(Math.cos(ang)*dist)+'px,'+(Math.sin(ang)*dist-c.w*.25)+'px) scale(.15)',opacity:0}
+    ],{duration:480+Math.random()*260,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove();
+  }
+}
+function floatText(i,text){
+  const c=cellCenter(i),el=document.createElement('div');
+  el.className='floatScore';el.textContent=text;
+  el.style.left=c.x+'px';el.style.top=c.y+'px';fxEl.appendChild(el);
+  el.animate([
+    {transform:'translate(-50%,-50%) scale(.8)',opacity:0},
+    {transform:'translate(-50%,-90%) scale(1.12)',opacity:1,offset:.3},
+    {transform:'translate(-50%,-170%) scale(1)',opacity:0}
+  ],{duration:reduced?60:850,easing:'ease-out'}).onfinish=()=>el.remove();
+}
+function showCombo(combo,points){
+  const b=$('comboBanner');
+  b.textContent=combo>1?'COMBO ×'+combo+'  +'+points.toLocaleString():'+'+points.toLocaleString();
+  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+}
+function sleep(ms,myRun){
+  return new Promise(resolve=>{
+    const step=()=>{
+      if(myRun!==undefined&&myRun!==runId)return resolve(false);
+      if(paused)return setTimeout(step,90);
+      setTimeout(()=>resolve(true),reduced?Math.min(ms,40):ms);
+    };step();
+  });
+}
+function saveBest(){
+  if(score>best){best=score;localStorage.setItem('rr-best',best);}
+  const key='rr-best-level-'+(levelIdx+1);
+  if(score>+(localStorage.getItem(key)||0))localStorage.setItem(key,score);
+}
+
+/* ---------- game flow ---------- */
+function previewLevel(){
+  board=makeBoard();selected=null;hintPair=null;clearing.clear();spawnSet.clear();fallSet.clear();
+  score=0;movesLeft=level().moves;collected={};hintsLeft=3;shufflesLeft=2;bestCombo=0;
+  render();updateHUD();
+}
+function startLevel(i){
+  runId++;levelIdx=i;pendingLevel=i;state='playing';busy=false;paused=false;
+  $('startOverlay').hidden=true;$('pauseOverlay').hidden=true;$('endOverlay').hidden=true;
+  previewLevel();
+  setStatus('Level '+(i+1)+': reach '+level().target.toLocaleString()+' points and collect '
+    +level().collect.map(([t,n])=>n+' '+RUNES[t].name).join(' + ')+' in '+level().moves+' moves. Swap a rune to begin!');
+  updateHUD();
+  if(tiles[focusIdx])tiles[focusIdx].focus({preventScroll:true});
+}
+function showMenu(){
+  runId++;state='menu';busy=false;paused=false;pendingLevel=levelIdx;
+  $('pauseOverlay').hidden=true;$('endOverlay').hidden=true;$('startOverlay').hidden=false;
+  previewLevel();setStatus('Choose a level and press start.');updateHUD();
+}
+function clickTile(i){
+  if(state!=='playing'||busy||paused)return;
+  focusIdx=i;hintPair=null;
+  if(selected===null){selected=i;sfx.select();render();return;}
+  if(selected===i){selected=null;render();return;}
+  if(adjacent(selected,i)){const a=selected;selected=null;trySwap(a,i);}
+  else{selected=i;sfx.select();render();}
+}
+async function trySwap(a,b){
+  if(busy||state!=='playing'||paused)return;
+  busy=true;hintPair=null;const myRun=runId;
+  [board[a],board[b]]=[board[b],board[a]];
+  render();sfx.swap();updateHUD();
+  if(!await sleep(190,myRun))return;
+  if(!currentMatches().length){
+    [board[a],board[b]]=[board[b],board[a]];
+    shakeSet=new Set([a,b]);render();sfx.invalid();
+    setStatus('No match there — that swap bounces back. Moves unchanged.');
+    await sleep(330,myRun);shakeSet.clear();render();
+    busy=false;updateHUD();return;
+  }
+  movesLeft--;selected=null;
+  await resolveBoard(b,myRun);
+  if(myRun!==runId)return;
+  busy=false;saveBest();updateHUD();
+  if(goalsMet())return winLevel();
+  if(movesLeft<=0)return loseLevel();
+  if(!currentMoves().length){
+    setStatus('No moves left on the board — free reshuffle!');
+    sfx.shuffle();busy=true;await sleep(650,myRun);
+    if(myRun!==runId)return;
+    shuffleBoard();busy=false;render();updateHUD();
+    setStatus('Reshuffled for free. Fresh runes, same goals — go!');
+  }
+}
+async function resolveBoard(preferred,myRun){
+  let combo=0;
+  while(true){
+    const runs=currentMatches();
+    if(!runs.length)break;
+    combo++;bestCombo=Math.max(bestCombo,combo);
+    /* match-4/5 charges a special rune instead of clearing that cell */
+    const creations=new Map();
+    runs.forEach(run=>{
+      if(run.cells.length<4)return;
+      const at=run.cells.includes(preferred)?preferred:run.cells[Math.floor(run.cells.length/2)];
+      const kind=run.cells.length>=5?'nova':'cross';
+      if(!creations.has(at)||kind==='nova')creations.set(at,kind);
+    });
+    const clear=new Set();
+    runs.forEach(run=>run.cells.forEach(i=>{if(!creations.has(i))clear.add(i);}));
+    /* blast runes caught in the clear detonate and chain */
+    const queue=[...clear],detonated=new Set();
+    while(queue.length){
+      const i=queue.pop(),cell=board[i];
+      if(!cell||!cell.special||detonated.has(i))continue;
+      detonated.add(i);
+      const add=j=>{if(!creations.has(j)&&!clear.has(j)){clear.add(j);queue.push(j);}};
+      if(cell.special==='cross'){
+        for(let c=0;c<COLS;c++)add(idx(rowOf(i),c));
+        for(let r=0;r<ROWS;r++)add(idx(r,colOf(i)));
+      }else{
+        for(let r=Math.max(0,rowOf(i)-1);r<=Math.min(ROWS-1,rowOf(i)+1);r++)
+          for(let c=Math.max(0,colOf(i)-1);c<=Math.min(COLS-1,colOf(i)+1);c++)add(idx(r,c));
+        board.forEach((other,j)=>{if(other&&other.t===cell.t)add(j);});
+      }
+    }
+    let points=clear.size*60*combo;
+    runs.forEach(run=>{points+=Math.max(0,run.cells.length-3)*150*combo;});
+    if(detonated.size)points+=detonated.size*300*combo;
+    score+=points;
+    clear.forEach(i=>{const t=board[i].t;collected[t]=(collected[t]||0)+1;});
+    creations.forEach((kind,i)=>{board[i].special=kind;});
+    clearing=new Set(clear);render();updateHUD();
+    clear.forEach(i=>burst(i,RUNES[board[i].t].color));
+    const anchor=runs[0].cells[Math.floor(runs[0].cells.length/2)];
+    floatText(anchor,'+'+points.toLocaleString());
+    showCombo(combo,points);
+    sfx.match(combo);
+    if(creations.size){sfx.special();
+      setStatus([...creations.values()].includes('nova')
+        ?'Match of five — a ◎ nova rune is charged! Match it to blast 3×3 plus its whole kind.'
+        :'Match of four — a ✦ blast rune is charged! Match it to clear its row and column.');}
+    else if(detonated.size)setStatus('Blast rune detonated — '+clear.size+' runes cleared!');
+    else if(combo>1)setStatus('Cascade ×'+combo+'! '+clear.size+' more runes relayed.');
+    else setStatus(clear.size+' runes cleared for '+points.toLocaleString()+' points.');
+    if(!await sleep(320,myRun))return;
+    clearing.clear();
+    clear.forEach(i=>{board[i]=null;});
+    spawnSet=new Set();fallSet=new Set();
+    for(let c=0;c<COLS;c++){
+      const stack=[];
+      for(let r=ROWS-1;r>=0;r--){const cell=board[idx(r,c)];if(cell)stack.push({cell,from:r});}
+      let write=ROWS-1;
+      stack.forEach(({cell,from})=>{
+        board[idx(write,c)]=cell;
+        if(from!==write)fallSet.add(idx(write,c));
+        write--;
+      });
+      while(write>=0){board[idx(write,c)]={t:randType(),special:null};spawnSet.add(idx(write,c));write--;}
+    }
+    render();updateHUD();
+    if(!await sleep(300,myRun))return;
+    spawnSet.clear();fallSet.clear();render();
+    preferred=-1;
+  }
+  if(combo>1)setStatus('Chain finished at ×'+combo+'. '+(goalsMet()?'Goals complete!':movesLeft+' moves left.'));
+}
+function shuffleBoard(){
+  const types=board.map(cell=>cell.t);
+  for(let attempt=0;attempt<400;attempt++){
+    for(let i=types.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[types[i],types[j]]=[types[j],types[i]];}
+    if(!findMatchesInGrid(types).length&&possibleMovesInGrid(types).length){
+      board.forEach((cell,i)=>{cell.t=types[i];});return true;
+    }
+  }
+  board=makeBoard();return true;
+}
+function useHint(){
+  if(state!=='playing'||busy||paused||hintsLeft<=0)return;
+  const moves=currentMoves().sort((x,y)=>(y.longest-x.longest)||(y.size-x.size));
+  if(!moves.length){setStatus('No moves exist — shuffling free instead.');shuffleBoard();render();return;}
+  hintsLeft--;hintPair=[moves[0].a,moves[0].b];selected=null;
+  setStatus('Hint: swap the two glowing runes'+(moves[0].longest>=4?' — that one charges a blast rune!':'.'));
+  sfx.select();render();updateHUD();
+  setTimeout(()=>{if(hintPair){hintPair=null;render();}},2600);
+}
+function useShuffle(){
+  if(state!=='playing'||busy||paused||shufflesLeft<=0)return;
+  shufflesLeft--;selected=null;hintPair=null;shuffleBoard();sfx.shuffle();
+  setStatus('Board shuffled. New paths, same goals.');render();updateHUD();
+}
+function winLevel(){
+  state='over';
+  const bonus=movesLeft*100;score+=bonus;saveBest();
+  unlocked=Math.max(unlocked,Math.min(LEVELS.length,levelIdx+2));
+  localStorage.setItem('rr-unlocked',unlocked);
+  const ratio=score/level().target;
+  $('endStars').textContent=ratio>=1.45?'★ ★ ★':ratio>=1.18?'★ ★ ☆':'★ ☆ ☆';
+  $('endTitle').textContent=levelIdx===LEVELS.length-1?'Prism Crown claimed!':'Level '+(levelIdx+1)+' cleared!';
+  $('endText').textContent='Score '+score.toLocaleString()+' (including +'+bonus.toLocaleString()+' for '
+    +movesLeft+' leftover move'+(movesLeft===1?'':'s')+'). Best chain ×'+Math.max(1,bestCombo)+'.'
+    +(levelIdx<LEVELS.length-1?' Level '+(levelIdx+2)+' is unlocked.':' You cleared every level — replay any of them for a higher score!');
+  $('nextBtn').hidden=levelIdx>=LEVELS.length-1;
+  $('endOverlay').hidden=false;sfx.win();updateHUD();
+  setStatus('Level cleared! Final score '+score.toLocaleString()+'.');
+}
+function loseLevel(){
+  state='over';saveBest();
+  const missing=[];
+  if(score<level().target)missing.push((level().target-score).toLocaleString()+' more points');
+  level().collect.forEach(([t,n])=>{const have=collected[t]||0;if(have<n)missing.push((n-have)+' more '+RUNES[t].name+' runes');});
+  $('endStars').textContent='☆ ☆ ☆';
+  $('endTitle').textContent='Out of moves';
+  $('endText').textContent='So close — you needed '+missing.join(' and ')+'. Score '+score.toLocaleString()
+    +', best chain ×'+Math.max(1,bestCombo)+'. Tip: matches of four and five charge blast runes that clear far more.';
+  $('nextBtn').hidden=true;$('endOverlay').hidden=false;sfx.lose();updateHUD();
+  setStatus('Out of moves. Retry the level — the runes reshuffle fresh.');
+}
+function setPaused(on){
+  if(state!=='playing')return;
+  paused=on;$('pauseOverlay').hidden=!on;updateHUD();
+  if(on)setStatus('Paused.');
+}
+
+/* ---------- input: drag / swipe + keyboard ---------- */
+let drag=null;
+boardEl.addEventListener('pointerdown',e=>{
+  const tile=e.target.closest('.tile');if(!tile)return;
+  drag={i:+tile.dataset.i,x:e.clientX,y:e.clientY,done:false};
+});
+boardEl.addEventListener('pointermove',e=>{
+  if(!drag||drag.done||state!=='playing'||busy||paused)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)<26)return;
+  drag.done=true;suppressClickUntil=Date.now()+350;
+  const r=rowOf(drag.i),c=colOf(drag.i);
+  let nr=r,nc=c;
+  if(Math.abs(dx)>Math.abs(dy))nc+=dx>0?1:-1;else nr+=dy>0?1:-1;
+  if(nr<0||nr>=ROWS||nc<0||nc>=COLS)return;
+  selected=null;focusIdx=idx(nr,nc);trySwap(drag.i,idx(nr,nc));
+});
+addEventListener('pointerup',()=>{drag=null;});
+boardEl.addEventListener('keydown',e=>{
+  const tile=e.target.closest('.tile');if(!tile)return;
+  let r=rowOf(focusIdx),c=colOf(focusIdx),handled=true;
+  if(e.key==='ArrowLeft')c=Math.max(0,c-1);
+  else if(e.key==='ArrowRight')c=Math.min(COLS-1,c+1);
+  else if(e.key==='ArrowUp')r=Math.max(0,r-1);
+  else if(e.key==='ArrowDown')r=Math.min(ROWS-1,r+1);
+  else handled=false;
+  if(handled){e.preventDefault();focusIdx=idx(r,c);syncTabIndex();tiles[focusIdx].focus();}
+});
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='h')useHint();
+  else if(k==='m')toggleMute();
+  else if(k==='r'&&state!=='menu')startLevel(levelIdx);
+  else if(k==='p'||e.key==='Escape'){if(state==='playing')setPaused(!paused);}
+});
+
+/* ---------- buttons ---------- */
+$('startBtn').addEventListener('click',()=>startLevel(pendingLevel));
+$('startMuteBtn').addEventListener('click',toggleMute);
+$('muteBtn').addEventListener('click',toggleMute);
+$('hintBtn').addEventListener('click',useHint);
+$('shuffleBtn').addEventListener('click',useShuffle);
+$('pauseBtn').addEventListener('click',()=>setPaused(true));
+$('resumeBtn').addEventListener('click',()=>setPaused(false));
+$('restartBtn').addEventListener('click',()=>{if(state!=='menu')startLevel(levelIdx);});
+$('pauseRestartBtn').addEventListener('click',()=>startLevel(levelIdx));
+$('pauseMenuBtn').addEventListener('click',showMenu);
+$('endMenuBtn').addEventListener('click',showMenu);
+$('retryBtn').addEventListener('click',()=>startLevel(levelIdx));
+$('nextBtn').addEventListener('click',()=>startLevel(Math.min(LEVELS.length-1,levelIdx+1)));
+
+/* ---------- boot: preview board behind the start overlay, no progress ---------- */
+buildTiles();
+pendingLevel=Math.min(unlocked-1,LEVELS.length-1);
+levelIdx=pendingLevel;
+previewLevel();
+updateMute();updateHUD();
+window.RuneRelay={findMatchesInGrid,possibleMovesInGrid,LEVELS,RUNES,
+  getState:()=>({state,score,movesLeft,level:levelIdx+1,best})};
+</script>
+</body></html>
