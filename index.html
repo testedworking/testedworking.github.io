@@ -1,77 +1,199 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tested &amp; Working — Play. Flip. Wear it.</title>
-<meta name="description" content="Original retro games, reseller tools, shirts and digital packs. Tested, cleaned, working.">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tested &amp; Working — Free Retro Games, Reseller Tools &amp; Shirts</title>
+<meta name="description" content="Play 7 free original browser games, use the free Flip-or-Pass calculator and Shelf Check grader, shop 19 digital products and 20 controller-collector shirt designs. Tested, cleaned, working.">
+<meta name="keywords" content="free browser games, retro games, controller collector, reseller tools, flip calculator, retro shirts, chiptune, pixel art">
+<meta name="author" content="Tested & Working"><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://testedworking.tiiny.site/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tested & Working">
+<meta property="og:title" content="Tested & Working — Play it. Flip it. Wear it.">
+<meta property="og:description" content="7 free games. Reseller tools. 20 shirts. One hub.">
+<meta property="og:url" content="https://testedworking.tiiny.site/">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Tested & Working — Play it. Flip it. Wear it.">
+<meta name="twitter:description" content="7 free original browser games, reseller tools, and controller-collector shirts.">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b18'/%3E%3Ctext x='32' y='42' font-size='28' font-family='monospace' font-weight='bold' fill='%23ffd23f' text-anchor='middle'%3ETW%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Tested & Working","url":"https://testedworking.tiiny.site/","description":"Free original browser games, reseller tools and retro shirts.","sameAs":["https://testedworking.itch.io/","https://payhip.com/testedworking","https://www.teepublic.com/user/tested-working"]}</script>
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef2ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#070b18;color:#eef2ff;line-height:1.5}
 a{color:inherit;text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:0 22px}
-nav{position:sticky;top:0;z-index:9;backdrop-filter:blur(14px);background:rgba(7,11,24,.78);border-bottom:1px solid #ffffff1c}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}.logo{font-weight:950;letter-spacing:.04em}.logo b{color:#ffd23f}.links{display:flex;gap:20px;font-size:14px;color:#c7d2fe}@media(max-width:700px){.links{display:none}}
-.hero{position:relative;overflow:hidden;padding:86px 0 70px;background:radial-gradient(700px 380px at 15% 10%,#4338ca66,transparent),radial-gradient(700px 420px at 90% 20%,#0891b255,transparent),linear-gradient(180deg,#0b1230,#070b18)}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:3px;border-radius:8px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,24,.85);border-bottom:1px solid #ffffff1c}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:16px}.logo{font-weight:950;letter-spacing:.04em;white-space:nowrap}.logo b{color:#ffd23f}
+.links{display:flex;gap:18px;font-size:14px;color:#c7d2fe;flex-wrap:wrap}.links a:hover{color:#ffd23f}
+@media(max-width:760px){.links{gap:12px;font-size:13px}.logo{font-size:14px}}
+.hero{position:relative;overflow:hidden;padding:80px 0 64px;background:radial-gradient(700px 380px at 15% 10%,#4338ca66,transparent),radial-gradient(700px 420px at 90% 20%,#0891b255,transparent),linear-gradient(180deg,#0b1230,#070b18)}
 .badge{display:inline-block;padding:7px 12px;border:1px solid #ffd23f66;border-radius:999px;color:#ffd23f;font-size:12px;font-weight:800;letter-spacing:.14em}
 h1{font-size:clamp(44px,8vw,88px);line-height:.92;margin:22px 0 18px;letter-spacing:-.04em}h1 span{color:#ffd23f}h1 em{color:#22d3ee;font-style:normal}
-.lede{font-size:clamp(17px,2.4vw,22px);color:#cbd5e1;max-width:720px;line-height:1.55}
-.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.btn{padding:15px 22px;border-radius:14px;font-weight:900;background:#ffd23f;color:#111827;box-shadow:0 14px 36px #ffd23f33}.btn.alt{background:#ffffff12;color:#fff;border:1px solid #ffffff2a;box-shadow:none}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:46px}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
-.stat{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:18px;padding:18px}.stat strong{font-size:28px;display:block}.stat span{color:#a5b4fc;font-size:13px}
-section{padding:72px 0}.kicker{color:#22d3ee;font-weight:900;letter-spacing:.16em;font-size:12px}h2{font-size:clamp(32px,5vw,52px);margin:10px 0 12px;letter-spacing:-.03em}.sub{color:#aeb9d6;max-width:720px;line-height:1.6}
+.lede{font-size:clamp(17px,2.4vw,22px);color:#cbd5e1;max-width:760px;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.btn{padding:15px 22px;border-radius:14px;font-weight:900;background:#ffd23f;color:#111827;box-shadow:0 14px 36px #ffd23f33;display:inline-block}.btn.alt{background:#ffffff12;color:#fff;border:1px solid #ffffff2a;box-shadow:none}.btn:hover{transform:translateY(-2px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:18px;padding:18px}.stat strong{font-size:30px;display:block}.stat span{color:#a5b4fc;font-size:13px}
+section{padding:68px 0}.kicker{color:#22d3ee;font-weight:900;letter-spacing:.16em;font-size:12px}h2{font-size:clamp(32px,5vw,52px);margin:10px 0 12px;letter-spacing:-.03em}.sub{color:#aeb9d6;max-width:760px;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
-.card{background:linear-gradient(160deg,#ffffff12,#ffffff06);border:1px solid #ffffff1e;border-radius:22px;padding:24px;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#ffd23f88}
-.card .icon{font-size:34px}.card h3{margin:14px 0 8px;font-size:21px}.card p{color:#b6c0dc;line-height:1.55}.price{color:#ffd23f;font-weight:950;font-size:20px}.go{color:#22d3ee;font-weight:850}
-.feature{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;background:linear-gradient(135deg,#1e1b4b,#082f49);border:1px solid #ffffff26;border-radius:28px;padding:34px}@media(max-width:800px){.feature{grid-template-columns:1fr}}
-canvas{width:100%;height:320px;background:#020617;border-radius:18px;border:1px solid #ffffff2a}
-input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff2a;background:#0f172a;color:#fff;margin:6px 0 12px}label{font-size:13px;color:#c7d2fe;font-weight:750}
-.verdict{font-size:26px;font-weight:950;margin-top:14px}.small{font-size:13px;color:#94a3b8;line-height:1.55}
-.shirts{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:28px}@media(max-width:900px){.shirts{grid-template-columns:1fr 1fr}}
-.shirt{aspect-ratio:1;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:950;font-size:20px;line-height:1.15;background:radial-gradient(circle at 50% 20%,#334155,#020617);border:1px solid #ffffff22}
-footer{padding:44px 0;border-top:1px solid #ffffff1c;color:#94a3b8}
+.card{background:linear-gradient(160deg,#ffffff12,#ffffff06);border:1px solid #ffffff1e;border-radius:22px;padding:24px;transition:.2s;display:block}.card:hover{transform:translateY(-4px);border-color:#ffd23f88}
+.card .icon{font-size:34px}.card h3{margin:12px 0 8px;font-size:21px}.card p{color:#b6c0dc;line-height:1.55;margin:0 0 12px}
+.price{color:#ffd23f;font-weight:950;font-size:19px}.free{color:#4ade80;font-weight:950}.go{color:#22d3ee;font-weight:850}.tag{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.1em;padding:4px 9px;border-radius:999px;background:#22d3ee22;color:#67e8f9;margin-bottom:6px}
+.feature{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start;background:linear-gradient(135deg,#1e1b4b,#082f49);border:1px solid #ffffff26;border-radius:28px;padding:32px;margin-top:28px}@media(max-width:820px){.feature{grid-template-columns:1fr;padding:22px}}
+canvas{width:100%;height:320px;background:#020617;border-radius:18px;border:1px solid #ffffff2a;touch-action:none}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff2a;background:#0f172a;color:#fff;margin:6px 0 12px;font-size:16px}label{font-size:13px;color:#c7d2fe;font-weight:750;display:block}
+.verdict{font-size:28px;font-weight:950;margin-top:12px}.small{font-size:13px;color:#94a3b8;line-height:1.6}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border:1px solid #ffffff33;background:#ffffff10;color:#e0e7ff;padding:8px 13px;border-radius:999px;cursor:pointer;font-weight:750}.chip:hover,.chip.on{background:#ffd23f;color:#111827;border-color:#ffd23f}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #ffffff14;cursor:pointer}.check input{width:auto;margin:3px 0 0;transform:scale(1.25)}
+.shirts{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:28px}@media(max-width:900px){.shirts{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.shirts{grid-template-columns:1fr 1fr}}
+.shirt{aspect-ratio:1;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:950;font-size:clamp(14px,1.8vw,19px);line-height:1.2;background:radial-gradient(circle at 50% 18%,#334155,#020617);border:1px solid #ffffff22}.shirt:hover{border-color:#ffd23f;transform:translateY(-3px)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center}.toolbar input{max-width:340px;margin:0}
+footer{padding:44px 0;border-top:1px solid #ffffff1c;color:#94a3b8}footer a{color:#67e8f9}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#ffd23f;color:#111;padding:10px;z-index:99}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<nav><div class="wrap nav"><div class="logo">TESTED <b>&amp;</b> WORKING</div><div class="links"><a href="#play">Play</a><a href="#reseller">Reseller Kit</a><a href="#shop">Shop</a><a href="#tools">Free Tools</a><a href="https://payhip.com/testedworking">Payhip Store</a></div></div></nav>
+<a class="skip" href="#play">Skip to games</a>
+<nav aria-label="Main"><div class="wrap nav"><a class="logo" href="#">TESTED <b>&amp;</b> WORKING</a>
+<div class="links"><a href="#play">Play free</a><a href="#tools">Free tools</a><a href="#reseller">Reseller kit</a><a href="#shirts">Shirts</a><a href="#shop">Shop</a><a href="https://payhip.com/testedworking">Payhip</a></div></div></nav>
 
 <header class="hero"><div class="wrap">
-<span class="badge">ORIGINAL RETRO GAMES • RESELLER TOOLS • SHIRTS</span>
+<span class="badge">7 FREE GAMES • RESELLER TOOLS • 20 SHIRTS</span>
 <h1>Play it.<br><span>Flip it.</span><br><em>Wear it.</em></h1>
-<p class="lede">Tested &amp; Working builds original browser games, practical tools for retro resellers, and shirts for people who still blow on the cartridge, check the contacts, and keep classic games playing.</p>
-<div class="cta"><a class="btn" href="#play">▶ Play free games</a><a class="btn alt" href="https://payhip.com/b/gbKtp">Get the Reseller Bundle — $29</a><a class="btn alt" href="https://www.teepublic.com/user/tested-working">Shop shirts</a></div>
-<div class="stats"><div class="stat"><strong>19</strong><span>live digital products</span></div><div class="stat"><strong>5</strong><span>original games built</span></div><div class="stat"><strong>10</strong><span>shirt / poster designs</span></div><div class="stat"><strong>$0</strong><span>ads — built in public</span></div></div>
+<p class="lede">Original browser games, practical tools for retro resellers, and shirts for people who still check the contacts, test every button, and keep classic games playing. Everything here is tested — and working.</p>
+<div class="cta"><a class="btn" href="#play">▶ Play 7 free games</a><a class="btn alt" href="https://payhip.com/b/gbKtp">Reseller Bundle — $29</a><a class="btn alt" href="#shirts">Shop 20 shirts</a></div>
+<div class="stats"><div class="stat"><strong>7</strong><span>free browser games</span></div><div class="stat"><strong>19</strong><span>digital products</span></div><div class="stat"><strong>20</strong><span>shirt designs live</span></div><div class="stat"><strong>$0</strong><span>to start playing</span></div></div>
 </div></header>
 
-<section id="play"><div class="wrap"><div class="kicker">START HERE — FREE TO TRY</div><h2>Games first.</h2><p class="sub">No download, no signup. Play in your browser, then grab the asset packs and shirts if you like the world.</p>
-<div class="feature"><div><canvas id="game" width="720" height="360"></canvas><p class="small">Cartridge Catch — move with mouse / touch / arrow keys. Catch cartridges, dodge dust bunnies. Score: <b id="score">0</b></p></div>
-<div><h3 style="font-size:30px;margin:0 0 12px">Full games on itch.io</h3><p class="sub">Brick Panic DX and Starlight Salvage are live and browser-playable. Neon Bastion (tower defense) and Void Harvest (idle roguelike) are built and coming next.</p>
-<p><a class="go" href="https://testedworking.itch.io/brick-panic-dx">Brick Panic DX →</a></p><p><a class="go" href="https://testedworking.itch.io/starlight-salvage">Starlight Salvage →</a></p><p><a class="go" href="https://testedworking.itch.io/retro-pixel-chiptune-asset-pack">Retro Pixel + Chiptune Asset Pack →</a></p></div></div>
-<div class="grid">
-<a class="card" href="https://testedworking.itch.io/brick-panic-dx"><div class="icon">🧱</div><h3>Brick Panic DX</h3><p>Neon brick-breaker, 12 levels, power-ups, combo scoring.</p><span class="price">$3.99 PWYW</span></a>
-<a class="card" href="https://testedworking.itch.io/starlight-salvage"><div class="icon">🚀</div><h3>Starlight Salvage</h3><p>Space shooter, escalating waves, boss every five waves.</p><span class="price">$3.99 PWYW</span></a>
-<div class="card"><div class="icon">🏰</div><h3>Neon Bastion + Void Harvest</h3><p>Tower defense and idle roguelike — built, publishing next. Racing, building and deeper shooters in development.</p><span class="price">Coming soon</span></div>
+<main>
+<section id="play"><div class="wrap"><div class="kicker">START HERE — FREE, NO DOWNLOAD, NO SIGNUP</div><h2>Games first.</h2>
+<p class="sub">All seven full games are free / pay-what-you-want ($0 minimum) and playable in your browser on itch.io. Warm up with Cartridge Catch right here, then dive in.</p>
+<div class="feature"><div><canvas id="game" width="720" height="360" aria-label="Cartridge Catch mini game"></canvas>
+<p class="small">Cartridge Catch — mouse, touch, or ← → keys. Catch cartridges (+1), dodge dust bunnies (−2). Score: <b id="score">0</b> · Best: <b id="best">0</b></p></div>
+<div><h3 style="font-size:28px;margin:0 0 10px">Pick your genre</h3>
+<p class="sub">Brick-breaker, space shooter, tower defense, idle roguelike, arcade racing, city builder, and twin-stick shooter — deeper games keep landing here first.</p>
+<p><a class="go" href="https://testedworking.itch.io/">All games on itch.io →</a></p>
+<p><a class="go" href="https://testedworking.itch.io/retro-pixel-chiptune-asset-pack">Make your own: Retro Pixel + Chiptune Asset Pack →</a></p></div></div>
+<div class="grid" id="games"></div>
+</div></section>
+
+<section id="tools"><div class="wrap"><div class="kicker">FREE TOOLS — NO SIGNUP</div><h2>Flip or pass?</h2>
+<p class="sub">Run the math before you message the seller. Our rule: only chase it if estimated net profit is 50%+ of total cost.</p>
+<div class="feature">
+<div><div class="presets" role="group" aria-label="Presets">
+<button class="chip" data-p="40,95,18">Controller lot</button><button class="chip" data-p="20,55,12">Single controller</button><button class="chip" data-p="100,220,35">Console bundle</button><button class="chip" data-p="10,25,9">Small find</button></div>
+<label>Buy price ($)<input id="buy" type="number" inputmode="decimal" value="40" min="0"></label>
+<label>Expected sell price ($)<input id="sell" type="number" inputmode="decimal" value="95" min="0"></label>
+<label>Fees + shipping + petrol ($)<input id="cost" type="number" inputmode="decimal" value="18" min="0"></label>
+<div class="verdict" id="verdict" aria-live="polite"></div><p class="small" id="math"></p></div>
+<div><h3 style="font-size:28px;margin-top:0">Shelf Check grader</h3>
+<p class="sub">Tick everything true about the item in front of you. Get an instant grade before you buy or list.</p>
+<div id="checks"></div>
+<div class="verdict" id="grade" aria-live="polite"></div><p class="small" id="gradeNote"></p>
+<p><a class="go" href="https://payhip.com/b/R0M5P">Full Testing &amp; Grading Checklist — $7 →</a></p></div>
 </div></div></section>
 
-<section id="reseller"><div class="wrap"><div class="kicker">FOR RESELLERS</div><h2>One bundle. Every tool.</h2><p class="sub">Controller Flip Kit + Testing Checklist + Listing Templates + TradeTools. $49 separately — $29 together. No income guarantees, just the worksheets, checklists and calculators.</p>
-<div class="cta"><a class="btn" href="https://payhip.com/b/gbKtp">Reseller Bundle — $29</a><a class="btn alt" href="#tools">Try the free Flip-or-Pass calculator</a></div></div></section>
+<section id="reseller"><div class="wrap"><div class="kicker">FOR RESELLERS</div><h2>One bundle. Every tool.</h2>
+<p class="sub">Controller Flip Kit + Testing &amp; Grading Checklist + Listing Copy Templates + TradeTools. $49 separately — <b style="color:#ffd23f">$29 together</b>. Worksheets, checklists and calculators, not hype. No income guarantees — just better decisions per flip.</p>
+<div class="cta"><a class="btn" href="https://payhip.com/b/gbKtp">Get the Reseller Bundle — $29</a><a class="btn alt" href="#tools">Try the free calculator first</a></div>
+</div></section>
 
-<section id="tools"><div class="wrap"><div class="kicker">FREE TOOLS</div><h2>Flip or pass?</h2>
-<div class="feature"><div><label>Buy price ($)<input id="buy" type="number" value="40"></label><label>Expected sell price ($)<input id="sell" type="number" value="95"></label><label>Fees + shipping + petrol ($)<input id="cost" type="number" value="18"></label><div class="verdict" id="verdict"></div><p class="small" id="math"></p></div>
-<div><h3 style="font-size:28px;margin-top:0">Shelf Check</h3><p class="sub">Spot the faults before you buy: cracked shell, sticky buttons, frayed cable, missing cap, corrosion, swollen battery. A quick inspection habit saves more money than any pricing trick.</p><a class="go" href="https://payhip.com/b/R0M5P">Get the full Testing &amp; Grading Checklist →</a></div></div></div></section>
+<section id="shirts"><div class="wrap"><div class="kicker">WEAR IT — 20 DESIGNS LIVE ON TEEPUBLIC</div><h2>For controller collectors.</h2>
+<p class="sub">Two series: retro classics and the controller-collector confessions. Every tile opens the full TeePublic shop.</p>
+<div class="shirts" id="shirtGrid"></div>
+<p class="small" style="margin-top:18px">Also: <a class="go" href="https://www.zazzle.com/store/testedworking">Zazzle store</a> · <a class="go" href="https://fineartamerica.com/profiles/5-jonathan-garrett">Fine Art America posters</a></p>
+</div></section>
 
-<section><div class="wrap"><div class="kicker">WEAR IT</div><h2>Shirts with a point.</h2>
-<div class="shirts"><a class="shirt" href="https://www.teepublic.com/user/tested-working">BLOW ON IT<br>AND TRY AGAIN</a><a class="shirt" href="https://www.teepublic.com/user/tested-working">PLAYER TWO<br>HAS ENTERED</a><a class="shirt" href="https://www.teepublic.com/user/tested-working">I PAUSED MY GAME<br>TO BE HERE</a><a class="shirt" href="https://www.teepublic.com/user/tested-working">TESTED<br>&amp; WORKING</a><a class="shirt" href="https://fineartamerica.com/profiles/5-jonathan-garrett">POSTERS<br>TOO →</a></div>
-<p class="small">Also on <a class="go" href="https://www.zazzle.com/store/testedworking">Zazzle</a> · <a class="go" href="https://www.redbubble.com/people/tested-working/shop">Redbubble</a> · <a class="go" href="https://testedworking.threadless.com/">Threadless</a></p></div></section>
+<section id="shop"><div class="wrap"><div class="kicker">THE SHOP — PAYHIP, INSTANT DOWNLOAD</div><h2>All 19 products.</h2>
+<div class="toolbar"><input id="q" type="search" placeholder="Search products…" aria-label="Search products">
+<button class="chip on" data-f="all">All</button><button class="chip" data-f="reseller">Reseller</button><button class="chip" data-f="creative">Creative</button><button class="chip" data-f="life">Planner / life</button></div>
+<div class="grid" id="products"></div><p class="small" id="noResults" hidden>No matches — try “controller”, “template”, or “chiptune”.</p>
+</div></section>
+</main>
 
-<section id="shop"><div class="wrap"><div class="kicker">THE SHOP</div><h2>All 19 products.</h2><div class="grid" id="products"></div></div></section>
-
-<footer><div class="wrap">Tested &amp; Working — Upland, California. Original, trademark-safe work. AI-assisted products are disclosed on their listings. No income or sales results are guaranteed.<br><br><a class="go" href="https://payhip.com/testedworking">Payhip</a> · <a class="go" href="https://testedworking.itch.io/">itch.io</a> · <a class="go" href="https://www.teepublic.com/user/tested-working">TeePublic</a></div></footer>
+<footer><div class="wrap">
+<p><b style="color:#eef2ff">Tested &amp; Working</b> — Upland, California. Original, trademark-safe work. AI-assisted products are disclosed on their listings. Games are free for now; donations welcome on itch.io. No income or sales results are guaranteed.</p>
+<p><a href="https://testedworking.itch.io/">itch.io games</a> · <a href="https://payhip.com/testedworking">Payhip shop</a> · <a href="https://www.teepublic.com/user/tested-working">TeePublic shirts</a> · <a href="https://www.zazzle.com/store/testedworking">Zazzle</a> · <a href="https://fineartamerica.com/profiles/5-jonathan-garrett">Posters</a></p>
+<p class="small">Also at testedworking.github.io (deploying) · testedworking.tiiny.site</p>
+</div></footer>
 
 <script>
-const P=[["Reseller Bundle","gbKtp",29,"Flip Kit + Checklist + Templates + TradeTools"],["Controller Flip Kit","jNvtE",14,"Buy/pass math for controller flips"],["Testing Checklist","R0M5P",7,"Grade controllers before you list"],["Listing Templates","NVwKp",9,"Copy that sells tested gear"],["TradeTools","x91Pj",19,"Offline quote/invoice/margin app"],["Automation Templates","3kN8c",29,"Missed-call, review & follow-up flows"],["MicroTools","2FO9d",14.99,"8 offline calculators & generators"],["Template Vault","t8OPG",19.99,"Landlord, reseller, creator, coach"],["Asset Pack","W5O4u",14.99,"Pixel sprites + chiptune loops/SFX"],["Chiptune Expansion","ABfds",19.99,"14 loops + 36 SFX, WAV + MP3"],["SVG Bundle","lkq0C",9.99,"30 retro cut-file designs"],["PixelForge Font","FjPVR",12,"Original pixel display font"],["Game Night Pack","7c5PB",9,"Printable party games"],["Poster Pack","BJw15",12,"Retro game-room posters"],["Overlay Pack","oeCYx",12,"Streamer overlays"],["Home Planner","4mRre",14.99,"32-page printable planner"],["Budget Tracker","tiC3G",14.99,"Budget, bills & business sheets"],["Anki Deck Pack","7rHaV",9.99,"180 history/states/Spanish cards"],["Printables Pack","U9Lh3",9.99,"24 planners, trackers & party pages"]];
-document.getElementById('products').innerHTML=P.map(p=>`<a class="card" href="https://payhip.com/b/${p[1]}"><h3>${p[0]}</h3><p>${p[3]}</p><span class="price">$${p[2]}</span></a>`).join('');
-function calc(){let b=+buy.value||0,s=+sell.value||0,c=+cost.value||0,n=s-b-c,r=b?n/b*100:0;verdict.textContent=n<=0?"PASS ❌":r>=50?"FLIP ✅":"MAYBE ⚠️";verdict.style.color=n<=0?"#f87171":r>=50?"#4ade80":"#ffd23f";math.textContent=`Net $${n.toFixed(2)} • ROI ${r.toFixed(0)}% • Max buy for 50% ROI: $${Math.max(0,(s-c)/1.5).toFixed(2)}`}
-['buy','sell','cost'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
-// Cartridge Catch
-const cv=document.getElementById('game'),x=cv.getContext('2d');let px=330,items=[],score=0,t=0;
-addEventListener('keydown',e=>{if(e.key=='ArrowLeft')px-=28;if(e.key=='ArrowRight')px+=28});
-cv.addEventListener('pointermove',e=>{let r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*720-45});
-function loop(){t++;x.fillStyle='#020617';x.fillRect(0,0,720,360);x.fillStyle='#ffd23f';x.fillRect(px,322,90,18);x.fillStyle='#111827';x.font='bold 11px sans-serif';x.fillText('TESTED',px+18,335);
-if(t%42==0)items.push({x:Math.random()*680,y:-20,bad:Math.random()<.25,v:2+Math.random()*2.5});
-items=items.filter(i=>i.y<380);items.forEach(i=>{i.y+=i.v;x.fillStyle=i.bad?'#64748b':'#22d3ee';x.fillRect(i.x,i.y,26,34);x.fillStyle='#020617';x.fillRect(i.x+5,i.y+6,16,12);
-if(i.y>300&&i.y<345&&i.x>px-20&&i.x<px+95){score+=i.bad?-2:1;document.getElementById('score').textContent=score;i.y=999}});
-requestAnimationFrame(loop)}loop();
+const GAMES=[
+["🧱","Brick Panic DX","Arcade brick-breaker","Neon brick-breaking with levels, power-ups and combo scoring.","https://testedworking.itch.io/brick-panic-dx"],
+["🚀","Starlight Salvage","Space shooter","Escalating waves, salvage pickups, and a boss every five waves.","https://testedworking.itch.io/starlight-salvage"],
+["🏰","Neon Bastion","Tower defense","Three tower types, waves, gold and lives — hold the line.","https://testedworking.itch.io/neon-bastion"],
+["⛏️","Void Harvest","Idle roguelike","Click, upgrade, descend floors, and harvest the void.","https://testedworking.itch.io/void-harvest"],
+["🏎️","Neon Apex GP","Arcade racing","3 circuits, 7 AI rivals, drift, nitro, garage upgrades and unlocks.","https://testedworking.itch.io/neon-apex-gp"],
+["🏙️","Neon Borough","City builder","Roads, homes, shops, power, taxes, quests, ranks and events.","https://testedworking.itch.io/neon-borough"],
+["🔫","Voidfall Protocol","Twin-stick shooter","6 enemy types, 5 weapons, upgrade drafts, boss every 5 waves.","https://testedworking.itch.io/voidfall-protocol"]];
+document.getElementById('games').innerHTML=GAMES.map(g=>`<a class="card" href="${g[4]}"><span class="tag">${g[2].toUpperCase()}</span><div class="icon">${g[0]}</div><h3>${g[1]}</h3><p>${g[3]}</p><span class="free">FREE — PLAY NOW →</span></a>`).join('');
+
+const SHIRTS=["BLOW ON IT AND TRY AGAIN","PLAYER TWO HAS ENTERED","CERTIFIED CONTROLLER COLLECTOR","I PAUSED MY GAME TO BE HERE","RESPAWN · RETRY · REPEAT","WIRED NOT TIRED","INSERT COIN TO CONTINUE","HIGH SCORE CHASER","SAVE POINT","TESTED & WORKING","I DON'T HAVE A CONTROLLER PROBLEM — I HAVE 47 CONTROLLERS","JUST ONE MORE CONTROLLER","MY SHELF IS FULL, MY HEART ISN'T","CERTIFIED CONTROLLER COLLECTOR, EST. FOREVER","TESTED. WORKING. KEPT ANYWAY.","PLAYER ONE OWNS THEM ALL","WARNING: MAY BUY CONTROLLERS WITHOUT WARNING","HOME IS WHERE THE CONTROLLERS ARE","I PAUSED MY BUDGET TO BUY THIS CONTROLLER","NOT HOARDING. CURATING."];
+document.getElementById('shirtGrid').innerHTML=SHIRTS.map(s=>`<a class="shirt" href="https://www.teepublic.com/user/tested-working" aria-label="${s} shirt on TeePublic">${s}</a>`).join('');
+
+const P=[
+["Reseller Bundle","gbKtp",29,"reseller","Flip Kit + Checklist + Templates + TradeTools — save $20"],
+["Controller Flip Kit","jNvtE",14,"reseller","Buy/pass math and sourcing playbook for controller flips"],
+["Testing & Grading Checklist","R0M5P",7,"reseller","Grade controllers before you buy or list"],
+["Listing Copy Templates","NVwKp",9,"reseller","Copy templates that sell tested gear"],
+["TradeTools","x91Pj",19,"reseller","Offline quote, invoice and margin app"],
+["Automation Template Pack","3kN8c",29,"reseller","Missed-call, review and follow-up flows"],
+["MicroTools","2FO9d",14.99,"reseller","8 offline calculators and generators"],
+["Template Vault","t8OPG",19.99,"life","Landlord, reseller, creator and coach templates + Notion import"],
+["Retro Pixel + Chiptune Asset Pack","W5O4u",14.99,"creative","Pixel sprites plus chiptune loops and SFX"],
+["Chiptune Expansion Pack","ABfds",19.99,"creative","14 loops + 36 SFX in WAV and MP3"],
+["Retro Gaming SVG Bundle","lkq0C",9.99,"creative","Retro cut-file designs"],
+["PixelForge Font","FjPVR",12,"creative","Original pixel display font"],
+["Game Night Party Pack","7c5PB",9,"life","Printable party games"],
+["Retro Game Room Poster Pack","BJw15",12,"creative","Printable game-room posters"],
+["Retro Streamer Overlay Pack","oeCYx",12,"creative","Stream overlays with retro flavor"],
+["Home & Life Planner","4mRre",14.99,"life","Printable planner"],
+["Budget, Bills & Small Business Tracker","tiC3G",14.99,"life","Budget, bills and business sheets"],
+["Anki Deck Pack","7rHaV",9.99,"life","180 history, states and Spanish cards"],
+["Printables Pack","U9Lh3",9.99,"life","24 planners, trackers and party pages"]];
+let filter='all';
+function renderProducts(){const q=document.getElementById('q').value.toLowerCase();
+const list=P.filter(p=>(filter==='all'||p[3]===filter)&&(p[0]+' '+p[4]).toLowerCase().includes(q));
+document.getElementById('products').innerHTML=list.map(p=>`<a class="card" href="https://payhip.com/b/${p[1]}"><span class="tag">${p[3].toUpperCase()}</span><h3>${p[0]}</h3><p>${p[4]}</p><span class="price">$${p[2]}</span> <span class="go">Get it →</span></a>`).join('');
+document.getElementById('noResults').hidden=list.length>0;}
+document.getElementById('q').addEventListener('input',renderProducts);
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderProducts();}));
+renderProducts();
+
+// Flip-or-Pass calculator
+const buy=document.getElementById('buy'),sell=document.getElementById('sell'),cost=document.getElementById('cost');
+function calc(){const b=+buy.value||0,s=+sell.value||0,c=+cost.value||0,n=s-b-c,total=b+c,r=total?n/total*100:0;
+const v=document.getElementById('verdict');
+v.textContent=n<=0?'PASS ❌':r>=50?'FLIP ✅':'MAYBE ⚠️';
+v.style.color=n<=0?'#f87171':r>=50?'#4ade80':'#ffd23f';
+document.getElementById('math').textContent=`Net $${n.toFixed(2)} · ROI on total cost ${r.toFixed(0)}% · Max buy for 50% ROI: $${Math.max(0,(s-c)/1.5).toFixed(2)} · Break-even sell: $${(b+c).toFixed(2)}`;}
+[buy,sell,cost].forEach(el=>el.addEventListener('input',calc));calc();
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const[a,s2,c]=b.dataset.p.split(',');buy.value=a;sell.value=s2;cost.value=c;calc();}));
+
+// Shelf Check grader
+const CHECKS=[["Powers on / pairs / connects",25],["All buttons, sticks and triggers work, no drift",25],["Shell clean — no cracks, no missing caps",15],["Cable / port / battery healthy, no corrosion or swelling",15],["Tested in an actual game, not just menus",10],["Cleaned and photographed honestly",10]];
+const checksEl=document.getElementById('checks');
+checksEl.innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" data-w="${c[1]}" ${i<2?'checked':''}><span>${c[0]} <span class="small">(+${c[1]})</span></span></label>`).join('');
+function grade(){let score=0;checksEl.querySelectorAll('input:checked').forEach(i=>score+=+i.dataset.w);
+const g=document.getElementById('grade'),note=document.getElementById('gradeNote');
+let label,color,msg;
+if(score>=90){label='A — Tested & Working ✅';color='#4ade80';msg='List it with confidence. Say exactly what you tested.';}
+else if(score>=70){label='B — Good, disclose the gaps';color='#a3e635';msg='Sellable. Name every untested or imperfect point in the listing.';}
+else if(score>=45){label='C — Project / parts pricing';color='#ffd23f';msg='Price it as a project. Do not call it tested and working.';}
+else{label='D — Pass or parts only ❌';color='#f87171';msg='Only buy at parts price, or walk away.';}
+g.textContent=score+'/100 · '+label;g.style.color=color;note.textContent=msg;}
+checksEl.addEventListener('change',grade);grade();
+
+// Cartridge Catch mini-game
+const cv=document.getElementById('game'),x=cv.getContext('2d');let px=315,items=[],score=0,best=+(localStorage.getItem('tw-best')||0),t=0,keys={};
+document.getElementById('best').textContent=best;
+addEventListener('keydown',e=>{keys[e.key]=true});addEventListener('keyup',e=>{keys[e.key]=false});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();px=Math.max(0,Math.min(630,(e.clientX-r.left)/r.width*720-45));});
+function loop(){t++;if(keys.ArrowLeft)px=Math.max(0,px-7);if(keys.ArrowRight)px=Math.min(630,px+7);
+x.fillStyle='#020617';x.fillRect(0,0,720,360);
+x.strokeStyle='#1e293b';for(let i=0;i<720;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,360);x.stroke();}
+x.fillStyle='#ffd23f';x.beginPath();x.roundRect(px,322,90,18,6);x.fill();
+x.fillStyle='#111827';x.font='bold 11px sans-serif';x.fillText('TESTED',px+20,335);
+if(t%40===0)items.push({x:Math.random()*680,y:-20,bad:Math.random()<.25,v:2+Math.random()*2.6});
+items=items.filter(i=>i.y<390);
+items.forEach(i=>{i.y+=i.v;x.fillStyle=i.bad?'#64748b':'#22d3ee';x.beginPath();x.roundRect(i.x,i.y,26,34,4);x.fill();
+x.fillStyle='#020617';x.fillRect(i.x+5,i.y+6,16,12);
+if(i.y>296&&i.y<345&&i.x>px-22&&i.x<px+96){score+=i.bad?-2:1;if(score>best){best=score;localStorage.setItem('tw-best',best);document.getElementById('best').textContent=best;}
+document.getElementById('score').textContent=score;i.y=999;}});
+requestAnimationFrame(loop);}loop();
 </script></body></html>
