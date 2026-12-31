@@ -1,18 +1,22 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Void Harvest</title><style>body{margin:0;background:#0a0618;color:#f3eaff;font-family:system-ui;text-align:center}canvas{background:#150b31;max-width:96vw;height:auto;border:2px solid #b26bff;border-radius:10px;touch-action:none}button{background:#24104d;color:#fff;border:1px solid #b26bff;border-radius:8px;padding:9px 12px;margin:4px;cursor:pointer}.hud{font-weight:700;margin:8px}</style></head><body><h1>🌌 VOID HARVEST</h1><div class="hud" id="hud"></div><div><button id="dmg"></button><button id="auto"></button><button id="heal"></button><button id="restart">New Run</button></div><canvas id="c" width="720" height="540"></canvas><p>Idle-roguelike: click / tap the void beast to strike. Drones auto-attack. Each floor is harder; choose upgrades, survive, harvest shards. Death keeps your best floor.</p><script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');let shards,floor,pow,drones,hp,maxhp,enemy,last=0,shake=0,best=+localStorage.getItem('vhbest')||0;
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Void Harvest</title><style>body{margin:0;background:#0a0618;color:#f3eaff;font-family:system-ui;text-align:center}canvas{background:#150b31;max-width:96vw;height:auto;border:2px solid #b26bff;border-radius:10px;touch-action:none}button{background:#24104d;color:#fff;border:1px solid #b26bff;border-radius:8px;padding:9px 12px;margin:4px;cursor:pointer}.hud{font-weight:700;margin:8px}.wrap{position:relative;width:min(720px,96vw);margin:0 auto}canvas{width:100%}#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,6,24,.88);border-radius:10px;padding:20px;box-sizing:border-box}#overlay h2{margin:0;font-size:34px}#overlay p{max-width:520px;line-height:1.5;margin:0}#overlay .big{font-size:20px;font-weight:800;padding:14px 28px;background:#7b2ff7}#overlay a{color:#37e6ff;font-weight:700}</style></head><body><h1>🌌 VOID HARVEST</h1><div class="hud" id="hud"></div><div><button id="dmg"></button><button id="auto"></button><button id="heal"></button><button id="restart">New Run</button></div><div class="wrap"><canvas id="c" width="720" height="540"></canvas><div id="overlay"><h2 id="ovTitle"></h2><p id="ovText"></p><button id="ovBtn" class="big"></button><p id="ovLink"></p></div></div><p>Idle-roguelike: click / tap the void beast to strike it and harvest shards. Spend shards with the buttons above the play area — buy more Power, Drones that attack automatically, or Healing. Each floor is harder, and the beast damages you continuously, so keep striking. Death keeps your best floor.</p><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let shards,floor,pow,drones,hp,maxhp,enemy,last=0,shake=0,state='start',best=+localStorage.getItem('vhbest')||0;
 function newEnemy(){let hpE=Math.floor(30*Math.pow(1.55,floor-1));enemy={hp:hpE,max:hpE,dps:1+floor*1.2,reward:8+floor*4,name:['Void Mite','Star Eater','Null Hound','Gravity Wraith','Event Horizon'][Math.min(4,Math.floor((floor-1)/3))] } }
 function reset(){shards=0;floor=1;pow=5;drones=0;maxhp=100;hp=100;newEnemy();upd()}
+const ov=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),ovBtn=document.getElementById('ovBtn'),ovLink=document.getElementById('ovLink');
+function showStart(){state='start';ov.style.display='flex';ovTitle.textContent='🌌 VOID HARVEST';ovText.innerHTML='Click or tap the void beast to strike it and harvest shards. Spend shards with the buttons above the play area: <b>Power</b> hits harder, <b>Drones</b> attack automatically, and <b>Heal</b> restores HP. The beast damages you continuously and each floor gets harder — how deep can you go?';ovBtn.textContent='▶ Start Harvest';ovLink.innerHTML=(best?'Best floor: '+best+' · ':'')+'Free to play — no download.'}
+function startRun(){reset();state='playing';ov.style.display='none'}
+function gameOver(){state='over';best=Math.max(best,floor);localStorage.setItem('vhbest',best);upd();ov.style.display='flex';ovTitle.textContent='The Void Claims You';ovText.innerHTML='You fell on <b>floor '+floor+'</b>.<br>Best floor: <b>'+best+'</b>';ovBtn.textContent='↻ Retry';ovLink.innerHTML='Want to explore a dungeon by hand? <a href="emberdeep.html">Try Emberdeep →</a>'}
+ovBtn.onclick=startRun;
 function costs(){return{d:Math.floor(20*Math.pow(1.6,pow-5)),a:30+drones*35,h:25}}
 function upd(){let c=costs();hud.textContent=`Floor ${floor} · Shards ${shards} · HP ${Math.ceil(hp)}/${maxhp} · Power ${pow} · Drones ${drones} · Best floor ${best}`;
  dmg.textContent=`⚔ Power +2 (${c.d})`;auto.textContent=`🤖 Drone (${c.a})`;heal.textContent=`💜 Heal 40 (${c.h})`}
-dmg.onclick=()=>{let c=costs().d;if(shards>=c){shards-=c;pow+=2;upd()}};
-auto.onclick=()=>{let c=costs().a;if(shards>=c){shards-=c;drones++;upd()}};
-heal.onclick=()=>{let c=costs().h;if(shards>=c&&hp<maxhp){shards-=c;hp=Math.min(maxhp,hp+40);upd()}};
-restart.onclick=reset;
-function hit(amount){enemy.hp-=amount;shake=6;if(enemy.hp<=0){shards+=enemy.reward;floor++;best=Math.max(best,floor);localStorage.setItem('vhbest',best);hp=Math.min(maxhp,hp+8);newEnemy()}upd()}
+dmg.onclick=()=>{if(state!=='playing')return;let c=costs().d;if(shards>=c){shards-=c;pow+=2;upd()}};
+auto.onclick=()=>{if(state!=='playing')return;let c=costs().a;if(shards>=c){shards-=c;drones++;upd()}};
+heal.onclick=()=>{if(state!=='playing')return;let c=costs().h;if(shards>=c&&hp<maxhp){shards-=c;hp=Math.min(maxhp,hp+40);upd()}};
+restart.onclick=startRun;
+function hit(amount){if(state!=='playing')return;enemy.hp-=amount;shake=6;if(enemy.hp<=0){shards+=enemy.reward;floor++;best=Math.max(best,floor);localStorage.setItem('vhbest',best);hp=Math.min(maxhp,hp+8);newEnemy()}upd()}
 cv.onclick=()=>hit(pow);
-function step(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(drones)enemy.hp-=drones*3*dt;if(enemy.hp<=0)hit(0);hp-=enemy.dps*dt;
- if(hp<=0){alert('The void claims you on floor '+floor+'. Best floor '+best);reset()}
+function step(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(state==='playing'){if(drones)enemy.hp-=drones*3*dt;if(enemy.hp<=0)hit(0);hp-=enemy.dps*dt;upd();if(hp<=0)gameOver()}
  if(shake>0)shake--;draw();requestAnimationFrame(step)}
 function draw(){x.clearRect(0,0,720,540);for(let i=0;i<90;i++){x.fillStyle=i%3?'#6d5cff':'#fff';x.fillRect((i*97)%720,(i*57)%540,2,2)}
  let sx=shake?(Math.random()-.5)*shake:0,cx=360+sx,cy=250+Math.sin(Date.now()/400)*10;
@@ -23,5 +27,5 @@ function draw(){x.clearRect(0,0,720,540);for(let i=0;i<90;i++){x.fillStyle=i%3?'
  x.fillStyle='#fff';x.font='bold 30px system-ui';x.textAlign='center';x.fillText(enemy.name+' · Floor '+floor,360,55);
  x.fillStyle='#331';x.fillRect(160,75,400,22);x.fillStyle='#ff2e88';x.fillRect(160,75,400*Math.max(0,enemy.hp/enemy.max),22);
  x.fillStyle='#fff';x.font='18px system-ui';x.fillText(Math.ceil(enemy.hp)+' / '+enemy.max+' HP — click to strike!',360,500)}
-reset();requestAnimationFrame(step);
+reset();showStart();requestAnimationFrame(step);
 </script></body></html>
