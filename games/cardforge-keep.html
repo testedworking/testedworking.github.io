@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardforge Keep — Free Card-Battler Roguelike | Tested &amp; Working</title>
+<meta name="description" content="Cardforge Keep is a free original mini card-battler roguelike: build a deck, read enemy intent, draft new cards after every win and climb 8 battles to the Warden. No download, no signup.">
+<meta name="theme-color" content="#070b18">
+<link rel="canonical" href="https://testedworking.github.io/games/cardforge-keep.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tested &amp; Working">
+<meta property="og:title" content="Cardforge Keep — Free Card-Battler Roguelike">
+<meta property="og:description" content="Draft cards, block the big hits, poison the boss. 8 battles, one keep, free in your browser.">
+<meta property="og:url" content="https://testedworking.github.io/games/cardforge-keep.html">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Cardforge Keep — Free Card-Battler Roguelike">
+<meta name="twitter:description" content="A free original deck-building roguelike. 8 battles to the Warden — playable right here.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b18'/%3E%3Crect x='18' y='10' width='28' height='42' rx='5' fill='none' stroke='%23ffd23f' stroke-width='4'/%3E%3Cpath d='M32 20 L40 32 L32 44 L24 32 Z' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ffd23f;--cyan:#22d3ee;--ink:#eef2ff;--muted:#aeb9d6;--line:rgba(255,255,255,.16);--panel:rgba(255,255,255,.06);--red:#f87171;--green:#4ade80;--violet:#a78bfa}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;
+background:radial-gradient(820px 460px at 12% -6%,rgba(67,56,202,.5),transparent 60%),radial-gradient(760px 440px at 92% 4%,rgba(8,145,178,.38),transparent 60%),radial-gradient(620px 420px at 50% 112%,rgba(255,210,63,.14),transparent 62%),linear-gradient(180deg,#0b1230,#070b18 55%,#04060f)}
+a{color:var(--cyan);font-weight:800;text-decoration:none}a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
+#wrap{max-width:1120px;margin:0 auto;padding:18px 16px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:950;letter-spacing:.05em;font-size:14px}.brand b{color:var(--gold)}
+.topbtns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px}
+.pill:hover{border-color:var(--gold);color:var(--gold)}
+h1{margin:14px 0 4px;font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:-.02em;
+background:linear-gradient(180deg,#fff7cc,#ffd23f 55%,#f59e0b 80%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,210,63,.25))}
+.sub{color:var(--muted);max-width:800px;margin:6px 0 0}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 14px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--muted)}
+.chip b{color:var(--ink);font-size:17px}.chip .gold{color:var(--gold)}.chip .cyan{color:var(--cyan)}
+.progress{display:flex;gap:6px;margin:4px 0 16px;flex-wrap:wrap}
+.pip{flex:1;min-width:34px;text-align:center;font-size:11px;font-weight:900;letter-spacing:.06em;padding:7px 2px;border-radius:9px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+.pip.done{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.5);color:var(--green)}
+.pip.now{background:rgba(255,210,63,.16);border-color:var(--gold);color:var(--gold)}
+.pip.boss{border-color:rgba(248,113,113,.55)}
+.arena{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+@media(max-width:880px){.arena{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:26px;padding:22px;border:1px solid rgba(255,210,63,.4);
+background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),radial-gradient(520px 300px at 50% 0%,rgba(124,58,237,.3),transparent);
+box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.enemy{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.sigil{width:128px;height:128px;flex:0 0 auto;border-radius:24px;display:grid;place-items:center;border:1px solid var(--line);
+background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.16),transparent 62%),linear-gradient(160deg,#1e1b4b,#082f49);box-shadow:inset 0 0 34px rgba(0,0,0,.55)}
+.sigil svg{width:88px;height:88px}
+.enemyInfo{flex:1;min-width:230px}
+.enemyInfo h2{margin:0 0 2px;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em}
+.enemyInfo .flavor{color:var(--muted);margin:0 0 12px;font-size:14px}
+.bar{height:20px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid var(--line);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .45s ease}
+.bar.hp i{background:linear-gradient(90deg,#dc2626,#f87171)}
+.bar.playerHp i{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:950;letter-spacing:.05em;text-shadow:0 1px 3px #000}
+.intent{margin-top:14px;display:inline-flex;gap:9px;align-items:center;padding:10px 15px;border-radius:14px;font-weight:900;font-size:15px;border:1px solid}
+.intent.attack{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.6);color:#fecaca}
+.intent.block{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.55);color:#a5f3fc}
+.intent.buff{background:rgba(255,210,63,.13);border-color:rgba(255,210,63,.6);color:#fde68a}
+.intent.debuff{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.6);color:#ddd6fe}
+.intent small{font-weight:700;opacity:.85}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;min-height:26px}
+.badge{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35)}
+.badge.block{color:#a5f3fc;border-color:rgba(34,211,238,.5)}.badge.poison{color:#bef264;border-color:rgba(163,230,53,.5)}
+.badge.str{color:#fde68a;border-color:rgba(255,210,63,.5)}.badge.bad{color:#ddd6fe;border-color:rgba(167,139,250,.55)}
+.playerRow{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:560px){.playerRow{grid-template-columns:1fr}}
+.orbs{display:flex;gap:7px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.orb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:950;font-size:14px;color:#111827;
+background:radial-gradient(circle at 35% 30%,#fef9c3,#ffd23f 60%,#d97706);box-shadow:0 0 16px rgba(255,210,63,.55)}
+.orb.spent{background:rgba(255,255,255,.08);color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+.orbs .lbl{font-size:13px;color:var(--muted);font-weight:800;margin-left:4px}
+.piles{font-size:13px;color:var(--muted);margin-top:9px}.piles b{color:var(--ink)}
+#endTurn{background:var(--gold);color:#111827;border:0;border-radius:16px;padding:17px 26px;font-weight:950;font-size:17px;box-shadow:0 14px 36px rgba(255,210,63,.3);white-space:nowrap}
+#endTurn:hover{transform:translateY(-2px)}#endTurn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.handHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:24px 0 10px}
+.handHead h3{margin:0;font-size:21px}.handHead span{color:var(--muted);font-size:13px}
+#hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:13px}
+@media(max-width:560px){#hand{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}}
+.card{position:relative;text-align:left;border-radius:19px;padding:15px 14px 13px;min-height:196px;color:var(--ink);
+border:1px solid rgba(255,255,255,.22);background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(0,0,0,.28));
+box-shadow:0 16px 38px rgba(0,0,0,.5);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;display:flex;flex-direction:column}
+.card:hover:not(:disabled),.card:focus-visible{transform:translateY(-7px);border-color:var(--gold);box-shadow:0 24px 46px rgba(0,0,0,.6),0 0 0 1px var(--gold),0 0 26px rgba(255,210,63,.28)}
+.card.selected{transform:translateY(-10px) scale(1.03);border-color:var(--cyan);box-shadow:0 24px 46px rgba(0,0,0,.6),0 0 0 2px var(--cyan),0 0 30px rgba(34,211,238,.45)}
+.card:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.55)}
+.card .cost{position:absolute;top:-11px;left:-7px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:950;font-size:17px;color:#111827;
+background:radial-gradient(circle at 35% 30%,#fef9c3,#ffd23f 60%,#d97706);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.card .key{position:absolute;top:10px;right:11px;font-size:11px;font-weight:900;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.card .glyph{font-size:30px;line-height:1;margin:6px 0 8px}
+.card h4{margin:0 0 3px;font-size:17px;line-height:1.15;padding-right:26px}
+.card .type{font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;margin-bottom:8px}
+.card p{margin:0;color:#cbd5e1;font-size:13.5px;line-height:1.45;flex:1}
+.card .foot{margin-top:10px;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.card.attack .type,.card.attack .glyph{color:#fca5a5}.card.skill .type,.card.skill .glyph{color:#67e8f9}
+.card.power .type,.card.power .glyph{color:#fde68a}.card.venom .type,.card.venom .glyph{color:#bef264}
+.side{border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--panel)}
+.side h3{margin:0 0 10px;font-size:17px}
+#log{list-style:none;margin:0;padding:0;font-size:13.5px;color:#cbd5e1;display:grid;gap:7px;max-height:420px;overflow:auto}
+#log li{border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:7px}
+#log li.good{color:#bbf7d0}#log li.bad{color:#fecaca}#log li.gold{color:#fde68a}
+.howto{margin-top:16px;font-size:13.5px;color:var(--muted);line-height:1.65}
+.howto b{color:var(--ink)}
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(3,6,16,.82);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+.sheet{max-width:860px;width:100%;max-height:92vh;overflow:auto;border-radius:26px;padding:30px;border:1px solid rgba(255,210,63,.5);
+background:linear-gradient(160deg,#141c3d,#070b18);box-shadow:0 34px 90px rgba(0,0,0,.75)}
+.sheet h2{margin:0 0 8px;font-size:clamp(30px,5vw,46px);letter-spacing:-.02em}
+.sheet p{color:var(--muted);line-height:1.65}
+.draftGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin:20px 0}
+.big{background:var(--gold);color:#111827;border:0;border-radius:15px;padding:15px 24px;font-weight:950;font-size:16px;box-shadow:0 14px 36px rgba(255,210,63,.3)}
+.big:hover{transform:translateY(-2px)}
+.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:15px 22px;font-weight:900;font-size:15px}
+.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.flash{animation:flash .4s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--red),0 0 44px rgba(248,113,113,.7)}100%{box-shadow:0 28px 70px rgba(0,0,0,.6)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body>
+<div id="wrap">
+<div class="top"><a class="brand" href="../index.html">← TESTED <b>&amp;</b> WORKING</a>
+<div class="topbtns"><button class="pill" id="muteBtn" type="button" aria-pressed="false">Sound: on</button>
+<button class="pill" id="restartBtn" type="button">Restart run</button>
+<a class="pill" href="../index.html#play">All games</a></div></div>
+
+<h1>Cardforge Keep</h1>
+<p class="sub">A mini card-battler roguelike. Read the enemy's intent, spend 3 energy wisely, draft a new card after every win — and climb 8 battles to the Warden of the Keep. Hub exclusive, free, no signup.</p>
+
+<div class="hud" aria-live="polite">
+<span class="chip">Battle <b class="gold" id="hudBattle">– / 8</b></span>
+<span class="chip">Deck <b id="hudDeck">14</b> cards</span>
+<span class="chip">Turn <b id="hudTurn">1</b></span>
+<span class="chip">Best <b class="cyan" id="hudBest">—</b></span>
+</div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="arena">
+<main>
+<section class="stage" id="stage" aria-label="Battle">
+<div class="enemy">
+<div class="sigil" id="sigil" aria-hidden="true"></div>
+<div class="enemyInfo">
+<h2 id="enemyName">The Keep awaits</h2>
+<p class="flavor" id="enemyFlavor">Forge your deck. Every card you draft stays for the whole run.</p>
+<div class="bar hp" role="progressbar" aria-label="Enemy health" id="enemyBarWrap"><i id="enemyBar" style="width:100%"></i><span id="enemyHpText">—</span></div>
+<div class="intent attack" id="intentBox">Intent: <span id="intentText">—</span></div>
+<div class="badges" id="enemyBadges"></div>
+</div></div>
+
+<div class="playerRow">
+<div>
+<div class="bar playerHp" role="progressbar" aria-label="Your health" id="playerBarWrap"><i id="playerBar" style="width:100%"></i><span id="playerHpText">60 / 60 HP</span></div>
+<div class="orbs" id="orbs"></div>
+<div class="badges" id="playerBadges"></div>
+<p class="piles">Draw pile <b id="drawCount">0</b> · Discard <b id="discardCount">0</b> · Exhausted <b id="exhaustCount">0</b></p>
+</div>
+<button id="endTurn" type="button">End turn ⏎</button>
+</div>
+</section>
+
+<div class="handHead"><h3>Your hand</h3><span>Click / tap a card, or press <b>1–5</b> · <b>E</b> or <b>Space</b> ends the turn · Block resets each turn</span></div>
+<div id="hand" aria-live="polite"></div>
+</main>
+
+<aside class="side"><h3>Battle log</h3><ul id="log"></ul>
+<div class="howto"><b>How to win:</b> the intent banner tells you exactly what the enemy does next — block the big hits, attack on quiet turns. Poison ticks every enemy turn and ignores block. Strength adds to every hit. After each win, draft 1 of 3 cards (or heal instead). You mend <b>6 HP</b> after every victory.</div>
+</aside>
+</div>
+
+<footer>Cardforge Keep is an original game by <a href="../index.html">Tested &amp; Working</a> — hub exclusive. <a href="../index.html#play">Play the other free games →</a></footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<h2 id="sheetTitle">Enter the Keep</h2><div id="sheetBody"></div><div class="row" id="sheetBtns"></div>
+</div></div>
+
+<script>
+'use strict';
+/* ============ Cardforge Keep — original mini card-battler roguelike ============ */
+const hasDOM = typeof document !== 'undefined';
+const $ = id => document.getElementById(id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function shuffle(a,rng){const r=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* Card pool: 16 distinct definitions. fx keys: dmg,hits,block,heal,draw,poison,strength,energy,thorns,exhaust,bonusPoisoned,bonusWeak */
+const CARDS={
+ strike:   {name:'Strike',        cost:1,type:'attack',glyph:'⚔', text:'Deal 6 damage.', fx:{dmg:6}},
+ heavy:    {name:'Heavy Blow',    cost:2,type:'attack',glyph:'✦', text:'Deal 14 damage.', fx:{dmg:14}},
+ barrage:  {name:'Barrage',       cost:2,type:'attack',glyph:'≋', text:'Deal 4 damage 3 times. Strength applies to each hit.', fx:{dmg:4,hits:3}},
+ riposte:  {name:'Riposte',       cost:1,type:'attack',glyph:'⛨', text:'Deal 4 damage. Gain 5 Block.', fx:{dmg:4,block:5}},
+ leech:    {name:'Leech Edge',    cost:2,type:'attack',glyph:'♥', text:'Deal 8 damage. Heal 4 HP.', fx:{dmg:8,heal:4}},
+ execute:  {name:'Finisher',      cost:2,type:'attack',glyph:'†', text:'Deal 10 damage. +8 if the enemy is Poisoned or below half HP.', fx:{dmg:10,bonusPoisoned:8,bonusWeak:8}},
+ guard:    {name:'Guard',         cost:1,type:'skill', glyph:'⬢', text:'Gain 7 Block.', fx:{block:7}},
+ bulwark:  {name:'Bulwark',       cost:2,type:'skill', glyph:'⬣', text:'Gain 15 Block.', fx:{block:15}},
+ aegis:    {name:'Aegis Draw',    cost:2,type:'skill', glyph:'◇', text:'Gain 10 Block. Draw 1 card.', fx:{block:10,draw:1}},
+ secondWind:{name:'Second Wind',  cost:1,type:'skill', glyph:'↻', text:'Gain 4 Block. Draw 2 cards.', fx:{block:4,draw:2}},
+ mend:     {name:'Mend',          cost:1,type:'skill', glyph:'✚', text:'Heal 6 HP.', fx:{heal:6}},
+ surge:    {name:'Surge',         cost:0,type:'skill', glyph:'⚡', text:'Gain 1 Energy. Draw 1 card. Exhaust.', fx:{energy:1,draw:1,exhaust:true}},
+ venom:    {name:'Venom Vial',    cost:1,type:'venom', glyph:'☣', text:'Apply 4 Poison. Poison ticks each enemy turn, ignoring Block.', fx:{poison:4}},
+ toxic:    {name:'Toxic Edge',    cost:1,type:'venom', glyph:'♠', text:'Deal 3 damage. Apply 3 Poison.', fx:{dmg:3,poison:3}},
+ focus:    {name:'Forge Focus',   cost:1,type:'power', glyph:'▲', text:'Gain 2 Strength for this battle. Exhaust.', fx:{strength:2,exhaust:true}},
+ rally:    {name:'Rally',         cost:0,type:'power', glyph:'⚑', text:'Gain 1 Strength. Draw 1 card. Exhaust.', fx:{strength:1,draw:1,exhaust:true}},
+ thorns:   {name:'Briar Plate',   cost:1,type:'power', glyph:'✿', text:'Gain 3 Thorns: attackers take 3 damage per hit. Exhaust.', fx:{thorns:3,exhaust:true}}
+};
+const STARTER=['strike','strike','strike','strike','guard','guard','guard','guard','heavy','venom','mend','riposte','surge','focus'];
+const DRAFT_POOL=Object.keys(CARDS);
+
+/* Intent types: attack (amt, hits), block (amt), buff (strength), debuff (kind: weak|vuln|poison) */
+const ENEMIES=[
+ {name:'Gate Whelp',   hp:42, color:'#22d3ee', shape:'diamond', flavor:'It guards the gate with more enthusiasm than skill.',
+  pattern:[{t:'attack',amt:8},{t:'block',amt:6},{t:'attack',amt:10}]},
+ {name:'Scrap Archer', hp:52, color:'#4ade80', shape:'triangle', flavor:'Every arrow is second-hand. Every arrow still hurts.',
+  pattern:[{t:'attack',amt:9},{t:'attack',amt:11},{t:'block',amt:8}]},
+ {name:'Mire Brute',   hp:68, color:'#a3e635', shape:'square', flavor:'Slow to anger. Worse once it gets going.',
+  pattern:[{t:'attack',amt:12},{t:'buff',amt:2},{t:'attack',amt:10}]},
+ {name:'Venom Acolyte',hp:62, color:'#bef264', shape:'flask', flavor:'It has read one book about poison and taken it personally.',
+  pattern:[{t:'debuff',kind:'poison',amt:3},{t:'attack',amt:11},{t:'block',amt:9},{t:'attack',amt:13}]},
+ {name:'Iron Sentinel',hp:80, color:'#94a3b8', shape:'shield', flavor:'Forged, not born. It does not get tired. You might.',
+  pattern:[{t:'block',amt:12},{t:'attack',amt:13},{t:'buff',amt:2},{t:'attack',amt:11}]},
+ {name:'Hex Weaver',   hp:75, color:'#a78bfa', shape:'hex', flavor:'Its curses make your arms heavy and your guard thin.',
+  pattern:[{t:'debuff',kind:'weak',amt:2},{t:'attack',amt:14},{t:'block',amt:10},{t:'debuff',kind:'vuln',amt:2},{t:'attack',amt:12}]},
+ {name:'Dread Captain',hp:95, color:'#fb923c', shape:'crown', flavor:'Two blades, one grudge, zero patience.',
+  pattern:[{t:'attack',amt:9,hits:2},{t:'buff',amt:2},{t:'attack',amt:15},{t:'block',amt:10}]},
+ {name:'The Cardforge Warden', hp:120, color:'#ffd23f', shape:'warden', flavor:'Final battle. It forged every card you carry — prove they are yours now.',
+  pattern:[{t:'attack',amt:16},{t:'block',amt:14},{t:'buff',amt:2},{t:'attack',amt:10,hits:2},{t:'debuff',kind:'weak',amt:2},{t:'attack',amt:18}]}
+];
+
+let S=null;           // run state
+let muted=false, audioCtx=null, busy=false;
+
+function loadBest(){try{return JSON.parse(localStorage.getItem('cardforge-keep-best')||'{}');}catch(e){return{};}}
+function saveBest(patch){try{const b=Object.assign(loadBest(),patch);localStorage.setItem('cardforge-keep-best',JSON.stringify(b));return b;}catch(e){return patch;}}
+
+function beep(kind){
+  if(muted||!hasDOM)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const notes={play:[660,.07,'triangle'],hit:[180,.12,'sawtooth'],block:[320,.09,'sine'],heal:[880,.14,'sine'],
+      poison:[240,.16,'square'],win:[523,.16,'triangle'],lose:[140,.35,'sawtooth'],draft:[784,.12,'triangle'],end:[440,.08,'sine']};
+    const n=notes[kind]||notes.play,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=n[2];o.frequency.value=n[0];
+    g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+n[1]);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+n[1]);
+    if(kind==='win')setTimeout(()=>beep('draft'),140);
+  }catch(e){/* audio is optional */}
+}
+
+function log(msg,cls){if(!S)return;S.log.unshift({msg,cls:cls||''});S.log=S.log.slice(0,40);renderLog();}
+
+function newRun(){
+  S={battle:0,deck:STARTER.slice(),hp:60,maxHp:60,turn:1,phase:'battle',log:[],draftChoices:[],
+     drawPile:[],hand:[],discard:[],exhaust:[],energy:3,block:0,strength:0,thorns:0,
+     weak:0,vuln:0,poison:0,enemy:null,intent:null,intentIdx:0,over:false};
+  startBattle(0);
+  log('You enter Cardforge Keep with 14 cards. Battle 1 of 8.','gold');
+  render();
+}
+function startBattle(idx){
+  const def=ENEMIES[idx];
+  S.battle=idx;S.turn=1;S.phase='battle';S.over=false;
+  S.drawPile=shuffle(S.deck.slice());S.hand=[];S.discard=[];S.exhaust=[];
+  S.block=0;S.strength=0;S.thorns=0;S.weak=0;S.vuln=0;S.poison=0;
+  S.enemy={name:def.name,hp:def.hp,maxHp:def.hp,block:0,strength:0,poison:0,color:def.color,shape:def.shape,flavor:def.flavor,pattern:def.pattern};
+  S.intentIdx=0;S.intent=def.pattern[0];
+  const best=loadBest();if((best.deepest||0)<idx+1)saveBest({deepest:idx+1});
+  startPlayerTurn(true);
+}
+function drawCards(n){
+  for(let i=0;i<n;i++){
+    if(S.drawPile.length===0){
+      if(S.discard.length===0)break;
+      S.drawPile=shuffle(S.discard);S.discard=[];
+      log('Discard shuffled back into the draw pile.');
+    }
+    S.hand.push(S.drawPile.pop());
+  }
+}
+function startPlayerTurn(first){
+  S.energy=3;S.block=0;                       // block resets each turn
+  if(S.poison>0&&!first){
+    S.hp-=S.poison;log('Poison ticks on you for '+S.poison+'.','bad');S.poison=Math.max(0,S.poison-1);
+    if(checkLose())return;
+  }
+  drawCards(5);
+}
+function intentText(it){
+  if(!it)return '—';
+  if(it.t==='attack')return 'Attack '+(it.amt+(S.enemy?S.enemy.strength:0))+(it.hits?' × '+it.hits+' hits':'')+(S.vuln>0?' (you are Vulnerable!)':'');
+  if(it.t==='block')return 'Gain '+it.amt+' Block';
+  if(it.t==='buff')return 'Gain +'+it.amt+' Strength';
+  if(it.t==='debuff')return it.kind==='weak'?'Weaken you ('+it.amt+' turns, attacks −25%)':
+    it.kind==='vuln'?'Make you Vulnerable ('+it.amt+' attacks, +50% damage taken)':'Poison you ('+it.amt+')';
+  return it.t;
+}
+function damageEnemy(raw,ignoreBlock){
+  let dmg=raw;
+  if(!ignoreBlock&&S.enemy.block>0){const absorbed=Math.min(S.enemy.block,dmg);S.enemy.block-=absorbed;dmg-=absorbed;
+    if(absorbed>0)log('Enemy Block absorbs '+absorbed+'.');}
+  if(dmg>0)S.enemy.hp-=dmg;
+  return dmg;
+}
+function damagePlayer(raw){
+  let dmg=raw;
+  if(S.block>0){const absorbed=Math.min(S.block,dmg);S.block-=absorbed;dmg-=absorbed;
+    if(absorbed>0)log('Your Block absorbs '+absorbed+'.','good');}
+  if(dmg>0)S.hp-=dmg;
+  return dmg;
+}
+function playCardAt(i){
+  if(!S||S.phase!=='battle'||S.over||busy)return false;
+  const id=S.hand[i];if(!id)return false;
+  const c=CARDS[id];
+  if(c.cost>S.energy){log('Not enough Energy for '+c.name+'.','bad');return false;}
+  S.energy-=c.cost;S.hand.splice(i,1);
+  const fx=c.fx;let dealt=0;
+  if(fx.dmg){
+    let per=fx.dmg+S.strength;
+    if(fx.bonusPoisoned&&S.enemy.poison>0)per+=fx.bonusPoisoned;
+    else if(fx.bonusWeak&&S.enemy.hp<=S.enemy.maxHp/2)per+=fx.bonusWeak;
+    if(S.weak>0)per=Math.floor(per*0.75);
+    const hits=fx.hits||1;
+    for(let h=0;h<hits;h++)dealt+=damageEnemy(per,false);
+    log(c.name+' deals '+dealt+' damage'+(hits>1?' over '+hits+' hits':'')+'.','good');beep('hit');shakeStage();
+  }
+  if(fx.poison){S.enemy.poison+=fx.poison;log(c.name+' applies '+fx.poison+' Poison (total '+S.enemy.poison+').','good');beep('poison');}
+  if(fx.block){S.block+=fx.block;log(c.name+': +'+fx.block+' Block (now '+S.block+').');beep('block');}
+  if(fx.heal){const healed=Math.min(fx.heal,S.maxHp-S.hp);S.hp+=healed;log(c.name+': heal '+healed+' HP.','good');beep('heal');}
+  if(fx.strength){S.strength+=fx.strength;log(c.name+': +'+fx.strength+' Strength (now +'+S.strength+').','gold');}
+  if(fx.thorns){S.thorns+=fx.thorns;log(c.name+': +'+fx.thorns+' Thorns (now '+S.thorns+').','gold');}
+  if(fx.energy){S.energy+=fx.energy;log(c.name+': +'+fx.energy+' Energy.');}
+  if(fx.draw)drawCards(fx.draw);
+  if(!fx.dmg&&!fx.poison&&!fx.block&&!fx.heal)beep('play');
+  if(fx.exhaust)S.exhaust.push(id);else S.discard.push(id);
+  if(checkWin()){render();return true;}
+  render();return true;
+}
+function endTurn(){
+  if(!S||S.phase!=='battle'||S.over||busy)return;
+  beep('end');
+  S.discard.push.apply(S.discard,S.hand);S.hand=[];
+  if(S.weak>0)S.weak--;
+  enemyTurn();
+}
+function enemyTurn(){
+  const e=S.enemy;
+  e.block=0;                                    // enemy block resets on its turn
+  if(e.poison>0){
+    const tick=e.poison;e.hp-=tick;e.poison=Math.max(0,e.poison-1);
+    log('Poison ticks on '+e.name+' for '+tick+' (ignores Block).','good');beep('poison');
+    if(checkWin()){render();return;}
+  }
+  const it=S.intent;
+  if(it.t==='attack'){
+    const hits=it.hits||1;let total=0;
+    for(let h=0;h<hits;h++){
+      let dmg=it.amt+e.strength;
+      if(S.vuln>0)dmg=Math.floor(dmg*1.5);
+      total+=damagePlayer(dmg);
+      if(S.thorns>0){e.hp-=S.thorns;log('Thorns bite back for '+S.thorns+'.','good');}
+      if(e.hp<=0)break;
+      if(S.hp<=0)break;
+    }
+    if(S.vuln>0)S.vuln--;
+    log(e.name+' attacks for '+total+' damage through your Block.','bad');beep('hit');flashStage();
+  }else if(it.t==='block'){
+    e.block+=it.amt;log(e.name+' gains '+it.amt+' Block.');beep('block');
+  }else if(it.t==='buff'){
+    e.strength+=it.amt;log(e.name+' gains +'+it.amt+' Strength (now +'+e.strength+').','bad');beep('poison');
+  }else if(it.t==='debuff'){
+    if(it.kind==='weak')S.weak+=it.amt;
+    if(it.kind==='vuln')S.vuln+=it.amt;
+    if(it.kind==='poison')S.poison+=it.amt;
+    log(e.name+' hexes you: '+intentText(it)+'.','bad');beep('poison');
+  }
+  if(checkWin()){render();return;}
+  if(checkLose()){render();return;}
+  S.intentIdx=(S.intentIdx+1)%e.pattern.length;S.intent=e.pattern[S.intentIdx];
+  S.turn++;startPlayerTurn(false);
+  if(!S.over)log('— Turn '+S.turn+': you draw 5. Enemy intent: '+intentText(S.intent)+'.');
+  render();
+}
+function checkWin(){
+  if(S.enemy&&S.enemy.hp<=0&&!S.over){
+    S.enemy.hp=0;
+    if(S.battle>=ENEMIES.length-1){S.over=true;S.phase='won';
+      const best=loadBest();saveBest({wins:(best.wins||0)+1,deepest:8});
+      log('The Warden falls. The Keep is yours!','gold');beep('win');showEnd(true);}
+    else{S.phase='draft';S.hp=Math.min(S.maxHp,S.hp+6);
+      S.draftChoices=shuffle(DRAFT_POOL.slice()).slice(0,3);
+      log(S.enemy.name+' defeated! You mend 6 HP. Draft a card or heal.','gold');beep('win');showDraft();}
+    return true;
+  }
+  return false;
+}
+function checkLose(){
+  if(S.hp<=0&&!S.over){S.hp=0;S.over=true;S.phase='lost';
+    log('You fall in battle '+(S.battle+1)+' of 8.','bad');beep('lose');showEnd(false);return true;}
+  return false;
+}
+function chooseDraft(id){           // id = card id, or 'heal'
+  if(!S||S.phase!=='draft')return false;
+  if(id==='heal'){const healed=Math.min(14,S.maxHp-S.hp);S.hp+=healed;log('You rest and heal '+healed+' HP instead of drafting.','good');beep('heal');}
+  else{if(S.draftChoices.indexOf(id)<0)return false;S.deck.push(id);log('Drafted '+CARDS[id].name+' into your deck ('+S.deck.length+' cards).','gold');beep('draft');}
+  hideOverlay();startBattle(S.battle+1);
+  log('Battle '+(S.battle+1)+' of 8: '+S.enemy.name+' ('+S.enemy.maxHp+' HP). Intent: '+intentText(S.intent)+'.','gold');
+  render();return true;
+}
+
+/* ============ Rendering (browser only) ============ */
+function sigilSVG(shape,color){
+  const shapes={
+    diamond:'<path d="M44 6 L78 44 L44 82 L10 44 Z" fill="none" stroke="'+color+'" stroke-width="5"/><circle cx="44" cy="44" r="9" fill="'+color+'"/>',
+    triangle:'<path d="M44 8 L80 76 L8 76 Z" fill="none" stroke="'+color+'" stroke-width="5"/><circle cx="44" cy="56" r="8" fill="'+color+'"/>',
+    square:'<rect x="14" y="14" width="60" height="60" rx="8" fill="none" stroke="'+color+'" stroke-width="5"/><rect x="34" y="34" width="20" height="20" fill="'+color+'"/>',
+    flask:'<path d="M36 8 h16 M40 8 v22 L22 66 a8 8 0 0 0 7 12 h30 a8 8 0 0 0 7-12 L48 30 V8" fill="none" stroke="'+color+'" stroke-width="5"/><circle cx="44" cy="60" r="7" fill="'+color+'"/>',
+    shield:'<path d="M44 6 L76 16 V44 C76 64 62 76 44 84 C26 76 12 64 12 44 V16 Z" fill="none" stroke="'+color+'" stroke-width="5"/><path d="M44 22 V66 M28 40 H60" stroke="'+color+'" stroke-width="5"/>',
+    hex:'<path d="M44 6 L76 25 V63 L44 82 L12 63 V25 Z" fill="none" stroke="'+color+'" stroke-width="5"/><circle cx="44" cy="44" r="10" fill="none" stroke="'+color+'" stroke-width="4"/>',
+    crown:'<path d="M10 70 L16 28 L34 48 L44 20 L54 48 L72 28 L78 70 Z" fill="none" stroke="'+color+'" stroke-width="5"/><circle cx="44" cy="58" r="6" fill="'+color+'"/>',
+    warden:'<rect x="20" y="10" width="48" height="66" rx="7" fill="none" stroke="'+color+'" stroke-width="5"/><path d="M44 22 L58 43 L44 64 L30 43 Z" fill="'+color+'"/>'};
+  return '<svg viewBox="0 0 88 88" role="img" aria-label="Enemy sigil">'+(shapes[shape]||shapes.diamond)+'</svg>';
+}
+function badgeHTML(list){return list.filter(Boolean).map(b=>'<span class="badge '+b[0]+'">'+b[1]+'</span>').join('');}
+function cardHTML(id,i,interactive){
+  const c=CARDS[id],afford=!interactive||c.cost<=S.energy;
+  const key=interactive&&i<9?'<span class="key">'+(i+1)+'</span>':'';
+  return '<button type="button" class="card '+c.type+'" data-i="'+i+'" data-card="'+id+'" '+(interactive&&!afford?'disabled aria-disabled="true"':'')+
+    ' aria-label="'+c.name+', cost '+c.cost+'. '+c.text+(interactive&&!afford?' Not enough energy.':'')+'">'+
+    '<span class="cost" aria-hidden="true">'+c.cost+'</span>'+key+
+    '<span class="glyph" aria-hidden="true">'+c.glyph+'</span><h4>'+c.name+'</h4>'+
+    '<span class="type">'+c.type+'</span><p>'+c.text+'</p>'+
+    '<span class="foot">'+(c.fx.exhaust?'Exhaust · ':'')+(interactive?(afford?'Play — key '+(i+1):'Need '+c.cost+' energy'):'Add to deck')+'</span></button>';
+}
+function renderLog(){if(!hasDOM||!S)return;const el=$('log');if(el)el.innerHTML=S.log.map(l=>'<li class="'+l.cls+'">'+l.msg+'</li>').join('');}
+function shakeStage(){if(!hasDOM)return;const s=$('sigil');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');}
+function flashStage(){if(!hasDOM)return;const s=$('stage');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');}
+function render(){
+  if(!hasDOM||!S)return;
+  const e=S.enemy,best=loadBest();
+  $('hudBattle').textContent=(S.battle+1)+' / 8'+(S.battle===7?' · BOSS':'');
+  $('hudDeck').textContent=S.deck.length;$('hudTurn').textContent=S.turn;
+  $('hudBest').textContent=best.deepest?('Battle '+best.deepest+' · '+(best.wins||0)+' win'+((best.wins||0)===1?'':'s')):'—';
+  $('progress').innerHTML=ENEMIES.map((en,i)=>'<span class="pip '+(i<S.battle?'done':i===S.battle?'now':'')+(i===7?' boss':'')+'">'+(i===7?'WARDEN':'BATTLE '+(i+1))+'</span>').join('');
+  $('sigil').innerHTML=sigilSVG(e.shape,e.color);
+  $('enemyName').textContent=e.name;$('enemyFlavor').textContent=e.flavor;
+  $('enemyBar').style.width=clamp(e.hp/e.maxHp*100,0,100)+'%';
+  $('enemyHpText').textContent=e.hp+' / '+e.maxHp+' HP';
+  $('enemyBarWrap').setAttribute('aria-valuenow',e.hp);$('enemyBarWrap').setAttribute('aria-valuemax',e.maxHp);
+  const ib=$('intentBox');ib.className='intent '+S.intent.t;
+  ib.innerHTML='Next: <span>'+intentText(S.intent)+'</span> <small>— plan around it</small>';
+  $('enemyBadges').innerHTML=badgeHTML([
+    e.block>0?['block','⬢ Block '+e.block]:null,
+    e.poison>0?['poison','☣ Poison '+e.poison]:null,
+    e.strength>0?['str','▲ Strength +'+e.strength]:null]);
+  $('playerBar').style.width=clamp(S.hp/S.maxHp*100,0,100)+'%';
+  $('playerHpText').textContent=S.hp+' / '+S.maxHp+' HP';
+  $('playerBarWrap').setAttribute('aria-valuenow',S.hp);$('playerBarWrap').setAttribute('aria-valuemax',S.maxHp);
+  let orbs='';for(let i=0;i<Math.max(3,S.energy);i++)orbs+='<span class="orb'+(i<S.energy?'':' spent')+'">'+(i<S.energy?'◆':'·')+'</span>';
+  $('orbs').innerHTML=orbs+'<span class="lbl">Energy '+S.energy+' / 3</span>';
+  $('playerBadges').innerHTML=badgeHTML([
+    S.block>0?['block','⬢ Block '+S.block]:null,
+    S.strength>0?['str','▲ Strength +'+S.strength]:null,
+    S.thorns>0?['str','✿ Thorns '+S.thorns]:null,
+    S.poison>0?['poison','☣ Poisoned '+S.poison]:null,
+    S.weak>0?['bad','Weak '+S.weak+' turn'+(S.weak===1?'':'s')]:null,
+    S.vuln>0?['bad','Vulnerable ×'+S.vuln]:null]);
+  $('drawCount').textContent=S.drawPile.length;$('discardCount').textContent=S.discard.length;$('exhaustCount').textContent=S.exhaust.length;
+  $('endTurn').disabled=S.phase!=='battle'||S.over;
+  $('hand').innerHTML=S.hand.length?S.hand.map((id,i)=>cardHTML(id,i,true)).join(''):
+    '<p style="color:var(--muted)">Hand empty — end the turn to draw 5 fresh cards.</p>';
+  document.querySelectorAll('#hand .card').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(btn.disabled)return;busy=true;btn.classList.add('selected');
+      setTimeout(()=>{busy=false;playCardAt(+btn.dataset.i);},170);
+    });
+  });
+  renderLog();
+}
+function showOverlay(title,bodyHTML,buttons){
+  if(!hasDOM)return;
+  $('sheetTitle').textContent=title;$('sheetBody').innerHTML=bodyHTML;
+  const row=$('sheetBtns');row.innerHTML='';
+  (buttons||[]).forEach(b=>{const btn=document.createElement('button');btn.type='button';btn.className=b.cls||'big';btn.textContent=b.label;
+    btn.addEventListener('click',b.fn);row.appendChild(btn);});
+  $('overlay').hidden=false;
+  const first=row.querySelector('button')||$('sheetBody').querySelector('button');if(first)first.focus();
+}
+function hideOverlay(){if(hasDOM)$('overlay').hidden=true;}
+function showDraft(){
+  if(!hasDOM)return;
+  showOverlay('Victory — draft a card',
+    '<p><b style="color:var(--ink)">'+S.enemy.name+'</b> is defeated and you mend 6 HP (now '+S.hp+' / '+S.maxHp+'). '+
+    'Choose <b style="color:var(--ink)">1 of 3 cards</b> to add to your deck for the rest of the run — or skip the draft and heal instead. '+
+    'Next: <b style="color:var(--ink)">'+ENEMIES[S.battle+1].name+'</b> ('+ENEMIES[S.battle+1].hp+' HP)'+(S.battle+1===7?' — the final boss.':'')+'</p>'+
+    '<div class="draftGrid">'+S.draftChoices.map((id,i)=>cardHTML(id,i,false)).join('')+'</div>',
+    [{label:'Skip draft — heal 14 HP instead',cls:'ghost',fn:()=>chooseDraft('heal')}]);
+  document.querySelectorAll('#sheetBody .card').forEach(btn=>btn.addEventListener('click',()=>chooseDraft(btn.dataset.card)));
+}
+function showEnd(won){
+  if(!hasDOM)return;
+  const best=loadBest();
+  showOverlay(won?'The Keep is yours!':'The Keep stands…',
+    won?'<p>You defeated <b style="color:var(--ink)">The Cardforge Warden</b> with '+S.hp+' HP to spare and a '+S.deck.length+'-card deck. '+
+        'Total wins: <b style="color:var(--ink)">'+(best.wins||0)+'</b>. Run it again and draft a different build — poison, strength and thorns all climb differently.</p>'
+      :'<p>You fell to <b style="color:var(--ink)">'+S.enemy.name+'</b> in battle '+(S.battle+1)+' of 8. '+
+        'Best depth so far: <b style="color:var(--ink)">battle '+(best.deepest||1)+'</b>. Tip: block on big attack intents, draft at least one scaling card (Strength, Poison or Thorns), and heal instead of drafting when under 25 HP.</p>',
+    [{label:'Play again',fn:()=>{hideOverlay();newRun();}},
+     {label:'Back to all games',cls:'ghost',fn:()=>{location.href='../index.html#play';}}]);
+}
+function showIntro(){
+  showOverlay('Enter the Keep',
+    '<p>Climb <b style="color:var(--ink)">8 battles</b> with a 14-card starter deck. Each turn: <b style="color:var(--ink)">3 Energy</b>, draw 5, '+
+    'and the enemy banner shows its exact next move. Block resets every turn, so time it. After each win, draft 1 of 3 new cards or heal 14 HP.</p>'+
+    '<p>Controls: click / tap cards, number keys <b style="color:var(--ink)">1–5</b> play cards, <b style="color:var(--ink)">E</b> or <b style="color:var(--ink)">Space</b> ends the turn.</p>',
+    [{label:'Begin battle 1',fn:()=>{hideOverlay();beep('draft');}}]);
+}
+function init(){
+  try{muted=localStorage.getItem('cardforge-keep-muted')==='1';}catch(e){}
+  const mb=$('muteBtn');
+  const paintMute=()=>{mb.textContent='Sound: '+(muted?'off':'on');mb.setAttribute('aria-pressed',String(muted));};
+  paintMute();
+  mb.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('cardforge-keep-muted',muted?'1':'0');}catch(e){}paintMute();if(!muted)beep('play');});
+  $('restartBtn').addEventListener('click',()=>{hideOverlay();newRun();log('New run started. Battle 1 of 8.','gold');render();});
+  $('endTurn').addEventListener('click',endTurn);
+  document.addEventListener('keydown',ev=>{
+    if(!$('overlay').hidden)return;
+    if(ev.key>='1'&&ev.key<='9'){const i=+ev.key-1;if(S&&i<S.hand.length&&!busy){busy=true;setTimeout(()=>{busy=false;playCardAt(i);},60);} }
+    else if(ev.key==='e'||ev.key==='E'||ev.key===' '){
+      if(ev.key===' '&&/BUTTON|A/.test(document.activeElement.tagName))return; // let focused button handle Space
+      ev.preventDefault();endTurn();
+    }
+  });
+  newRun();showIntro();
+}
+if(hasDOM){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={CARDS,ENEMIES,STARTER,DRAFT_POOL,newRun,startBattle,playCardAt,endTurn,chooseDraft,intentText,
+    getState:()=>S,setMuted:v=>{muted=v;}};
+}
+</script></body></html>
