@@ -77,7 +77,15 @@ function sampleTrack(tr){
   let cr=(a,b,c,d)=>.5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f*f+(-a+3*b-3*c+d)*f*f*f);
   out.push({x:cr(p0[0],p1[0],p2[0],p3[0]),y:cr(p0[1],p1[1],p2[1],p3[1])});}
  out.forEach((p,i)=>{let n=out[(i+1)%N],q=out[(i-1+N)%N];p.a=Math.atan2(n.y-q.y,n.x-q.x);p.nx=-Math.sin(p.a);p.ny=Math.cos(p.a);
-  let ahead=out[(i+28)%N];p.curve=Math.abs(angDiff(Math.atan2(ahead.y-p.y,ahead.x-p.x),p.a));});
+  let ahead=out[(i+28)%N];p.curve=Math.abs(angDiff(Math.atan2(ahead.y-p.y,ahead.x-p.x),p.a));
+  p.seg=Math.hypot(n.x-p.x,n.y-p.y);});
+ // arc-length spacing + signed curvature (rad/px) and corner radius per sample,
+ // so AI speed/steering work in real pixels instead of sample counts
+ let total=0;out.forEach(q=>total+=q.seg);out.spacing=total/N;
+ const K=8;
+ out.forEach((p,i)=>{let arc=0;for(let d=-K;d<K;d++)arc+=out[((i+d)%N+N)%N].seg;
+  p.bend=angDiff(out[(i+K)%N].a,out[((i-K)%N+N)%N].a)/Math.max(arc,1);
+  p.radius=Math.abs(p.bend)>1e-6?1/Math.abs(p.bend):9999;});
  return out;
 }
 let track,line,cars=[],keys={},state="menu",count=0,raceTime=0,last=0,particles=[],skids=[],cam={x:0,y:0,zoom:1},shake=0;
@@ -86,14 +94,17 @@ function makeCars(){
  cars=[];const up=save.up;
  for(let i=0;i<8;i++){let row=Math.floor(i/2),side=i%2?1:-1,idx=(line.length-18-row*9)%line.length,p=line[idx];
   cars.push({i,name:NAMES[i],color:COLORS[i],x:p.x+p.nx*side*34,y:p.y+p.ny*side*34,a:p.a,vx:0,vy:0,speed:0,prog:-18-row*9,lap:1,lapStart:0,lastLap:Infinity,best:Infinity,finished:0,
-  skill:i===0?1:.86+Math.random()*.15,aggro:.3+Math.random()*.7,lat:(Math.random()*2-1)*30,nitro:i===0?70+up.nitro*12:60,
-  brakeSkill:.82+Math.random()*.3,consistency:.75+Math.random()*.25,reaction:i===0?0:Math.random()*.45,
-  mistakeT:4+Math.random()*14,offT:0,defends:Math.random()<.55,lineBias:(Math.random()*2-1)*14,
-  max:i===0?355+up.engine*22:330+Math.random()*28,acc:i===0?205+up.engine*18:185+Math.random()*25,grip:i===0?7.2+up.grip*.8:7.4});}
+  skill:i===0?1:.87+Math.random()*.13,aggro:.3+Math.random()*.7,lat:(Math.random()*2-1)*30,nitro:i===0?70+up.nitro*12:60,
+  brakeSkill:.9+Math.random()*.25,consistency:.75+Math.random()*.25,reaction:i===0?0:.05+Math.random()*.3,
+  mistakeT:4+Math.random()*14,offT:0,liftT:0,defends:Math.random()<.55,lineBias:(Math.random()*2-1)*17,
+  latCur:side*34,center:p,off:false,
+  max:i===0?355+up.engine*22:340+Math.random()*20,acc:i===0?205+up.engine*18:208+Math.random()*28,grip:i===0?7.2+up.grip*.8:7.6});
+  const c=cars[cars.length-1]; // skill drives both top speed and cornering pace
+  c.topF=i===0?1:.83+(c.skill-.87)*.58;c.latG=i===0?560:265+(c.skill-.87)*680;}
 }
 function nearestProg(c){
  const N=line.length;let best=1e18,bp=c.prog;
- for(let d=-24;d<=70;d++){let raw=Math.round(c.prog)+d,idx=((raw%N)+N)%N,p=line[idx],dx=c.x-p.x,dy=c.y-p.y,dist=dx*dx+dy*dy+Math.abs(d)*18;
+ for(let d=-10;d<=22;d++){let raw=Math.round(c.prog)+d,idx=((raw%N)+N)%N,p=line[idx],dx=c.x-p.x,dy=c.y-p.y,dist=dx*dx+dy*dy+Math.abs(d)*60;
   if(dist<best){best=dist;bp=raw}}
  let oldLap=Math.floor(Math.max(0,c.prog)/N),newLap=Math.floor(Math.max(0,bp)/N);
  c.prog=bp;
@@ -114,64 +125,79 @@ function updateCar(c,dt){
  if(state!=="race")return;
  if(c.i===0){throttle=(keys.up?1:0);brake=keys.down?1:0;steer=(keys.left?-1:0)+(keys.right?1:0);nitro=keys.nitro&&c.nitro>0;hand=keys.hand;}
  else{
-  // --- AI redo: racing line, braking zones, overtaking, defending, mistakes, recovery ---
-  const N=line.length, idxAt=d=>((Math.round(c.prog+d)%N)+N)%N;
-  // reaction time off the line / after restarts
+  // --- AI v11: heading + lateral-error control with curvature feedforward.
+  // (Old AI steered at a point ~900px ahead, cutting every corner onto the
+  // grass, with its racing-line offset on the outside of bends and a corner
+  // speed cap near 62% of top speed almost everywhere.)
+  const N=line.length,spacing=line.spacing||13,idxAt=d=>((Math.round(c.prog+d)%N)+N)%N;
   if(c.reaction>0){c.reaction-=dt;throttle=0;steer=0;brake=0;nitro=false;}
   else{
-   // upcoming curvature: target speed = fastest speed now that can still
-   // brake down to each upcoming corner's allowed speed in time
-   let maxCurve=0,curveAt=0,target=c.max*c.skill;
-   const pxPerProg=13,brakeDecel=270*c.brakeSkill;
-   for(let d=4;d<120;d+=4){const cv2=line[idxAt(d)].curve;
-    if(cv2>maxCurve){maxCurve=cv2;curveAt=d}
-    const vAllow=c.max*c.skill*(1-clamp(cv2*.85,0,.38));
-    const vNow=Math.sqrt(vAllow*vAllow+2*brakeDecel*d*pxPerProg);
+   const here=line[idxAt(0)],halfW=track.width/2;
+   const latNow=(c.x-here.x)*here.nx+(c.y-here.y)*here.ny;
+   const top=c.max*c.topF,brakeDecel=300*c.brakeSkill;
+   // target speed: fastest speed now that can still brake to every upcoming
+   // corner's physics limit v=sqrt(latG*radius) in time. Flat out on straights
+   // and sweepers; only genuinely tight bends (small radius) slow the car.
+   let target=top,straight=true;
+   for(let d=0;d<=72;d+=3){const vC=Math.min(top,Math.sqrt(c.latG*line[idxAt(d)].radius));
+    if(d<=36&&vC<top*.93)straight=false;
+    const vNow=Math.sqrt(vC*vC+2*brakeDecel*d*spacing);
     if(vNow<target)target=vNow;}
-   const cornerSpeed=c.max*c.skill*(1-clamp(maxCurve*.85,0,.38));
-   const brakeDist=Math.max(0,(c.speed*c.speed-cornerSpeed*cornerSpeed)/(2*brakeDecel))/pxPerProg;
-   // racing line: outside on approach, apex at the bend, biased per driver
-   const bend=line[idxAt(Math.max(10,curveAt))];
-   const bendDir=Math.sign(angDiff(Math.atan2(line[idxAt(curveAt+30)].y-bend.y,line[idxAt(curveAt+30)].x-bend.x),bend.a))||1;
-   let lat=c.lineBias;
-   if(maxCurve>.08)lat=clamp(-bendDir*(track.width/2-38)*clamp(maxCurve*1.6,0,1)*(curveAt>brakeDist+18?-0.4:0.75)+c.lineBias*.6,-track.width/2+34,track.width/2-34);
-   // traffic: overtake slower car ahead, defend against a close car behind
+   // racing line: drift toward the INSIDE of the upcoming bend (sign of bend
+   // points along +n toward the turn centre), modest offset, always well
+   // inside the road edges
+   const bendAhead=line[idxAt(10)].bend;
+   let latT=clamp(Math.sign(bendAhead)*Math.min(halfW-38,Math.abs(bendAhead)*5200) +c.lineBias*.6,
+     -(halfW-32),halfW-32);
+   // traffic: overtake a slower car ahead, defend a close car behind
    let ahead=null,aheadGap=1e9,behind=null,behindGap=1e9;
    for(const o of cars){if(o===c)continue;const gap=o.prog-c.prog;
     if(gap>0&&gap<aheadGap){aheadGap=gap;ahead=o}
     if(gap<0&&-gap<behindGap){behindGap=-gap;behind=o}}
-   let wantNitro=false;
-   if(ahead&&aheadGap<18&&c.speed>ahead.speed+8){
-    const side=(c.x-ahead.x)*ahead.center.nx+(c.y-ahead.y)*ahead.center.ny>=0?1:-1;
-    lat=clamp(((ahead.x-line[idxAt(0)].x)*line[idxAt(0)].nx+(ahead.y-line[idxAt(0)].y)*line[idxAt(0)].ny)
-      +side*(26+c.aggro*14),-track.width/2+22,track.width/2-22);
-    if(aheadGap<14&&Math.abs(c.speed)>Math.abs(ahead.speed)+18&&c.aggro>.45)wantNitro=true; // slingshot pass
-    if(aheadGap<5&&c.speed>ahead.speed+70)brake=c.aggro<.6?1:0; // lift instead of punting
-   }else if(behind&&behindGap<8&&c.defends&&maxCurve<.12){
-    lat=clamp(((behind.x-line[idxAt(0)].x)*line[idxAt(0)].nx+(behind.y-line[idxAt(0)].y)*line[idxAt(0)].ny)*.8,
-      -track.width/2+24,track.width/2-24); // one defensive move toward the threat
+   const latOf=o=>o.center?(o.x-o.center.x)*o.center.nx+(o.y-o.center.y)*o.center.ny:0;
+   let wantNitro=false,latRate=2.2;
+   if(ahead&&aheadGap<24&&c.speed>ahead.speed+4){latRate=3.6;
+    const aLat=latOf(ahead);
+    let side=latNow>=aLat?1:-1;
+    if(aLat+side*38>halfW-26||aLat+side*38<-(halfW-26))side=-side; // pass on the side with room
+    latT=clamp(aLat+side*(34+c.aggro*8),-(halfW-28),halfW-28);
+    if(aheadGap<12&&c.aggro>.45)wantNitro=true; // slingshot pass
+    if(aheadGap>=4&&aheadGap<13&&Math.abs(latNow-aLat)<30) // tucked behind: keep a gap, don't grind
+     target=Math.min(target,ahead.speed+Math.max(0,aheadGap-6)*16);
+    else if(aheadGap<4&&Math.abs(latNow-aLat)<26) // nose-to-tail: match pace, don't punt
+     target=Math.min(target,ahead.speed+12);
+   }else if(behind&&behindGap>3&&behindGap<8&&c.defends&&straight){
+    latT=clamp(latOf(behind)*.8,-(halfW-30),halfW-30); // one defensive move
    }
-   // mistakes under pressure: rare, scaled by consistency and how close rivals are
-   c.mistakeT-=dt*(aheadGap<16||behindGap<10?2.2:1);
-   if(c.mistakeT<=0){c.mistakeT=6+Math.random()*16;
-    if(Math.random()>c.consistency)lat=clamp(lat+(Math.random()<.5?-1:1)*(16+Math.random()*18),-track.width/2+18,track.width/2-18);}
-   // recovery: if off track or pointing the wrong way, aim back at the centerline slowly
-   const here=line[idxAt(0)],headingErr=Math.abs(angDiff(here.a,c.a));
+   // mistakes under pressure: a brief lift, never a swerve off the road
+   c.mistakeT-=dt*(aheadGap<16||behindGap<10?2:1);
+   if(c.mistakeT<=0){c.mistakeT=7+Math.random()*15;
+    if(Math.random()>c.consistency)c.liftT=.7+Math.random()*.6;}
+   if(c.liftT>0){c.liftT-=dt;target*=.9;}
+   // boundary correction / recovery: pull the target line back to centre and
+   // cap speed only when genuinely off the road or pointing the wrong way
+   const headingErr=Math.abs(angDiff(here.a,c.a)),offBy=Math.abs(latNow)-halfW;
    if(c.off)c.offT+=dt;else c.offT=0;
-   const recovering=c.offT>.6||headingErr>2.2;
-   lat=clamp(lat,-track.width/2+34,track.width/2-34);
-   const look=recovering?14:34+c.speed*.11;
-   const p=line[idxAt(look)];
-   const tx=recovering?p.x:p.x+p.nx*lat,ty=recovering?p.y:p.y+p.ny*lat;
-   const diff=angDiff(Math.atan2(ty-c.y,tx-c.x),c.a);
-   steer=clamp(diff*(recovering?1.6:2.4),-1,1);
-   if(recovering)target=Math.min(target,c.max*.58);
-   const player=cars[0];target*=clamp(1+(player.prog-c.prog)*.00007,.965,1.035); // gentle rubber-band only
-   throttle=c.speed<target?1:0;
-   if(c.speed>target+24)brake=1;
-   if(recovering&&headingErr>2.6&&Math.abs(c.speed)<25){throttle=0;brake=1;steer=-steer} // reverse out of a spin
-   nitro=(wantNitro||(Math.abs(diff)<.1&&maxCurve<.07&&c.speed>c.max*.55))&&c.nitro>18;
-   if(nitro)c.nitro-=dt*22;else c.nitro=Math.min(100,c.nitro+dt*3.2);
+   const recovering=offBy>8||headingErr>1.25;
+   if(recovering){latT=0;target=Math.min(target,c.max*(offBy>70?.62:.82));}
+   c.latCur=lerp(c.latCur,latT,1-Math.exp(-(recovering?3.2:latRate)*dt));
+   // steering: desired heading = track heading just ahead, corrected for
+   // lateral error, plus feedforward yaw for the bend's curvature
+   const ref=line[idxAt(recovering?2:5)];
+   const desired=ref.a-Math.atan2(latNow-c.latCur,recovering?70:150);
+   const diff=angDiff(desired,c.a);
+   const yawFF=clamp(c.speed,0,top)*line[idxAt(7)].bend;
+   steer=clamp(diff*2.0+yawFF/2.85,-1,1);
+   target*=clamp(1-Math.max(0,headingErr-.35)*.35,.55,1);
+   const player=cars[0];target*=clamp(1+(player.prog-c.prog)*.00005,.975,1.025); // gentle rubber-band
+   // nitro only on a genuinely clear straight (or a slingshot pass), and it
+   // actually raises the target speed so the boost is spent, not wasted
+   nitro=(wantNitro||straight)&&c.speed>top*.7&&headingErr<.18&&c.nitro>22;
+   if(nitro){c.nitro-=dt*22;target=Math.min(Math.max(target,top*1.12),c.max*1.16);}
+   else c.nitro=Math.min(100,c.nitro+dt*3.4);
+   throttle=c.speed<target-3?1:0;
+   if(c.speed>target+16)brake=1; // brake only when truly over target speed
+   if(headingErr>2.5&&Math.abs(c.speed)<28){throttle=0;brake=1;steer=-steer;} // reverse out of a spin
   }
  }
  let fx=Math.cos(c.a),fy=Math.sin(c.a),forward=c.vx*fx+c.vy*fy,side=-c.vx*fy+c.vy*fx;
@@ -181,7 +207,7 @@ function updateCar(c,dt){
  if(throttle)forward+=c.acc*(nitro?1.75:1)*draft*dt;
  if(brake)forward-=(forward>15?330:150)*dt;
  forward-=forward*(c.off?.75:.16)*dt;forward=clamp(forward,-95,max);
- let steerPower=(hand?2.75:2.05)*(c.i===0?1+save.up.grip*.05:1);
+ let steerPower=c.i===0?(hand?2.75:2.05)*(1+save.up.grip*.05):2.85;
  if(Math.abs(forward)>8)c.a+=steer*steerPower*dt*clamp(Math.abs(forward)/150,0,1)*(forward<0?-1:1);
  side*=Math.exp(-(hand?1.6:c.grip)*dt);
  c.vx=Math.cos(c.a)*forward-Math.sin(c.a)*side;c.vy=Math.sin(c.a)*forward+Math.cos(c.a)*side;
@@ -194,8 +220,12 @@ function updateCar(c,dt){
 function collide(dt){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){let a=cars[i],b=cars[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
   if(d>0&&d<42){let push=(42-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
-   let damp=a.i===0||b.i===0?.92-save.up.armor*.01:.9;a.vx*=damp;a.vy*=damp;b.vx*=damp;b.vy*=damp;
-   if(a.i===0||b.i===0){shake=Math.min(9,shake+3);thud()}}}
+   let vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny; // closing speed along the contact normal
+   if(vn<0){let j=-vn*.5; // momentum exchange along the normal; NO per-frame
+    // velocity damp, or side-by-side rubbing pins both cars at walking pace
+    let ja=j*(a.i===0?1-save.up.armor*.12:1),jb=j*(b.i===0?1-save.up.armor*.12:1);
+    a.vx-=nx*ja;a.vy-=ny*ja;b.vx+=nx*jb;b.vy+=ny*jb;
+    if(a.i===0||b.i===0){shake=Math.min(9,shake+3);thud()}}}}
 }
 function finishRace(){
  state="done";let order=standings(),pos=order.indexOf(cars[0])+1,reward=[500,350,250,170,120,90,70,50][pos-1];

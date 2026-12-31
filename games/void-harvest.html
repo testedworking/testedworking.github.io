@@ -1,31 +1,422 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Void Harvest</title><style>body{margin:0;background:#0a0618;color:#f3eaff;font-family:system-ui;text-align:center}canvas{background:#150b31;max-width:96vw;height:auto;border:2px solid #b26bff;border-radius:10px;touch-action:none}button{background:#24104d;color:#fff;border:1px solid #b26bff;border-radius:8px;padding:9px 12px;margin:4px;cursor:pointer}.hud{font-weight:700;margin:8px}.wrap{position:relative;width:min(720px,96vw);margin:0 auto}canvas{width:100%}#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,6,24,.88);border-radius:10px;padding:20px;box-sizing:border-box}#overlay h2{margin:0;font-size:34px}#overlay p{max-width:520px;line-height:1.5;margin:0}#overlay .big{font-size:20px;font-weight:800;padding:14px 28px;background:#7b2ff7}#overlay a{color:#37e6ff;font-weight:700}</style></head><body><h1>🌌 VOID HARVEST</h1><div class="hud" id="hud"></div><div><button id="dmg"></button><button id="auto"></button><button id="heal"></button><button id="restart">New Run</button></div><div class="wrap"><canvas id="c" width="720" height="540"></canvas><div id="overlay"><h2 id="ovTitle"></h2><p id="ovText"></p><button id="ovBtn" class="big"></button><p id="ovLink"></p></div></div><p>Idle-roguelike: click / tap the void beast to strike it and harvest shards. Spend shards with the buttons above the play area — buy more Power, Drones that attack automatically, or Healing. Each floor is harder, and the beast damages you continuously, so keep striking. Death keeps your best floor.</p><script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');let shards,floor,pow,drones,hp,maxhp,enemy,last=0,shake=0,state='start',best=+localStorage.getItem('vhbest')||0;
-function newEnemy(){let hpE=Math.floor(30*Math.pow(1.55,floor-1));enemy={hp:hpE,max:hpE,dps:1+floor*1.2,reward:8+floor*4,name:['Void Mite','Star Eater','Null Hound','Gravity Wraith','Event Horizon'][Math.min(4,Math.floor((floor-1)/3))] } }
-function reset(){shards=0;floor=1;pow=5;drones=0;maxhp=100;hp=100;newEnemy();upd()}
-const ov=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),ovBtn=document.getElementById('ovBtn'),ovLink=document.getElementById('ovLink');
-function showStart(){state='start';ov.style.display='flex';ovTitle.textContent='🌌 VOID HARVEST';ovText.innerHTML='Click or tap the void beast to strike it and harvest shards. Spend shards with the buttons above the play area: <b>Power</b> hits harder, <b>Drones</b> attack automatically, and <b>Heal</b> restores HP. The beast damages you continuously and each floor gets harder — how deep can you go?';ovBtn.textContent='▶ Start Harvest';ovLink.innerHTML=(best?'Best floor: '+best+' · ':'')+'Free to play — no download.'}
-function startRun(){reset();state='playing';ov.style.display='none'}
-function gameOver(){state='over';best=Math.max(best,floor);localStorage.setItem('vhbest',best);upd();ov.style.display='flex';ovTitle.textContent='The Void Claims You';ovText.innerHTML='You fell on <b>floor '+floor+'</b>.<br>Best floor: <b>'+best+'</b>';ovBtn.textContent='↻ Retry';ovLink.innerHTML='Want to explore a dungeon by hand? <a href="emberdeep.html">Try Emberdeep →</a>'}
-ovBtn.onclick=startRun;
-function costs(){return{d:Math.floor(20*Math.pow(1.6,pow-5)),a:30+drones*35,h:25}}
-function upd(){let c=costs();hud.textContent=`Floor ${floor} · Shards ${shards} · HP ${Math.ceil(hp)}/${maxhp} · Power ${pow} · Drones ${drones} · Best floor ${best}`;
- dmg.textContent=`⚔ Power +2 (${c.d})`;auto.textContent=`🤖 Drone (${c.a})`;heal.textContent=`💜 Heal 40 (${c.h})`}
-dmg.onclick=()=>{if(state!=='playing')return;let c=costs().d;if(shards>=c){shards-=c;pow+=2;upd()}};
-auto.onclick=()=>{if(state!=='playing')return;let c=costs().a;if(shards>=c){shards-=c;drones++;upd()}};
-heal.onclick=()=>{if(state!=='playing')return;let c=costs().h;if(shards>=c&&hp<maxhp){shards-=c;hp=Math.min(maxhp,hp+40);upd()}};
-restart.onclick=startRun;
-function hit(amount){if(state!=='playing')return;enemy.hp-=amount;shake=6;if(enemy.hp<=0){shards+=enemy.reward;floor++;best=Math.max(best,floor);localStorage.setItem('vhbest',best);hp=Math.min(maxhp,hp+8);newEnemy()}upd()}
-cv.onclick=()=>hit(pow);
-function step(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(state==='playing'){if(drones)enemy.hp-=drones*3*dt;if(enemy.hp<=0)hit(0);hp-=enemy.dps*dt;upd();if(hp<=0)gameOver()}
- if(shake>0)shake--;draw();requestAnimationFrame(step)}
-function draw(){x.clearRect(0,0,720,540);for(let i=0;i<90;i++){x.fillStyle=i%3?'#6d5cff':'#fff';x.fillRect((i*97)%720,(i*57)%540,2,2)}
- let sx=shake?(Math.random()-.5)*shake:0,cx=360+sx,cy=250+Math.sin(Date.now()/400)*10;
- x.fillStyle='#7b2ff7';x.beginPath();x.arc(cx,cy,105,0,7);x.fill();x.fillStyle='#1a0533';x.beginPath();x.arc(cx,cy,68,0,7);x.fill();
- x.fillStyle='#ff2e88';x.beginPath();x.arc(cx-32,cy-15,13,0,7);x.arc(cx+32,cy-15,13,0,7);x.fill();
- x.strokeStyle='#e8d8ff';x.lineWidth=5;x.beginPath();x.arc(cx,cy+28,38,.15*Math.PI,.85*Math.PI);x.stroke();
- for(let i=0;i<drones;i++){let a=Date.now()/700+i*6.28/Math.max(1,drones);x.fillStyle='#37e6ff';x.beginPath();x.arc(360+Math.cos(a)*170,250+Math.sin(a)*130,13,0,7);x.fill()}
- x.fillStyle='#fff';x.font='bold 30px system-ui';x.textAlign='center';x.fillText(enemy.name+' · Floor '+floor,360,55);
- x.fillStyle='#331';x.fillRect(160,75,400,22);x.fillStyle='#ff2e88';x.fillRect(160,75,400*Math.max(0,enemy.hp/enemy.max),22);
- x.fillStyle='#fff';x.font='18px system-ui';x.fillText(Math.ceil(enemy.hp)+' / '+enemy.max+' HP — click to strike!',360,500)}
-reset();showStart();requestAnimationFrame(step);
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Void Harvest — Tap the Void Goblin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0618;color:#f3eaff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:0 8px 24px}
+h1{margin:14px 0 4px;letter-spacing:1px}
+.hud{font-weight:700;margin:8px auto;max-width:720px;line-height:1.5}
+#hint{max-width:720px;margin:6px auto;padding:10px 14px;background:#1d0b42;border:1px solid #7b2ff7;border-radius:10px;font-size:16px;line-height:1.45}
+#hint b{color:#37e6ff}
+#msg{max-width:720px;margin:6px auto;min-height:24px;font-weight:800;font-size:16px}
+#msg.good{color:#2eff8f}#msg.bad{color:#ff7aa8}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:720px;margin:10px auto}
+@media(max-width:560px){.shop{grid-template-columns:repeat(2,1fr)}}
+button{background:#24104d;color:#fff;border:2px solid #b26bff;border-radius:10px;padding:10px 8px;cursor:pointer;font:inherit;min-height:58px;-webkit-tap-highlight-color:transparent}
+button b{display:block;font-size:16px}
+button small{display:block;margin-top:3px;font-size:12.5px;color:#cdb8ff;line-height:1.3}
+button.ready{border-color:#2eff8f;background:#12351f}
+button.ready small{color:#a9ffc9}
+button.cant{opacity:.62;border-color:#5b4a86}
+button:active{transform:scale(.97)}
+button.flash{animation:flash .45s}
+button.denied{animation:denied .35s}
+@keyframes flash{0%{background:#2eff8f;color:#062b14}100%{}}
+@keyframes denied{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.controls{max-width:720px;margin:0 auto 10px;display:flex;gap:8px;justify-content:center}
+.controls button{min-height:44px;padding:8px 18px;font-weight:700}
+.wrap{position:relative;width:min(720px,96vw);margin:0 auto}
+canvas{background:#150b31;width:100%;height:auto;display:block;border:2px solid #b26bff;border-radius:10px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,6,24,.92);border-radius:10px;padding:20px;overflow:auto}
+#overlay h2{margin:0;font-size:32px}
+#overlay .steps{text-align:left;max-width:540px;line-height:1.55;font-size:16px;margin:0;padding-left:22px}
+#overlay .steps li{margin:7px 0}
+#overlay .big{font-size:20px;font-weight:800;padding:14px 30px;background:#7b2ff7;min-height:56px}
+#overlay a{color:#37e6ff;font-weight:700}
+.how{max-width:720px;margin:14px auto 0;line-height:1.55;color:#d9ccff}
+</style></head><body>
+<h1>🌌 VOID HARVEST</h1>
+<div class="hud" id="hud"></div>
+<div id="hint" aria-live="polite"></div>
+<div class="shop" id="shop">
+  <button id="btnPower" type="button"></button>
+  <button id="btnDrone" type="button"></button>
+  <button id="btnHeal" type="button"></button>
+  <button id="btnShield" type="button"></button>
+  <button id="btnNova" type="button"></button>
+  <button id="btnFrost" type="button"></button>
+</div>
+<div id="msg" aria-live="polite"></div>
+<div class="controls">
+  <button id="btnHelp" type="button">❓ How to play</button>
+  <button id="btnRestart" type="button">↻ New Run</button>
+</div>
+<div class="wrap">
+  <canvas id="c" width="720" height="540" aria-label="Tap the void goblin to attack it"></canvas>
+  <div id="overlay">
+    <h2 id="ovTitle"></h2>
+    <div id="ovBody"></div>
+    <button id="ovBtn" class="big" type="button"></button>
+    <p id="ovLink" style="margin:0"></p>
+  </div>
+</div>
+<p class="how"><b>The loop:</b> tap the goblin to hit it → it drops <b>◆ shards</b> when it dies → spend shards on the buttons above. Meanwhile the goblin <b>drains your HP every second</b>, so don't stop tapping — and use Heal / Shield / Frostbite when your HP gets low. Each floor the goblin is tougher and drains faster. Death keeps your best floor. Free to play, no download.</p>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$('c'),x=cv.getContext('2d');
+const store={get(){try{return +localStorage.getItem('vhbest')||0}catch(e){return 0}},set(v){try{localStorage.setItem('vhbest',v)}catch(e){}}};
+let shards,floor,pow,drones,hp,maxhp,enemy,state='start',best=store.get();
+let powBuys=0,shieldUntil=0,shieldReadyAt=0,novaReadyAt=0,frostUntil=0,frostReadyAt=0;
+let shake=0,hitFlash=0,last=0,floats=[],sparks=[],msgUntil=0,overlayMode='start';
+const stars=[];for(let i=0;i<110;i++)stars.push({x:Math.random()*720,y:Math.random()*540,s:Math.random()*2+0.6,tw:Math.random()*6.28});
+const TIERS=[
+ {name:'Void Goblin',skin:'#57b84a',dark:'#2e6b2a',light:'#8fe07a'},
+ {name:'Shard Goblin',skin:'#4ab8a0',dark:'#22685c',light:'#7fe0cd'},
+ {name:'Null Goblin',skin:'#7a5fd0',dark:'#46307f',light:'#a98ff0'},
+ {name:'Grave Goblin',skin:'#8a9a4a',dark:'#4d5c24',light:'#bcc97e'},
+ {name:'Event-Horizon Goblin',skin:'#b84a7a',dark:'#6b2440',light:'#e07aa4'}];
+function tier(){return TIERS[Math.min(TIERS.length-1,Math.floor((floor-1)/3))]}
+function newEnemy(){
+  const hpE=Math.floor(30*Math.pow(1.5,floor-1));
+  enemy={hp:hpE,max:hpE,dps:1.2+floor*1.15,reward:10+floor*4,name:tier().name};
+}
+function reset(){
+  shards=0;floor=1;pow=5;drones=0;maxhp=100;hp=100;powBuys=0;
+  shieldUntil=0;shieldReadyAt=0;novaReadyAt=0;frostUntil=0;frostReadyAt=0;
+  floats=[];sparks=[];newEnemy();upd(true);
+}
+function nowS(){return performance.now()/1000}
+function shieldActive(){return nowS()<shieldUntil}
+function frostActive(){return nowS()<frostUntil}
+function drainRate(){return shieldActive()?0:enemy.dps*(frostActive()?0.35:1)}
+function novaDamage(){return 25+pow*4+floor*5}
+// Prices are deliberately reachable: the first goblin pays 14 shards, so a
+// first Power (10) or Heal (10) is affordable after one kill.
+function costs(){return{
+  power:Math.round(10*Math.pow(1.5,powBuys)),
+  drone:Math.round(15*Math.pow(1.65,drones)),
+  heal:10, shield:14, nova:16+floor*2, frost:16
+}}
+function setMsg(text,good){
+  const m=$('msg');m.textContent=text;m.className=good?'good':'bad';msgUntil=nowS()+3.2;
+}
+function floatText(tx,ty,txt,col,big){floats.push({x:tx,y:ty,txt,col:col||'#fff',life:1.1,big:!!big})}
+function burst(bx,by,col,n){for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,s=60+Math.random()*190;sparks.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.55,col})}}
+
+const BTNS=[
+ {id:'btnPower',key:'power',label:()=>'⚔ Power +2',
+  ready:()=>'Tap damage '+pow+' → '+(pow+2),
+  buy(){pow+=2;powBuys++;return '⚔ Power up! Each tap now hits for '+pow+'.'}},
+ {id:'btnDrone',key:'drone',label:()=>'🤖 Drone',
+  ready:()=>'Auto-attacks for you ('+(drones*4)+' dmg/s now)',
+  buy(){drones++;return '🤖 Drone online! Drones now deal '+(drones*4)+' damage/sec on their own.'}},
+ {id:'btnHeal',key:'heal',label:()=>'💜 Heal +40',
+  ready:()=>'Restore 40 HP right now',
+  block:()=>hp>=maxhp-0.5?'Your HP is already full — save your shards.':null,
+  buy(){hp=Math.min(maxhp,hp+40);floatText(360,470,'+40 HP','#2eff8f',true);return '💜 Healed! HP is now '+Math.ceil(hp)+'/'+maxhp+'.'}},
+ {id:'btnShield',key:'shield',label:()=>'🛡 Shield',
+  ready:()=>'5s invulnerable — HP drain stops',
+  block(){const t=nowS();
+    if(shieldActive())return '🛡 Shield is already up for '+(shieldUntil-t).toFixed(1)+' more seconds.';
+    if(t<shieldReadyAt)return '🛡 Shield recharging — ready in '+(shieldReadyAt-t).toFixed(1)+'s.';
+    return null},
+  buy(){shieldUntil=nowS()+5;shieldReadyAt=nowS()+13;floatText(360,470,'🛡 SHIELDED','#37e6ff',true);
+    return '🛡 Shield up! No HP drain for 5 seconds — tap away!'}},
+ {id:'btnNova',key:'nova',label:()=>'💥 Nova Blast',
+  ready:()=>'Instant '+novaDamage()+' damage to the goblin',
+  block(){const t=nowS();return t<novaReadyAt?'💥 Nova recharging — ready in '+(novaReadyAt-t).toFixed(1)+'s.':null},
+  buy(){novaReadyAt=nowS()+5;burst(360,250,'#ffb347',42);shake=14;
+    const d=novaDamage();floatText(360,150,'💥 -'+d,'#ffb347',true);damageEnemy(d);
+    return '💥 Nova Blast hits for '+d+'!'}},
+ {id:'btnFrost',key:'frost',label:()=>'❄ Frostbite',
+  ready:()=>'8s: goblin drains 65% less HP',
+  block(){const t=nowS();
+    if(frostActive())return '❄ Frostbite is already active for '+(frostUntil-t).toFixed(1)+' more seconds.';
+    if(t<frostReadyAt)return '❄ Frostbite recharging — ready in '+(frostReadyAt-t).toFixed(1)+'s.';
+    return null},
+  buy(){frostUntil=nowS()+8;frostReadyAt=nowS()+15;floatText(360,160,'❄ FROZEN DRAIN','#9be7ff',true);
+    return '❄ Frostbite! The goblin drains 65% less HP for 8 seconds.'}}
+];
+function btnState(b){
+  const c=costs()[b.key];
+  const blocked=b.block?b.block():null;
+  if(state!=='playing')return{cost:c,ok:false,reason:'Start a run first'};
+  if(blocked)return{cost:c,ok:false,reason:blocked.replace(/^[^ ]+ /,'')};
+  if(shards<c)return{cost:c,ok:false,reason:'Costs '+c+' ◆ — need '+(c-shards)+' more. Tap the goblin!'};
+  return{cost:c,ok:true,reason:b.ready()};
+}
+function pressButton(b){
+  const el=$(b.id);
+  if(state!=='playing'){setMsg('▶ Press Start first, then tap the goblin!',false);return}
+  const st=btnState(b);
+  if(!st.ok){
+    // Never fail silently: say exactly why, and what to do instead.
+    setMsg(b.block&&b.block()?b.block():'Not enough shards: '+b.label()+' costs '+st.cost+' ◆, you have '+shards+' ◆. Tap the goblin to earn '+(st.cost-shards)+' more!',false);
+    el.classList.remove('denied');void el.offsetWidth;el.classList.add('denied');
+    upd(true);return;
+  }
+  shards-=st.cost;
+  const result=b.buy();
+  setMsg(result+' (−'+st.cost+' ◆)',true);
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  upd(true);
+}
+BTNS.forEach(b=>{$(b.id).addEventListener('click',()=>pressButton(b))});
+
+function hintText(){
+  if(state==='start')return '👆 <b>How it works:</b> tap the goblin to hit it. Kill it to earn ◆ shards, then spend them above.';
+  if(state!=='playing')return '👆 Tap the goblin to hit it — kill it for ◆ shards, spend shards on the buttons above.';
+  if(shieldActive())return '🛡 <b>Shielded!</b> Your HP is safe for '+(shieldUntil-nowS()).toFixed(1)+'s — tap the goblin as fast as you can!';
+  if(hp<=30)return '⚠ <b>HP low!</b> The goblin is draining you — use 💜 Heal, 🛡 Shield or ❄ Frostbite, or finish it fast!';
+  const affordable=BTNS.filter(b=>btnState(b).ok);
+  if(affordable.length)return '◆ You have <b>'+shards+' shards</b> — you can afford: <b>'+affordable.map(b=>b.label()).join(', ')+'</b>. Or keep tapping to save up.';
+  return '👆 <b>Tap the goblin!</b> Each tap hits for '+pow+'. It drains your HP ('+drainRate().toFixed(1)+'/s), so keep tapping. Kill it for <b>'+enemy.reward+' ◆ shards</b> to buy upgrades.';
+}
+const domCache={};
+function setHTML(id,html){if(domCache[id]!==html){domCache[id]=html;$(id).innerHTML=html}}
+function upd(force){
+  if(force)for(const k in domCache)delete domCache[k];
+  const drain=shieldActive()?'🛡 SHIELDED (no drain)':'HP draining −'+drainRate().toFixed(1)+'/s'+(frostActive()?' ❄':'');
+  setHTML('hud','Floor '+floor+' · ◆ Shards '+shards+' · ❤ HP '+Math.ceil(Math.max(0,hp))+'/'+maxhp+' · ⚔ Power '+pow+' · 🤖 Drones '+drones+' · '+drain+' · Best floor '+best);
+  setHTML('hint',hintText());
+  for(const b of BTNS){
+    const st=btnState(b),el=$(b.id);
+    setHTML(b.id,'<b>'+b.label()+' — '+st.cost+' ◆</b><small>'+st.reason+'</small>');
+    const cls=st.ok?'ready':'cant';
+    if(el.className!==cls&&!el.classList.contains('flash')&&!el.classList.contains('denied'))el.className=cls;
+    else if(el.className!==cls){el.classList.remove('ready','cant');el.classList.add(cls)}
+    el.setAttribute('aria-disabled',st.ok?'false':'true');
+  }
+  if(msgUntil&&nowS()>msgUntil){$('msg').textContent='';msgUntil=0}
+}
+function damageEnemy(amount){
+  enemy.hp-=amount;shake=Math.max(shake,5);hitFlash=1;
+  if(enemy.hp<=0){
+    shards+=enemy.reward;floor++;best=Math.max(best,floor);store.set(best);
+    hp=Math.min(maxhp,hp+8);
+    floatText(360,120,'+'+enemy.reward+' ◆  ·  +8 HP','#ffe14d',true);
+    burst(360,250,'#ffe14d',30);
+    setMsg('🎉 Goblin down! +'+enemy.reward+' ◆ shards. Floor '+floor+' — a tougher goblin appears!',true);
+    newEnemy();
+  }
+  upd(true);
+}
+function tapHit(tx,ty){
+  if(state!=='playing')return;
+  const crit=Math.random()<0.10,dmg=crit?pow*2:pow;
+  floatText(tx+(Math.random()*50-25),ty-20,(crit?'CRIT ':'')+'-'+dmg,crit?'#ffe14d':'#fff',crit);
+  burst(tx,ty,'#b26bff',crit?18:8);
+  damageEnemy(dmg);
+}
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect();
+  tapHit((e.clientX-r.left)*720/r.width,(e.clientY-r.top)*540/r.height);
+});
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();tapHit(360,250)}
+});
+const ov=$('overlay'),ovTitle=$('ovTitle'),ovBody=$('ovBody'),ovBtn=$('ovBtn'),ovLink=$('ovLink');
+const TUTORIAL='<ol class="steps">'
+ +'<li>👆 <b>Tap / click the goblin</b> (or press Space) to hit it. Every tap deals your ⚔ Power in damage.</li>'
+ +'<li>⏳ <b>Your HP drains every second</b> while the goblin lives — this is a race. Don\'t stop tapping!</li>'
+ +'<li>◆ <b>Killing the goblin pays shards</b> and heals you a little. The next floor\'s goblin is tougher and drains faster.</li>'
+ +'<li>🛒 <b>Spend shards on the buttons above the arena:</b> ⚔ Power hits harder, 🤖 Drones attack on their own, 💜 Heal restores HP, 🛡 Shield makes you invulnerable for 5s, 💥 Nova Blast deals big instant damage, ❄ Frostbite slows the drain.</li>'
+ +'<li>💡 Buttons tell you their cost and exactly why they can\'t be used yet. Green = you can afford it now.</li></ol>';
+function showOverlay(mode){
+  overlayMode=mode;ov.style.display='flex';
+  if(mode==='start'){
+    state='start';ovTitle.textContent='🌌 VOID HARVEST';ovBody.innerHTML=TUTORIAL;
+    ovBtn.textContent='▶ Start — tap the goblin!';
+    ovLink.innerHTML=(best?'Best floor: '+best+' · ':'')+'Free to play — no download.';
+  }else if(mode==='help'){
+    ovTitle.textContent='❓ How to play';ovBody.innerHTML=TUTORIAL;
+    ovBtn.textContent=state==='playing'||state==='paused'?'▶ Back to the fight':'▶ Start — tap the goblin!';
+    ovLink.innerHTML='';
+    if(state==='playing')state='paused';
+  }else if(mode==='over'){
+    ovTitle.textContent='The Void Claims You';
+    ovBody.innerHTML='<p style="line-height:1.55;margin:0">You fell on <b>floor '+floor+'</b>.<br>Best floor: <b>'+best+'</b><br>Tip: buy 🛡 Shield or ❄ Frostbite before your HP gets low, and 🤖 Drones keep hitting while you shop.</p>';
+    ovBtn.textContent='↻ Retry';ovLink.innerHTML='Want to explore a dungeon by hand? <a href="emberdeep.html">Try Emberdeep →</a>';
+  }
+}
+function startRun(){reset();state='playing';ov.style.display='none';setMsg('👆 Tap the goblin! Kill it for '+enemy.reward+' ◆ shards — your HP is draining!',true);upd(true)}
+function gameOver(){state='over';best=Math.max(best,floor);store.set(best);upd(true);showOverlay('over')}
+ovBtn.addEventListener('click',()=>{
+  if(overlayMode==='help'&&state==='paused'){state='playing';ov.style.display='none';upd(true)}
+  else startRun();
+});
+$('btnHelp').addEventListener('click',()=>showOverlay('help'));
+$('btnRestart').addEventListener('click',startRun);
+
+function step(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(state==='playing'){
+    if(drones>0){enemy.hp-=drones*4*dt;if(enemy.hp<=0)damageEnemy(0)}
+    hp-=drainRate()*dt;
+    if(hp<=0){hp=0;gameOver()}
+    upd();
+  }
+  if(shake>0)shake=Math.max(0,shake-dt*26);
+  if(hitFlash>0)hitFlash=Math.max(0,hitFlash-dt*5);
+  floats=floats.filter(f=>{f.y-=42*dt;f.life-=dt;return f.life>0});
+  sparks=sparks.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;return p.life>0});
+  draw();requestAnimationFrame(step);
+}
+function drawGoblin(cx,cy){
+  const t=tier(),bob=Math.sin(Date.now()/420)*7,squash=1+hitFlash*0.05;
+  x.save();x.translate(cx,cy+bob);x.scale(squash,2-squash>0?1/Math.sqrt(squash):1);
+  // shadow + cloak/shoulders
+  x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(0,148-bob,120,20,0,0,7);x.fill();
+  x.fillStyle='#2a1150';x.beginPath();x.moveTo(-118,150);x.quadraticCurveTo(-105,58,-52,42);x.lineTo(52,42);x.quadraticCurveTo(105,58,118,150);x.closePath();x.fill();
+  x.strokeStyle='#b26bff';x.lineWidth=3;x.stroke();
+  x.fillStyle='#ffe14d';x.beginPath();x.arc(0,86,11,0,7);x.fill(); // cloak clasp
+  // long pointed ears
+  for(const s of[-1,1]){
+    x.fillStyle=t.skin;x.beginPath();
+    x.moveTo(s*62,-58);x.quadraticCurveTo(s*168,-118,s*196,-96);
+    x.quadraticCurveTo(s*150,-38,s*84,-6);x.quadraticCurveTo(s*66,-30,s*62,-58);x.closePath();x.fill();
+    x.strokeStyle=t.dark;x.lineWidth=3;x.stroke();
+    x.fillStyle='#c96f8a';x.beginPath();
+    x.moveTo(s*78,-50);x.quadraticCurveTo(s*146,-92,s*168,-88);
+    x.quadraticCurveTo(s*132,-42,s*90,-20);x.closePath();x.fill();
+    x.strokeStyle='#ffe14d';x.lineWidth=4;x.beginPath();x.arc(s*158,-52,10,0,7);x.stroke(); // earring
+  }
+  // curved horns
+  for(const s of[-1,1]){
+    x.fillStyle='#e8dcc0';x.beginPath();
+    x.moveTo(s*44,-96);x.quadraticCurveTo(s*86,-148,s*58,-172);
+    x.quadraticCurveTo(s*76,-128,s*70,-92);x.closePath();x.fill();
+    x.strokeStyle='#9a8a68';x.lineWidth=2;x.stroke();
+  }
+  // head: wide cheeks, pointed chin
+  const grad=x.createRadialGradient(-30,-70,20,0,0,150);
+  grad.addColorStop(0,t.light);grad.addColorStop(.55,t.skin);grad.addColorStop(1,t.dark);
+  x.fillStyle=grad;x.beginPath();
+  x.moveTo(0,-118);
+  x.bezierCurveTo(72,-118,96,-66,90,-8);
+  x.bezierCurveTo(85,42,52,84,0,104);
+  x.bezierCurveTo(-52,84,-85,42,-90,-8);
+  x.bezierCurveTo(-96,-66,-72,-118,0,-118);
+  x.closePath();x.fill();x.strokeStyle=t.dark;x.lineWidth=4;x.stroke();
+  // hair tufts
+  x.strokeStyle='#3a1a6e';x.lineWidth=7;x.lineCap='round';
+  for(const[hx,hy,ex,ey]of[[-38,-108,-58,-142],[-12,-116,-16,-152],[16,-114,28,-148],[42,-104,64,-134]]){
+    x.beginPath();x.moveTo(hx,hy);x.quadraticCurveTo((hx+ex)/2,hy-24,ex,ey);x.stroke();
+  }
+  // glowing forehead rune
+  x.save();x.shadowBlur=14;x.shadowColor='#37e6ff';x.strokeStyle='#37e6ff';x.lineWidth=3;
+  x.beginPath();x.moveTo(0,-92);x.lineTo(11,-76);x.lineTo(0,-60);x.lineTo(-11,-76);x.closePath();x.stroke();
+  x.beginPath();x.arc(0,-76,3,0,7);x.stroke();x.restore();
+  // heavy brow ridge + angry brows
+  x.fillStyle=t.dark;x.beginPath();x.ellipse(0,-44,72,20,0,Math.PI,0);x.fill();
+  x.strokeStyle='#1d3a16';x.lineWidth=9;
+  x.beginPath();x.moveTo(-62,-58);x.lineTo(-16,-40);x.stroke();
+  x.beginPath();x.moveTo(62,-58);x.lineTo(16,-40);x.stroke();
+  // eyes: yellow sclera, red iris, slit pupil, glint
+  for(const s of[-1,1]){
+    x.fillStyle='#ffe98a';x.beginPath();x.ellipse(s*36,-26,21,15,0,0,7);x.fill();
+    x.strokeStyle=t.dark;x.lineWidth=3;x.stroke();
+    x.fillStyle='#d81b60';x.beginPath();x.arc(s*36,-26,10,0,7);x.fill();
+    x.fillStyle='#12041f';x.beginPath();x.ellipse(s*36,-26,3.2,8.5,0,0,7);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.arc(s*32,-31,3,0,7);x.fill();
+    x.strokeStyle='rgba(29,58,22,.55)';x.lineWidth=2.5; // under-eye wrinkle
+    x.beginPath();x.arc(s*36,-16,17,.25*Math.PI,.75*Math.PI);x.stroke();
+  }
+  // long hooked nose with nostrils + wart
+  x.fillStyle=t.skin;x.beginPath();
+  x.moveTo(-13,-18);x.quadraticCurveTo(-20,14,-9,26);
+  x.quadraticCurveTo(0,34,12,27);x.quadraticCurveTo(19,12,12,-18);
+  x.quadraticCurveTo(0,-26,-13,-18);x.closePath();x.fill();
+  x.strokeStyle=t.dark;x.lineWidth=3;x.stroke();
+  x.fillStyle='#1d3a16';
+  x.beginPath();x.ellipse(-7,25,3.4,2.4,0,0,7);x.fill();
+  x.beginPath();x.ellipse(8,25,3.4,2.4,0,0,7);x.fill();
+  x.fillStyle=t.dark;x.beginPath();x.arc(16,8,4.5,0,7);x.fill();
+  x.beginPath();x.arc(-58,16,5,0,7);x.fill(); // cheek wart
+  x.beginPath();x.arc(64,-2,4,0,7);x.fill();
+  // cheek creases
+  x.strokeStyle='rgba(29,58,22,.6)';x.lineWidth=3;
+  x.beginPath();x.moveTo(-66,6);x.quadraticCurveTo(-52,26,-40,32);x.stroke();
+  x.beginPath();x.moveTo(66,6);x.quadraticCurveTo(52,26,40,32);x.stroke();
+  // wide grin: dark mouth, tongue, fangs top and bottom
+  x.fillStyle='#2b0714';x.beginPath();
+  x.moveTo(-54,44);x.quadraticCurveTo(0,86,54,44);
+  x.quadraticCurveTo(28,58,0,58);x.quadraticCurveTo(-28,58,-54,44);x.closePath();x.fill();
+  x.strokeStyle=t.dark;x.lineWidth=3;x.stroke();
+  x.fillStyle='#c94f7c';x.beginPath();x.ellipse(0,66,24,9,0,0,Math.PI);x.fill();
+  x.fillStyle='#fff8e6';
+  for(const[fx,len]of[[-42,20],[-20,13],[2,15],[24,12],[44,21]]){ // upper fangs
+    x.beginPath();x.moveTo(fx-6,47);x.lineTo(fx+6,47);x.lineTo(fx,47+len);x.closePath();x.fill();
+  }
+  for(const[fx,len]of[[-30,13],[34,14]]){ // lower fangs pointing up
+    x.beginPath();x.moveTo(fx-6,72);x.lineTo(fx+6,72);x.lineTo(fx,72-len);x.closePath();x.fill();
+  }
+  // scar across cheek
+  x.strokeStyle='rgba(240,220,200,.8)';x.lineWidth=3;
+  x.beginPath();x.moveTo(52,18);x.lineTo(72,40);x.stroke();
+  x.lineWidth=2;
+  for(let i=0;i<3;i++){x.beginPath();x.moveTo(56+i*6,22+i*6);x.lineTo(63+i*6,29+i*6);x.stroke()}
+  if(hitFlash>0){x.globalAlpha=hitFlash*.45;x.fillStyle='#fff';x.beginPath();x.ellipse(0,-6,96,118,0,0,7);x.fill();x.globalAlpha=1}
+  if(frostActive()){
+    x.globalAlpha=.30;x.fillStyle='#9be7ff';x.beginPath();x.ellipse(0,-6,98,120,0,0,7);x.fill();x.globalAlpha=1;
+    x.strokeStyle='#dff6ff';x.lineWidth=3;
+    for(const ix of[-60,-28,4,36,64]){x.beginPath();x.moveTo(ix,96);x.lineTo(ix+7,96);x.lineTo(ix+3,122);x.closePath();x.stroke()}
+  }
+  x.restore();
+}
+function draw(){
+  x.clearRect(0,0,720,540);
+  const bg=x.createRadialGradient(360,240,60,360,270,520);
+  bg.addColorStop(0,'#24104d');bg.addColorStop(1,'#0d0524');
+  x.fillStyle=bg;x.fillRect(0,0,720,540);
+  for(const s of stars){
+    x.globalAlpha=.45+.4*Math.sin(Date.now()/600+s.tw);
+    x.fillStyle='#cdb8ff';x.fillRect(s.x,s.y,s.s,s.s);
+  }
+  x.globalAlpha=1;
+  const sx=shake?(Math.random()-.5)*shake:0;
+  drawGoblin(360+sx,252);
+  // drones orbiting
+  for(let i=0;i<drones;i++){
+    const a=Date.now()/700+i*6.28/Math.max(1,drones);
+    const dx=360+Math.cos(a)*205,dy=252+Math.sin(a)*150;
+    x.save();x.shadowBlur=14;x.shadowColor='#37e6ff';x.fillStyle='#37e6ff';
+    x.beginPath();x.arc(dx,dy,12,0,7);x.fill();
+    x.fillStyle='#062b3a';x.beginPath();x.arc(dx,dy,5,0,7);x.fill();x.restore();
+  }
+  // enemy name + HP bar
+  x.fillStyle='#fff';x.font='bold 28px system-ui';x.textAlign='center';
+  x.fillText(enemy.name+' · Floor '+floor,360,44);
+  x.fillStyle='rgba(255,255,255,.16)';x.fillRect(160,58,400,20);
+  x.fillStyle='#ff2e88';x.fillRect(160,58,400*Math.max(0,enemy.hp/enemy.max),20);
+  x.strokeStyle='#b26bff';x.lineWidth=2;x.strokeRect(160,58,400,20);
+  x.fillStyle='#fff';x.font='bold 15px system-ui';
+  x.fillText(Math.ceil(Math.max(0,enemy.hp))+' / '+enemy.max+' goblin HP — tap it!',360,73);
+  // player HP bar + drain / shield readout
+  const hpFrac=Math.max(0,hp/maxhp);
+  x.fillStyle='rgba(255,255,255,.16)';x.fillRect(160,486,400,20);
+  x.fillStyle=shieldActive()?'#37e6ff':hpFrac<.3?'#ff2e63':'#2eff8f';
+  x.fillRect(160,486,400*hpFrac,20);
+  x.strokeStyle=shieldActive()?'#37e6ff':'#5b4a86';x.lineWidth=shieldActive()?4:2;
+  x.strokeRect(160,486,400,20);
+  x.fillStyle='#fff';x.font='bold 15px system-ui';
+  x.fillText(shieldActive()
+    ?'🛡 SHIELDED — your HP '+Math.ceil(hp)+'/'+maxhp+' is safe ('+(shieldUntil-nowS()).toFixed(1)+'s)'
+    :'Your HP '+Math.ceil(Math.max(0,hp))+'/'+maxhp+' — draining −'+drainRate().toFixed(1)+'/s'+(frostActive()?' ❄ frostbitten':''),360,501);
+  if(state==='playing'&&hpFrac<.3&&!shieldActive()){
+    x.strokeStyle='rgba(255,46,99,'+(.45+.35*Math.sin(Date.now()/160))+')';
+    x.lineWidth=10;x.strokeRect(5,5,710,530);
+  }
+  for(const p of sparks){x.globalAlpha=Math.max(0,p.life*1.8);x.fillStyle=p.col;x.fillRect(p.x-2,p.y-2,4,4)}
+  x.globalAlpha=1;
+  for(const f of floats){
+    x.globalAlpha=Math.max(0,Math.min(1,f.life));
+    x.fillStyle=f.col;x.font='bold '+(f.big?27:20)+'px system-ui';x.textAlign='center';
+    x.fillText(f.txt,f.x,f.y);
+  }
+  x.globalAlpha=1;
+}
+reset();showOverlay('start');requestAnimationFrame(step);
 </script></body></html>
