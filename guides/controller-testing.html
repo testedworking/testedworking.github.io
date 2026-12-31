@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Test a Retro Controller Before You Buy or Sell It | Tested &amp; Working</title>
+<meta name="description" content="A practical, free guide to testing a retro controller: visual inspection, stick drift, buttons and triggers, cables and batteries, in-game tests, A–D grading, and honest listing language.">
+<meta name="keywords" content="test retro controller, controller stick drift test, grade used controller, sell retro controller, controller buying guide">
+<meta name="author" content="Tested &amp; Working"><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://testedworking.github.io/guides/controller-testing.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Tested &amp; Working">
+<meta property="og:title" content="How to Test a Retro Controller Before You Buy or Sell It">
+<meta property="og:description" content="Visual inspection, stick drift, buttons, cables, batteries, in-game tests and A–D grading — the checks that separate 'tested & working' from a guess.">
+<meta property="og:url" content="https://testedworking.github.io/guides/controller-testing.html">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="How to Test a Retro Controller Before You Buy or Sell It">
+<meta name="twitter:description" content="The practical checks behind an honest 'tested & working' listing — free guide from Tested & Working.">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b18'/%3E%3Ctext x='32' y='42' font-size='28' font-family='monospace' font-weight='bold' fill='%23ffd23f' text-anchor='middle'%3ETW%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How long does it take to test a retro controller properly?","acceptedAnswer":{"@type":"Answer","text":"About five to ten minutes: a minute of visual inspection, two minutes on sticks, buttons and triggers, a cable or battery check, and a few minutes in an actual game. Skipping the in-game test is where most bad listings come from."}},
+{"@type":"Question","name":"What is stick drift and how do I check for it?","acceptedAnswer":{"@type":"Answer","text":"Stick drift is when a controller registers movement you did not make, usually because the stick no longer centres cleanly. Leave the stick untouched in a game or calibration screen and watch for movement, then push it to each edge and let it snap back to centre."}},
+{"@type":"Question","name":"Can I sell a controller I could not fully test?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you say so plainly. List exactly what you tested and what you could not, grade it honestly (C for project-grade, D for parts), and price it accordingly. 'Untested' priced as untested is fine; 'untested' priced as working is where returns and bad feedback come from."}},
+{"@type":"Question","name":"What should I do if a controller battery is swollen?","acceptedAnswer":{"@type":"Answer","text":"Stop using it and stop charging it. Do not squeeze, puncture or try to flatten it. Take it to a local battery or e-waste recycling point that accepts damaged lithium batteries, following their guidance for handling and transport."}}
+]}</script>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#070b18;color:#eef2ff;line-height:1.65}
+a{color:#22d3ee;font-weight:750;text-decoration:none}a:hover{color:#ffd23f}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:3px;border-radius:8px}
+.wrap{max-width:860px;margin:auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,24,.88);border-bottom:1px solid #ffffff1c}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:16px;flex-wrap:wrap}
+.logo{font-weight:950;letter-spacing:.04em;color:#eef2ff}.logo b{color:#ffd23f}
+.links{display:flex;gap:18px;font-size:14px}.links a{color:#c7d2fe}.links a:hover{color:#ffd23f}
+header{padding:64px 0 30px;background:radial-gradient(700px 380px at 15% 0%,#4338ca55,transparent),radial-gradient(700px 420px at 90% 10%,#0891b244,transparent),linear-gradient(180deg,#0b1230,#070b18)}
+.badge{display:inline-block;padding:7px 12px;border:1px solid #ffd23f66;border-radius:999px;color:#ffd23f;font-size:12px;font-weight:800;letter-spacing:.14em}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.02;margin:20px 0 16px;letter-spacing:-.03em}h1 span{color:#ffd23f}
+.lede{font-size:clamp(16px,2.2vw,20px);color:#cbd5e1;max-width:740px}
+main{padding:26px 0 10px}
+h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.02em;margin:44px 0 10px}
+h3{font-size:20px;margin:28px 0 6px}
+p,li{color:#c3cde6}li{margin:6px 0}ul,ol{padding-left:22px}
+strong{color:#eef2ff}
+.callout{background:linear-gradient(160deg,#ffffff12,#ffffff06);border:1px solid #ffd23f55;border-radius:20px;padding:22px 24px;margin:26px 0}
+.callout.warn{border-color:#f8717188}.callout h3{margin-top:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #ffffff1c;vertical-align:top}
+th{color:#ffd23f;letter-spacing:.04em}td{color:#c3cde6}td:first-child{font-weight:950;color:#eef2ff;white-space:nowrap}
+.gradeA{color:#4ade80!important}.gradeB{color:#a3e635!important}.gradeC{color:#ffd23f!important}.gradeD{color:#f87171!important}
+.quote{background:#0f172a;border-left:4px solid #22d3ee;border-radius:0 14px 14px 0;padding:14px 18px;margin:14px 0;color:#dbeafe;font-size:15px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0}
+.btn{padding:15px 22px;border-radius:14px;font-weight:900;background:#ffd23f;color:#111827;box-shadow:0 14px 36px #ffd23f33;display:inline-block}
+.btn.alt{background:#ffffff12;color:#fff;border:1px solid #ffffff2a;box-shadow:none}.btn:hover{transform:translateY(-2px)}
+details{background:#ffffff0a;border:1px solid #ffffff1e;border-radius:16px;padding:16px 20px;margin:12px 0}
+summary{cursor:pointer;font-weight:900;color:#eef2ff}
+footer{padding:40px 0;border-top:1px solid #ffffff1c;color:#94a3b8;margin-top:40px}
+.small{font-size:13px;color:#94a3b8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav aria-label="Main"><div class="wrap nav"><a class="logo" href="../index.html">TESTED <b>&amp;</b> WORKING</a>
+<div class="links"><a href="../index.html#play">Play free</a><a href="../index.html#tools">Free tools</a><a href="../flip-or-pass.html">Flip-or-Pass</a><a href="../index.html#shop">Shop</a></div></div></nav>
+
+<header><div class="wrap">
+<span class="badge">FREE GUIDE • NO SIGNUP</span>
+<h1>How to test a retro controller <span>before you buy or sell it</span></h1>
+<p class="lede">“Tested &amp; working” should mean something. Whether you're standing at a flea-market stall or photographing a controller for a listing, these are the checks that separate a keeper from a return — in about five to ten minutes, with no special equipment.</p>
+</div></header>
+
+<main class="wrap">
+
+<h2>1. Visual inspection first (1 minute)</h2>
+<p>Before you plug anything in, look the controller over in good light. You're checking for the faults that no amount of button-mashing will fix:</p>
+<ul>
+<li><strong>Shell:</strong> cracks (especially around screw posts and stick wells), missing screws, sun-fading or yellowing, and sticky residue that suggests a spill got inside.</li>
+<li><strong>Sticks and caps:</strong> worn-smooth or torn rubber, missing caps, and gritty residue around the stick base.</li>
+<li><strong>Ports and contacts:</strong> bent pins, green or white corrosion on battery contacts and connectors, and dust packed into seams.</li>
+<li><strong>Labels:</strong> a genuine controller usually has a model label with legible printing. A missing, crooked or blurry label is worth a second look (see clone controllers below).</li>
+<li><strong>Smell:</strong> a strong musty or sour smell often means it lived somewhere damp — expect corrosion inside even if the outside looks fine.</li>
+</ul>
+<p>Corrosion deserves its own note: light surface tarnish on battery contacts often cleans up with a cotton swab and a little isopropyl alcohol, with the batteries removed. Heavy, crusty, spreading corrosion usually means the damage goes deeper, and the controller should be priced as a project until proven otherwise.</p>
+
+<h2>2. Sticks: drift, dead zones and snap-back</h2>
+<p>Stick drift — movement you didn't make — is the single most common reason a “working” controller gets returned. Test it deliberately:</p>
+<ol>
+<li><strong>Hands off.</strong> In a game or calibration screen, leave the stick untouched for ten seconds. Any creep, jitter or slow rotation is drift.</li>
+<li><strong>Full circles.</strong> Roll the stick slowly around its outer edge. It should feel smooth, not gritty, notchy or loose in one direction.</li>
+<li><strong>Snap-back.</strong> Push the stick to each edge and let go. It should return to centre crisply every time. A lazy or off-centre return will drift in play even if it passes the hands-off test.</li>
+<li><strong>Clicks.</strong> If the sticks click (L3/R3 style), press them in several positions — centre and pushed to an edge. A click that only works dead-centre is a fault worth disclosing.</li>
+</ol>
+<p>On controllers with a calibration or test screen in the console settings, use it: it shows raw stick position, which makes small drift obvious. No test screen? A racing game at a standstill or a character standing in an empty room works just as well.</p>
+
+<h2>3. Every button, trigger and the D-pad</h2>
+<p>Press <strong>everything</strong>, including the buttons you never use — start, select, home, sync, shoulder buttons. For each one check three things: it registers, it feels right (a mushy or sticky button usually means a worn membrane or spill residue), and it releases cleanly.</p>
+<ul>
+<li><strong>Face buttons:</strong> tap rapidly ten times. Missed inputs at speed point to worn contacts.</li>
+<li><strong>D-pad:</strong> roll your thumb around all eight directions, diagonals included. Diagonals that drop out ruin fighting and platform games.</li>
+<li><strong>Analogue triggers:</strong> squeeze slowly. The input should ramp smoothly, not jump from nothing to full. Listen for squeaks and check the trigger returns fully.</li>
+<li><strong>Hold test:</strong> hold each button for a few seconds in-game. Intermittent drop-outs while held are a classic sign of a cracked solder joint or worn contact.</li>
+</ul>
+
+<h2>4. Cable, connector and battery</h2>
+<p><strong>Wired controllers:</strong> run your fingers along the whole cable feeling for kinks, flat spots and repairs wrapped in tape. Then, while it's connected and working, gently wiggle the cable at both ends — where it leaves the shell and at the plug. Flickering connection or dropped inputs during the wiggle test means the cable is failing internally, however good it looks.</p>
+<p><strong>Wireless controllers:</strong> pair it fresh, then walk to the far side of the room and keep playing — drop-outs at range are a fault. Charge it and note whether it holds that charge over a day or two; a battery that dies overnight is on its way out and should be disclosed.</p>
+<div class="callout warn"><h3>Battery swelling: stop, don't squeeze</h3>
+<p>If a rechargeable controller's shell is bulging, the seams are splitting, or it rocks on a flat surface when it shouldn't, the lithium battery inside may be swollen. <strong>Stop using it and stop charging it.</strong> Don't squeeze, puncture or try to flatten it, and don't sell or ship it as working. Take it to a local battery or e-waste recycling point that accepts damaged lithium batteries and follow their handling guidance. A swollen battery makes the controller parts-grade at best, whatever the buttons do.</p></div>
+
+<h2>5. The in-game test (the step people skip)</h2>
+<p>Menus lie. A controller can navigate a dashboard perfectly and still fail under real play, because games read inputs faster and demand combinations menus never ask for. Play an actual game for a few minutes and deliberately use:</p>
+<ul>
+<li>Both sticks at once, if the game allows it (move + camera).</li>
+<li>Button combinations — jump while holding a trigger, sprint while steering.</li>
+<li>Sustained holds and rapid taps back to back.</li>
+<li>Rumble, if fitted: it should fire evenly, not rattle loosely or cut out.</li>
+</ul>
+<p>If you're buying in person and can't test in a game, that's fine — just price and grade it as untested rather than assuming. Our free <a href="../index.html#tools">Shelf Check grader</a> walks through exactly these points and turns them into a grade.</p>
+
+<h2>6. Grade it A–D, honestly</h2>
+<p>Grading only works if the grades mean the same thing every time. This is the scale we use:</p>
+<table>
+<tr><th>Grade</th><th>What it means</th><th>How to price / list it</th></tr>
+<tr><td class="gradeA">A — Tested &amp; Working</td><td>Powers on or pairs, every stick/button/trigger tested in a game, no drift, cable/battery healthy, shell clean with no cracks or missing caps.</td><td>Full working price. Say exactly what you tested.</td></tr>
+<tr><td class="gradeB">B — Good, with disclosed gaps</td><td>Works, but something is imperfect or untested: light wear, a sticky button, rumble untested, battery holds charge but not for long.</td><td>Slightly under A price. Name every gap in the listing.</td></tr>
+<tr><td class="gradeC">C — Project</td><td>Partially working: drift, a dead button, intermittent cable, heavy corrosion, needs parts or repair.</td><td>Project pricing. Never call it tested and working.</td></tr>
+<tr><td class="gradeD">D — Parts only / pass</td><td>Dead, swollen battery, major damage, or untested with visible red flags.</td><td>Parts price only — or walk away.</td></tr>
+</table>
+
+<h2>7. Honest listing language that prevents returns</h2>
+<p>Most controller returns aren't scams; they're surprises. The fix is specific language about what you did and didn't test:</p>
+<div class="quote">“Tested in-game for 10 minutes: both sticks (no drift, clean snap-back), all buttons and triggers, D-pad diagonals, rumble. Cable wiggle-tested at both ends. Light wear on left stick cap, shown in photo 4. Grade B.”</div>
+<div class="quote">“Powers on and pairs. Buttons tested in menus only — not tested in a game, so sold as untested at a lower price. Grade C.”</div>
+<p>Compare that with “works great!!!” — which tells a buyer nothing and commits you to everything. Specifics also help you as a buyer: a seller who lists their test steps is a seller who actually tested. Once you know the grade, run the numbers with our free <a href="../flip-or-pass.html">Flip-or-Pass calculator</a> before you message the seller — our rule is to only chase a flip when estimated net profit is 50% or more of total cost.</p>
+
+<h2>8. Common traps</h2>
+<h3>Clone and counterfeit controllers</h3>
+<p>Third-party controllers aren't automatically bad — some are excellent — but they should be priced and described as what they are, not as the original. Clues include: no model label or a label with fuzzy printing and wrong model numbers, a noticeably lighter shell, seams that don't line up, mushy D-pads, sticks that feel loose from new, and packaging or logos that are <em>almost</em> right. If the price assumes genuine and the controller isn't, walk away or renegotiate to clone money.</p>
+<h3>“Untested” at working prices</h3>
+<p>Untested is a legitimate category — plenty of good controllers come from house clearances. The trap is paying tested-and-working money for it. If you can't test, grade it C in your head, offer accordingly, and let the discount cover the risk.</p>
+<h3>The one-button wonder</h3>
+<p>A controller that “turns on” has passed the easiest test there is. Drift, dead triggers and intermittent cables all hide behind a glowing power light. No in-game test, no A grade.</p>
+<h3>Fresh batteries hiding corrosion</h3>
+<p>New batteries in a battery compartment can mask corroded contacts that will eat the next set too. Always look at the contacts themselves, not just whether it powers on today.</p>
+
+<div class="callout"><h3>Want the full checklist?</h3>
+<p>This guide covers the essentials. The <strong>Testing &amp; Grading Checklist ($7)</strong> turns it into a printable, tick-as-you-go sheet with the A–D grading rubric and listing phrases, and the <strong>Reseller Bundle ($29)</strong> adds the Controller Flip Kit, Listing Copy Templates and TradeTools — $49 of tools together for $29. No income guarantees, just better decisions per flip.</p>
+<div class="cta"><a class="btn" href="https://payhip.com/b/R0M5P">Testing &amp; Grading Checklist — $7</a>
+<a class="btn alt" href="https://payhip.com/b/gbKtp">Reseller Bundle — $29</a>
+<a class="btn alt" href="../index.html#tools">Try the free Shelf Check grader</a></div></div>
+
+<h2>Frequently asked questions</h2>
+<details><summary>How long does it take to test a retro controller properly?</summary>
+<p>About five to ten minutes: a minute of visual inspection, two minutes on sticks, buttons and triggers, a cable or battery check, and a few minutes in an actual game. Skipping the in-game test is where most bad listings come from.</p></details>
+<details><summary>What is stick drift and how do I check for it?</summary>
+<p>Stick drift is when a controller registers movement you didn't make, usually because the stick no longer centres cleanly. Leave the stick untouched in a game or calibration screen and watch for movement, then push it to each edge and let it snap back to centre.</p></details>
+<details><summary>Can I sell a controller I could not fully test?</summary>
+<p>Yes, if you say so plainly. List exactly what you tested and what you couldn't, grade it honestly (C for project-grade, D for parts), and price it accordingly. “Untested” priced as untested is fine; “untested” priced as working is where returns and bad feedback come from.</p></details>
+<details><summary>What should I do if a controller battery is swollen?</summary>
+<p>Stop using it and stop charging it. Don't squeeze, puncture or try to flatten it. Take it to a local battery or e-waste recycling point that accepts damaged lithium batteries, following their guidance for handling and transport.</p></details>
+
+</main>
+<footer><div class="wrap">
+<p><strong>Tested &amp; Working</strong> — Upland, California. Original, trademark-safe work. <a href="../index.html">Home</a> · <a href="../index.html#play">Free games</a> · <a href="../index.html#tools">Free tools</a> · <a href="../flip-or-pass.html">Flip-or-Pass calculator</a> · <a href="https://payhip.com/testedworking">Payhip shop</a></p>
+<p class="small">Live at testedworking.github.io · This guide is general information, not a repair manual — if you're unsure about a damaged battery or corroded electronics, use a local recycling or repair service.</p>
+</div></footer>
+</body></html>
