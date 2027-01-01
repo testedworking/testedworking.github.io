@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listing Title Builder — Honest Titles That Sell Tested Gear | Tested &amp; Working</title>
+<meta name="description" content="Free listing title builder for resellers: turn what you actually tested into an honest eBay or Marketplace title and description opener. No keyword stuffing, no signup.">
+<link rel="canonical" href="https://testedworking.github.io/title-builder.html">
+<meta property="og:title" content="Listing Title Builder — honest titles that sell tested gear">
+<meta property="og:description" content="Build an eBay-ready title from what you really tested: condition, in-game test, flaws stated up front. Free, in your browser.">
+<meta property="og:url" content="https://testedworking.github.io/title-builder.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:900px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}.sub{color:#aab6d8;max-width:720px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:18px 0}
+label.f{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#131c42;color:#eef2ff;font:inherit}
+.checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.checks label{display:flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600}
+.out{font-family:'IBM Plex Mono',monospace;background:#0a0f28;border:1px solid rgba(45,212,238,.45);border-radius:12px;padding:16px;white-space:pre-wrap;word-break:break-word}
+.count{font-family:'IBM Plex Mono',monospace;color:#7e8db4;font-size:13px;margin-top:6px}
+.count.over{color:#ff7a59;font-weight:700}
+.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:13px 26px;border-radius:999px;border:0;cursor:pointer;font-size:15px;margin:12px 10px 0 0;text-decoration:none}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.note{color:#7e8db4;font-size:14px}footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+ol li{margin:6px 0}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="bench.html">Test Bench</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#shop">Shop</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Listing <span class="a">title</span> builder</h1>
+<p class="sub">The titles that sell tested gear are not stuffed with keywords — they say what the item is, what condition it is in, and what you actually tested. Fill this in honestly and copy the result. Everything runs on this page; nothing is uploaded.</p>
+
+<div class="card">
+<label class="f" for="item">Item (brand + model, exactly as printed on it)</label>
+<input type="text" id="item" value="OEM Wireless Controller" maxlength="80">
+<label class="f" for="platform">For (console / platform)</label>
+<input type="text" id="platform" value="Retro Console" maxlength="40">
+<label class="f" for="condition">Honest condition</label>
+<select id="condition">
+<option>Grade A — like new</option>
+<option selected>Grade B — light wear</option>
+<option>Grade C — visible wear, works</option>
+<option>Grade D — flaws, priced for it</option>
+<option>For parts / untested</option>
+</select>
+<label class="f">What you really did (tick only what is true)</label>
+<div class="checks" id="checks">
+<label><input type="checkbox" value="Tested In Game" checked> Tested in an actual game</label>
+<label><input type="checkbox" value="No Stick Drift" checked> No stick drift</label>
+<label><input type="checkbox" value="All Buttons Work"> Every button works</label>
+<label><input type="checkbox" value="Cleaned"> Cleaned</label>
+<label><input type="checkbox" value="New Batteries"> Fresh batteries fitted</label>
+<label><input type="checkbox" value="Cable Included"> Cable included</label>
+</div>
+<label class="f" for="flaws">Flaws to state up front (leave blank only if there truly are none)</label>
+<input type="text" id="flaws" value="" placeholder="e.g. light scratches on back, worn thumbstick grip" maxlength="90">
+</div>
+
+<div class="card">
+<h2>eBay title</h2>
+<div class="out" id="ebayOut" aria-live="polite"></div>
+<div class="count" id="ebayCount"></div>
+<button class="btn" id="copyEbay" type="button">Copy eBay title</button>
+<h2>Marketplace title (short)</h2>
+<div class="out" id="mpOut" aria-live="polite"></div>
+<div class="count" id="mpCount"></div>
+<button class="btn" id="copyMp" type="button">Copy Marketplace title</button>
+<h2>Description opener</h2>
+<div class="out" id="descOut" aria-live="polite"></div>
+<button class="btn ghost" id="copyDesc" type="button">Copy description opener</button>
+<p class="note"><span id="copyMsg"></span>Want the full set — titles, descriptions, flaw language and buyer replies for every grade? That is our <a href="https://payhip.com/b/NVwKp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v17">Listing Copy Templates ($9)</a>, or get every reseller tool together in the <a href="index.html#bundle">Reseller Bundle ($29)</a>.</p>
+</div>
+
+<h2>Why honest titles win</h2>
+<ol>
+<li><strong>Tested means tested.</strong> “Tested in game” is a claim — only tick it if you played with the thing, not just saw a menu. Our free <a href="guides/controller-testing.html">testing guide</a> shows the full check, and the <a href="bench.html">Test Bench</a> proves drift and buttons in your browser.</li>
+<li><strong>Flaws up front, price to match.</strong> A stated scratch sells; a surprise scratch gets returned. Grade it, say it, price it — see the <a href="guides/controller-pricing.html">pricing guide</a>.</li>
+<li><strong>Front-load the search words.</strong> Brand, model and platform first; proof second; decoration never. Buyers scan the first half of a title.</li>
+<li><strong>Run the flip math first.</strong> A great title on a bad buy is still a bad buy — check it with the free <a href="flip-or-pass.html">Flip-or-Pass calculator</a> before you list.</li>
+</ol>
+<p class="note">Spotted a bug or want a field added? <a href="feedback.html">Tell the workshop</a> — real seller notes are how these tools improve.</p>
+</div>
+<footer>Tested &amp; Working — free retro games, honest controller grading, reseller tools and shirts. <a href="index.html">Hub</a> · <a href="about.html">About</a> · <a href="feedback.html">Feedback</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function clean(s){return s.replace(/\s+/g,' ').trim();}
+function build(){
+  const item=clean($('item').value)||'Item';
+  const platform=clean($('platform').value);
+  const cond=$('condition').value;
+  const grade=cond.split(' — ')[0].replace('Grade ','');
+  const tested=[...document.querySelectorAll('#checks input:checked')].map(c=>c.value);
+  const flaws=clean($('flaws').value);
+  const forParts=cond.indexOf('For parts')===0;
+  let parts=[item];
+  if(platform)parts.push('for '+platform);
+  if(forParts){parts.push('FOR PARTS');}
+  else{
+    parts.push('Grade '+grade);
+    tested.forEach(t=>parts.push(t));
+  }
+  let ebay=parts.join(' - ');
+  if(flaws&&!forParts)ebay+=' - See Flaws';
+  if(ebay.length>140)ebay=ebay.slice(0,140).replace(/\s+\S*$/,'');
+  const mp=clean(item+(platform?' for '+platform:'')+(forParts?' — for parts':' — tested, Grade '+grade));
+  const proof=forParts?'Sold as-is for parts or repair. It has not been tested, so please bid/buy accordingly.'
+    :('Tested and working. Condition: '+cond+'.'+(tested.length?' Checked: '+tested.join(', ').toLowerCase()+'.':'')+(flaws?' Honest flaws: '+flaws+'.':' No flaws to report — what you see in the photos is what arrives.'));
+  $('ebayOut').textContent=ebay;
+  $('mpOut').textContent=mp;
+  $('descOut').textContent=proof;
+  const ec=$('ebayCount');ec.textContent=ebay.length+' / 140 characters (eBay limit)';
+  ec.className='count'+(ebay.length>140?' over':'');
+  $('mpCount').textContent=mp.length+' characters — short enough to read at a glance';
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',build));
+function copy(id,label){
+  const text=$(id).textContent;
+  const done=()=>{$('copyMsg').textContent='Copied the '+label+'. ';};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,()=>fallback());}
+  else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}
+}
+$('copyEbay').addEventListener('click',()=>copy('ebayOut','eBay title'));
+$('copyMp').addEventListener('click',()=>copy('mpOut','Marketplace title'));
+$('copyDesc').addEventListener('click',()=>copy('descOut','description opener'));
+build();
+</script>
+</body></html>
