@@ -69,9 +69,9 @@ function revive(o){
   if(days<7&&vpd>=2){r.action='Wait — it is not stale yet';r.why='Under a week with healthy views is normal selling time. Changing things now just resets what the platform is learning about the listing.';}
   else if(vpd<2){r.action='Fix the title and first photo — do not cut the price';r.why='Under two views a day means buyers never see it. A cheaper invisible listing is still invisible. New first photo, searchable title words, then judge again in a week.';}
   else if(offers>=3){r.dropPct=10;r.action='The market has spoken — meet it partway';r.why='Three or more offers means demand exists below your ask. A 10% drop (or countering the best offer near it) closes the gap without giving away the floor.';}
-  else if(watchers>=5&&days>=14){r.dropPct=10;r.action='Send the watchers a reason';r.why='Five-plus watchers after two weeks want it, just not at this number. A timed 10% drop or a direct watcher offer converts warm interest.';}
   else if(days>=60){r.dropPct=25;r.action='Deep drop, bundle, or relist fresh';r.why='Two months of being seen and passed is a verdict. Cut hard, bundle it with a hero item, or relist with new photos and title.';}
   else if(days>=30){r.dropPct=15;r.action='Drop 15% and refresh the photos';r.why='A month seen-and-passed usually means price or trust. Drop, and add a tested/grade photo beside a Grade Card to answer the trust half.';}
+  else if(watchers>=5&&days>=14){r.dropPct=10;r.action='Send the watchers a reason';r.why='Five-plus watchers after two weeks want it, just not at this number. A timed 10% drop or a direct watcher offer converts warm interest.';}
   else if(days>=14){r.dropPct=5;r.action='Small nudge: 5% and a title tweak';r.why='Two weeks is a signal, not a verdict. A small drop refreshes it in search without surrendering margin.';}
   else{r.action='Hold steady a little longer';r.why='Views are coming and it has not been long. Give it until day 14 before changing anything.';}
   if(r.dropPct>0){
