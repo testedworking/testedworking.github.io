@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts or Repair? Fix It, Sell As-Is, or Part It Out | Tested &amp; Working</title>
+<meta name="description" content="Free calculator for broken gear: compare selling as-is, repairing it yourself, or parting it out — with parts cost, your time, and the chance the fix fails all priced in. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/parts-or-repair.html">
+<meta property="og:title" content="Parts or Repair? Price the fix before you open it">
+<meta property="og:description" content="A $12 part and a Saturday can turn a $25 as-is sale into $70 — or into a parts bin. Run the three numbers first. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/parts-or-repair.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style><style>input[type=number]{width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.2);box-sizing:border-box}pre{white-space:pre-wrap;line-height:1.55;font:inherit}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Parts or <span class="a">Repair?</span></h1>
+<p class="sub">Every broken controller, console, and handheld asks the same question: fix it, sell it as-is to someone who will, or pull it apart and sell the pieces? Most sellers guess, and the guess usually forgets two things — their own time, and the chance the fix does not take.</p>
+<p class="sub">Put in the three prices and what the repair really costs you. You get all three outcomes side by side, with fees, parts, your hours, and the failure risk already counted.</p>
+<div class="card"><div class="top">
+<div><label for="asis">Sells as-is / for parts whole ($)</label><input type="number" id="asis" value="25" min="0" step="0.01"></div>
+<div><label for="fixed">Sells repaired &amp; tested ($)</label><input type="number" id="fixed" value="70" min="0" step="0.01"></div>
+<div><label for="partsTotal">All the parts sold separately ($)</label><input type="number" id="partsTotal" value="45" min="0" step="0.01"></div>
+<div><label for="partCost">Repair parts you must buy ($)</label><input type="number" id="partCost" value="12" min="0" step="0.01"></div>
+<div><label for="hours">Your hours: repair + extra listings</label><input type="number" id="hours" value="1" min="0" step="0.25"></div>
+<div><label for="hourly">What your hour is worth ($)</label><input type="number" id="hourly" value="15" min="0" step="1"></div>
+<div><label for="chance">Chance the fix works (%)</label><input type="number" id="chance" value="85" min="0" max="100" step="5"></div>
+<div><label for="fee">Selling fees (%)</label><input type="number" id="fee" value="13" min="0" max="60" step="0.1"></div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">The three doors</h2><pre id="out" aria-live="polite"></pre></div>
+<div class="card"><h2 style="margin-top:0">How to read it</h2>
+<p class="sub"><strong>Your time is a part cost.</strong> A repair that "only needs a $12 stick" also needs an evening. If that evening is worth more than the price jump, selling as-is is not laziness — it is arithmetic. Set your hourly number honestly; $0 makes every repair look brilliant and every Saturday disappear.</p>
+<p class="sub"><strong>Failed fixes still sell — for less.</strong> The repair number here is weighted: if the fix works you get the tested price, if it does not you are back to as-is money minus the parts you bought. That is why an 80% fix on a big price jump can beat a sure thing, and a 50% fix on a small one cannot.</p>
+<p class="sub"><strong>Parting out is three listings, not one.</strong> Shell, board, sticks, battery — each one needs photos, a listing, a box, and a trip. The parts total only wins when it beats the whole-item price by enough to pay for those extra hours, which is why the hours box covers listing time too. Before you buy the next broken lot, run it through <a href="flip-or-pass.html">Flip or Pass</a>, grade what you fixed with the <a href="grade-card.html">Grade Card</a>, and check what waiting costs on the <a href="shelf-time.html">Shelf-Time Calculator</a>. The full system is in the <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v33" rel="noopener">Reseller Bundle ($29)</a> on Payhip. No income is promised — just fewer Saturdays spent losing money slowly.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>What chance should I put in?</strong> Stick swaps and battery swaps on gear you know: 85–95%. Board-level faults, liquid damage, "untested, probably fine": 40–60%, and that is being kind. If you have never opened this model before, knock 15 points off your first guess.</p>
+<p class="sub"><strong>What if I enjoy repairing?</strong> Then your hourly number is genuinely low, maybe $0, and the math will tell you to fix everything. That is fine — just know you are buying entertainment, not margin, and price the finished item like the tested gear it is.</p>
+<p class="sub"><strong>Does parting out ever win?</strong> Yes: dead boards with clean shells, rare colors, and models where one part (a screen, a shell, a battery door) is worth most of the whole. It loses when the parts are common and each one sells for $6 after fees and postage.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="shelf-time.html">Shelf-Time Calculator</a></footer>
+<script>
+function money(n){return '$'+n.toFixed(2);}
+function calc(s){
+  var feeRate=Math.min(Math.max(s.fee,0),60)/100;
+  var chance=Math.min(Math.max(s.chance,0),100)/100;
+  var timeCost=s.hours*s.hourly;
+  var asIsNet=s.asis*(1-feeRate);
+  var partsNet=s.partsTotal*(1-feeRate)-timeCost;
+  var fixedNet=s.fixed*(1-feeRate);
+  var repairNet=chance*fixedNet+(1-chance)*asIsNet-s.partCost-timeCost;
+  var best='as-is',bestVal=asIsNet;
+  if(repairNet>bestVal){best='repair';bestVal=repairNet;}
+  if(partsNet>bestVal){best='parts';bestVal=partsNet;}
+  var verdict;
+  if(best==='repair') verdict='Fix it. Even after parts, your time, and the chance it fails, the repair pays '+money(repairNet-asIsNet)+' more than selling as-is.';
+  else if(best==='parts') verdict='Part it out. The pieces beat the whole by enough to pay for the extra listings — but only if those part prices are real sold prices, not wishes.';
+  else verdict='Sell it as-is, honestly described. The fix and the part-out both spend your time to earn less than the whole item already brings.';
+  return {asIsNet:asIsNet,partsNet:partsNet,repairNet:repairNet,fixedNet:fixedNet,timeCost:timeCost,best:best,verdict:verdict};
+}
+function render(){
+  function v(id){return parseFloat(document.getElementById(id).value)||0;}
+  var s={asis:v('asis'),fixed:v('fixed'),partsTotal:v('partsTotal'),partCost:v('partCost'),hours:v('hours'),hourly:v('hourly'),chance:v('chance'),fee:v('fee')};
+  var r=calc(s);
+  var lines=[
+   'Sell as-is: '+money(r.asIsNet)+' after fees. Done today, no risk.',
+   'Repair it: '+money(r.repairNet)+' expected — parts and '+money(r.timeCost)+' of your time counted, failure risk weighted in.',
+   'Part it out: '+money(r.partsNet)+' after fees and your listing time.',
+   '',
+   r.verdict
+  ];
+  document.getElementById('out').textContent=lines.join('\n');
+}
+['asis','fixed','partsTotal','partCost','hours','hourly','chance','fee'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+render();
+</script></body></html>
