@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listing Reviver — Fix a Stale Resale Listing Without Guessing | Tested &amp; Working</title>
+<meta name="description" content="Free stale-listing fixer for resellers: enter days listed, views, watchers and offers, and get the right move — new title, price drop, watcher offer, bundle or relist — with a floor price you never cross. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/listing-reviver.html">
+<meta property="og:title" content="Listing Reviver — is it the price, or is nobody seeing it?">
+<meta property="og:description" content="A stale listing has two different diseases: nobody sees it, or everybody sees it and passes. This tells you which one you have and the exact next move. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/listing-reviver.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Listing <span class="a">Reviver</span></h1>
+<p class="sub">A listing that won't sell has one of two diseases. Either <strong>nobody is seeing it</strong> — that's a title and photo problem, and cutting the price just makes an invisible listing cheaper. Or <strong>plenty of people see it and pass</strong> — that's price, condition, or trust. Treating the wrong disease is how good stock ends up given away.</p>
+<p class="sub">Tell it what the listing has actually done. It names the disease, gives you the next move, and works out the floor price you should not cross — so a price drop is a decision, not a panic.</p>
+<div class="card"><div class="top">
+<div><label for="item">What is it?</label><input id="item" value="DualShock 4 — tested, grade B"></div>
+<div><label for="price">Asking price ($)</label><input id="price" type="number" min="0" step="0.01" value="45"></div>
+<div><label for="cost">What it cost you ($)</label><input id="cost" type="number" min="0" step="0.01" value="18"></div>
+<div><label for="fees">Fees + shipping to sell it ($)</label><input id="fees" type="number" min="0" step="0.01" value="9"></div>
+<div><label for="days">Days listed</label><input id="days" type="number" min="1" step="1" value="21"></div>
+<div><label for="views">Total views</label><input id="views" type="number" min="0" step="1" value="140"></div>
+<div><label for="watchers">Watchers / saves</label><input id="watchers" type="number" min="0" step="1" value="7"></div>
+<div><label for="offers">Offers received (count)</label><input id="offers" type="number" min="0" step="1" value="0"></div>
+</div>
+<button type="button" id="sample" class="ghost">Reset to the sample</button>
+<p class="small">Don't know what it cost you because it came in a lot? Run the <a href="lot-splitter.html">Lot Splitter</a> first — it gives every piece a real cost. Views and watchers are on your listing's stats page on most platforms.</p></div>
+<div class="card"><h2 style="margin-top:0">The diagnosis</h2><div id="out" aria-live="polite"></div>
+<button type="button" id="copy" class="ghost">Copy the plan for your notes</button><p class="small" id="msg" aria-live="polite"></p></div>
+<div class="card"><h2 style="margin-top:0">How to read it</h2>
+<p class="sub"><strong>Views per day is the tell.</strong> Under about two a day, buyers are not rejecting your price — they never met it. Fix the first photo (plain background, the item big in frame), put the words buyers actually search in the title with the <a href="title-builder.html">Title Builder</a>, and give it a week before touching the price.</p>
+<p class="sub"><strong>Watchers are warm, not sold.</strong> People watch what they want at a price they don't. A small, timed drop — or a direct offer to watchers where the platform allows it — converts watchers far better than a silent big cut that also rewards everyone who never cared.</p>
+<p class="sub"><strong>The floor is the floor.</strong> Cost plus fees plus a minimum profit worth your packing tape. If the move the tool suggests would cross your floor, it says so and points you at bundling or relisting instead. Selling at a loss to feel unstuck is still a loss.</p>
+<p class="sub">Want the full system — sourcing, grading, titles, margin math — in one download? The <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v24" rel="noopener">Reseller Bundle ($29)</a> on Payhip, or start free with the <a href="guides/controller-pricing.html">pricing guide</a>. No income is promised — just a next move you can defend.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>Should I just relist it fresh?</strong> Sometimes — a stale listing can sink in search. But relisting the same title and photos resets your watchers and repeats the disease. Change something real first: photo, title words, or price. Then relist if it's still dead.</p>
+<p class="sub"><strong>How long before a listing is "stale"?</strong> For common controllers and games, two to three weeks with decent views and no sale is a signal, not bad luck. Rare items legitimately take longer — the right buyer is the bottleneck, not the price.</p>
+<p class="sub"><strong>What if offers keep coming in low?</strong> Low offers are information: the market is telling you its number. If they cluster, that cluster is closer to the real price than your ask. Counter once, near your floor, and let it go or walk away clean.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="receipt-replay.html">Receipt Replay</a></footer>
+<script>
+function revive(o){
+  var price=Math.max(0,o.price||0),cost=Math.max(0,o.cost||0),fees=Math.max(0,o.fees||0);
+  var days=Math.max(1,o.days||1),views=Math.max(0,o.views||0),watchers=Math.max(0,o.watchers||0),offers=Math.max(0,o.offers||0);
+  var vpd=views/days;
+  var minProfit=Math.max(5,price*0.10);
+  var floor=Math.round((cost+fees+minProfit)*100)/100;
+  var r={vpd:vpd,floor:floor,dropPct:0,newPrice:price,action:'',why:'',blocked:false};
+  if(days<7&&vpd>=2){r.action='Wait — it is not stale yet';r.why='Under a week with healthy views is normal selling time. Changing things now just resets what the platform is learning about the listing.';}
+  else if(vpd<2){r.action='Fix the title and first photo — do not cut the price';r.why='Under two views a day means buyers never see it. A cheaper invisible listing is still invisible. New first photo, searchable title words, then judge again in a week.';}
+  else if(offers>=3){r.dropPct=10;r.action='The market has spoken — meet it partway';r.why='Three or more offers means demand exists below your ask. A 10% drop (or countering the best offer near it) closes the gap without giving away the floor.';}
+  else if(watchers>=5&&days>=14){r.dropPct=10;r.action='Send the watchers a reason';r.why='Five-plus watchers after two weeks want it, just not at this number. A timed 10% drop or a direct watcher offer converts warm interest.';}
+  else if(days>=60){r.dropPct=25;r.action='Deep drop, bundle, or relist fresh';r.why='Two months of being seen and passed is a verdict. Cut hard, bundle it with a hero item, or relist with new photos and title.';}
+  else if(days>=30){r.dropPct=15;r.action='Drop 15% and refresh the photos';r.why='A month seen-and-passed usually means price or trust. Drop, and add a tested/grade photo beside a Grade Card to answer the trust half.';}
+  else if(days>=14){r.dropPct=5;r.action='Small nudge: 5% and a title tweak';r.why='Two weeks is a signal, not a verdict. A small drop refreshes it in search without surrendering margin.';}
+  else{r.action='Hold steady a little longer';r.why='Views are coming and it has not been long. Give it until day 14 before changing anything.';}
+  if(r.dropPct>0){
+    var target=Math.round(price*(1-r.dropPct/100)*100)/100;
+    if(target<floor){r.blocked=true;r.newPrice=floor;
+      r.why+=' Note: a full '+r.dropPct+'% cut would cross your floor, so the price shown stops at the floor. If it still will not move there, bundle it or relist — do not sell under your floor to feel unstuck.';}
+    else r.newPrice=target;
+  }
+  r.profitAtNew=Math.round((r.newPrice-cost-fees)*100)/100;
+  return r;
+}
+var SAMPLE={item:'DualShock 4 — tested, grade B',price:45,cost:18,fees:9,days:21,views:140,watchers:7,offers:0};
+var ids=['item','price','cost','fees','days','views','watchers','offers'];
+function val(id){return document.getElementById(id).value;}
+function num(id){return parseFloat(val(id))||0;}
+function money(n){return '$'+n.toFixed(2);}
+var lastText='';
+function render(){
+  var o={item:val('item'),price:num('price'),cost:num('cost'),fees:num('fees'),days:num('days'),views:num('views'),watchers:num('watchers'),offers:num('offers')};
+  var r=revive(o);
+  var html='<p class="big">'+r.action+'</p><p class="sub">'+r.why+'</p>';
+  html+='<p class="sub">Views per day: <strong>'+r.vpd.toFixed(1)+'</strong> · Your floor: <strong>'+money(r.floor)+'</strong> (cost + fees + minimum profit)';
+  if(r.dropPct>0)html+=' · New price: <strong>'+money(r.newPrice)+'</strong> ('+r.dropPct+'% drop'+(r.blocked?', stopped at floor':'')+') · Profit if it sells there: <strong class="'+(r.profitAtNew>=0?'pos':'neg')+'">'+money(r.profitAtNew)+'</strong>';
+  html+='</p><p class="sub">Next, in order: 1) do the move above, 2) photograph it beside a <a href="grade-card.html">Grade Card</a> if condition is the question, 3) check the title with the <a href="title-builder.html">Title Builder</a>, 4) judge again in 7 days — one change at a time, or you will never know what worked.</p>';
+  document.getElementById('out').innerHTML=html;
+  lastText='Listing Reviver — '+o.item+'\nAsking '+money(o.price)+' · '+o.days+' days · '+o.views+' views ('+r.vpd.toFixed(1)+'/day) · '+o.watchers+' watchers · '+o.offers+' offers\nMove: '+r.action+(r.dropPct>0?'\nNew price: '+money(r.newPrice)+' · floor '+money(r.floor)+' · profit there '+money(r.profitAtNew):'')+'\nWhy: '+r.why;
+}
+ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+document.getElementById('sample').addEventListener('click',function(){ids.forEach(function(id){document.getElementById(id).value=SAMPLE[id];});render();});
+document.getElementById('copy').addEventListener('click',function(){
+  var msg=document.getElementById('msg');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(function(){msg.textContent='Copied.';},function(){msg.textContent=lastText;});}
+  else msg.textContent=lastText;
+});
+render();
+</script></body></html>
