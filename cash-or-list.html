@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cash Today or List It? Local Offer vs Online Sale | Tested &amp; Working</title>
+<meta name="description" content="Free calculator: compare a local cash offer in hand against listing online, with fees, shipping, your packing time, days waiting, and return risk all priced in. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/cash-or-list.html">
+<meta property="og:title" content="Cash Today or List It? Price the offer in your hand">
+<meta property="og:description" content="A $55 cash offer can beat a $75 online sale once fees, postage, packing time, and a possible return get counted. Run both numbers. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/cash-or-list.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style><style>input[type=number]{width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.2);box-sizing:border-box}pre{white-space:pre-wrap;line-height:1.55;font:inherit}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Cash Today or <span class="a">List It?</span></h1>
+<p class="sub">Someone local offers you cash, today, no box and no label. Online, the same item might fetch more — after fees, postage, packing, a week of messages, and the small chance it comes back. Most sellers compare the cash offer to the sticker price. That is the wrong fight. Compare it to what listing actually leaves in your pocket.</p>
+<p class="sub">Put in the offer and the honest online numbers. You get both outcomes, plus the break-even cash figure: any local offer at or above it beats listing, full stop.</p>
+<div class="card"><div class="top">
+<div><label for="cash">Local cash offer in hand ($)</label><input type="number" id="cash" value="55" min="0" step="1"></div>
+<div><label for="price">Expected online sale price ($)</label><input type="number" id="price" value="80" min="0" step="0.01"></div>
+<div><label for="fee">Selling fees (%)</label><input type="number" id="fee" value="13" min="0" max="60" step="0.1"></div>
+<div><label for="ship">Shipping you pay ($)</label><input type="number" id="ship" value="9" min="0" step="0.01"></div>
+<div><label for="hours">Your hours: photos, messages, packing, drop-off</label><input type="number" id="hours" value="0.75" min="0" step="0.25"></div>
+<div><label for="hourly">What your hour is worth ($)</label><input type="number" id="hourly" value="15" min="0" step="1"></div>
+<div><label for="returnChance">Chance of a return (%)</label><input type="number" id="returnChance" value="5" min="0" max="100" step="1"></div>
+<div><label for="returnCost">What a return costs you ($)</label><input type="number" id="returnCost" value="18" min="0" step="0.01"></div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">The two piles of money</h2><pre id="out" aria-live="polite"></pre></div>
+<div class="card"><h2 style="margin-top:0">How to read it</h2>
+<p class="sub"><strong>Cash has no tail.</strong> A local sale ends at the handoff. An online sale keeps a tail: the buyer who says it arrived broken, the return label, the item back on your shelf two weeks later worth a little less. The return chance and cost boxes price that tail instead of pretending it is zero. Tested gear with honest photos earns a low number; untested gear earns a higher one.</p>
+<p class="sub"><strong>Your time is the quiet fee.</strong> Photos, answering "is this available", packing, the drop-off trip — that is real time, and on a $40 item it can be the biggest cost of all. If listing leaves you $8 more than cash but eats an hour, you just sold that hour for $8. Sometimes that is fine. Know it before you choose, not after.</p>
+<p class="sub"><strong>The break-even number is your floor.</strong> When a local buyer haggles, you do not need a speech. You need one number you will not go under, worked out before the conversation starts. That number is the break-even cash figure above. Before you buy the next item to sell either way, run it through <a href="flip-or-pass.html">Flip or Pass</a>, check what waiting costs on the <a href="shelf-time.html">Shelf-Time Calculator</a>, and keep your replies ready with the <a href="offer-reply.html">Offer Reply Builder</a>. The full system is in the <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v34" rel="noopener">Reseller Bundle ($29)</a> on Payhip. No income is promised — just a fair fight between two piles of money.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>What return chance should I use?</strong> Tested, well-photographed gear with faults named plainly: 2–5%. Untested, "worked last time I tried", or fragile shipping: 10–20%. If the item is the kind buyers return to try a different model, go higher.</p>
+<p class="sub"><strong>What counts in return cost?</strong> Return postage if you pay it, the original postage you do not get back, any fee the platform keeps, and the price drop when you relist an item that has made a round trip. Add it up once; it is usually more than people guess.</p>
+<p class="sub"><strong>Cash is a bit under break-even. Take it anyway?</strong> Maybe. Break-even says listing pays more on paper, but paper does not count shelf space, a bill due Friday, or how sick you are of looking at the thing. A small gap is a judgment call. A big gap is a donation.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="parts-or-repair.html">Parts or Repair?</a></footer>
+<script>
+function money(n){return '$'+n.toFixed(2);}
+function calc(s){
+  var feeRate=Math.min(Math.max(s.fee,0),60)/100;
+  var rc=Math.min(Math.max(s.returnChance,0),100)/100;
+  var timeCost=s.hours*s.hourly;
+  var onlineNet=s.price*(1-feeRate)-s.ship-timeCost-rc*s.returnCost;
+  var breakEven=onlineNet;
+  var gap=s.cash-onlineNet;
+  var verdict;
+  if(gap>=5) verdict='Take the cash. It beats listing by '+money(gap)+' once fees, postage, your time, and return risk are counted — and it is done today.';
+  else if(gap<=-5) verdict='List it. The online sale leaves '+money(-gap)+' more than the cash offer, even after every cost. Hold your floor at '+money(breakEven)+' if the local buyer comes back.';
+  else verdict='Close call — within '+money(Math.abs(gap))+' either way. Take the cash if you want the shelf and the evening back; list it if the item turns fast for you.';
+  return {onlineNet:onlineNet,breakEven:breakEven,gap:gap,timeCost:timeCost,verdict:verdict};
+}
+function render(){
+  function v(id){return parseFloat(document.getElementById(id).value)||0;}
+  var s={cash:v('cash'),price:v('price'),fee:v('fee'),ship:v('ship'),hours:v('hours'),hourly:v('hourly'),returnChance:v('returnChance'),returnCost:v('returnCost')};
+  var r=calc(s);
+  var lines=[
+   'Cash today: '+money(s.cash)+'. No fees, no box, no tail.',
+   'List it online: '+money(r.onlineNet)+' expected — fees, postage, '+money(r.timeCost)+' of your time, and return risk counted.',
+   'Break-even cash offer: '+money(r.breakEven)+'. At or above that, local wins.',
+   '',
+   r.verdict
+  ];
+  document.getElementById('out').textContent=lines.join('\n');
+}
+['cash','price','fee','ship','hours','hourly','returnChance','returnCost'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+render();
+</script></body></html>
