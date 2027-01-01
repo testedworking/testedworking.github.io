@@ -28,7 +28,7 @@ button.alt{background:#16234d;color:#fff;border:1px solid #3b5bdb;box-shadow:non
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffffff22;text-align:left}
 </style></head><body>
 <nav id="twReturn" class="tw-return" aria-label="Back to Tested & Working">
-  <a href="index.html" target="_top">← All 14 games</a>
+  <a href="index.html" target="_top">← All 16 games</a>
   <a href="../index.html" target="_top">Hub home</a>
   <a href="../index.html#tools" target="_top">Free reseller tools</a>
   <a href="../index.html#wear" target="_top">Shirts</a>
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 <div class="tgroup"><button class="tbtn" data-k="down">▼</button><button class="tbtn" data-k="nitro">⚡</button><button class="tbtn" data-k="up">▲</button></div></div>
 <div class="panel" id="menu"><div class="card">
 <div class="pill">TESTED &amp; WORKING ARCADE</div><h1>Neon <span>Apex GP</span></h1>
-<p class="sub">Three circuits. Seven rival drivers with real racecraft — they take the racing line, brake for corners, overtake, defend, draft, and occasionally crack under pressure. Drift the corners, spend nitro on the straights, earn credits, upgrade your machine, and unlock the championship.</p>
+<p class="sub">Fifteen circuits. Seven rival drivers with real racecraft — they take the racing line, brake for corners, overtake, defend, draft, and occasionally crack under pressure. Drift the corners, spend nitro on the straights, earn credits, upgrade your machine, and unlock all fifteen circuits, one podium at a time.</p>
 <div class="row"><b id="credits"></b><span class="meta">Controls: <span class="kbd">W A S D</span> / arrows · <span class="kbd">Shift</span> nitro · <span class="kbd">Space</span> handbrake · <span class="kbd">P</span> pause · touch buttons on mobile</span></div>
 <div class="grid" id="tracks"></div>
 <h2>Garage upgrades</h2><div class="grid" id="garage"></div>
@@ -64,12 +64,25 @@ const cv=document.getElementById('game'),ctx=cv.getContext('2d'),mini=document.g
 let W=0,H=0,DPR=1;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,angDiff=(a,b)=>{let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 const fmt=t=>{if(!isFinite(t))return"--:--.-";let m=Math.floor(t/60),s=t-m*60;return m+":"+s.toFixed(1).padStart(4,"0")};
-let save=JSON.parse(localStorage.getItem('neonApexGP')||'{"credits":250,"unlocked":1,"up":{"engine":0,"grip":0,"nitro":0,"armor":0},"best":{}}');
+let save=JSON.parse(localStorage.getItem('neonApexGP')||'{"credits":250,"unlocked":3,"up":{"engine":0,"grip":0,"nitro":0,"armor":0},"best":{}}');
+if(save.unlocked<3)save.unlocked=3;
 const persist=()=>localStorage.setItem('neonApexGP',JSON.stringify(save));
 const TRACKS=[
 {name:"Harbor Loop",desc:"Fast sweepers around neon docks. Learn the racing line.",laps:3,width:150,grass:"#17613c",road:"#29304a",pts:[[0,-900],[650,-820],[980,-420],[760,30],[1050,430],[620,760],[80,620],[-420,850],[-900,520],[-720,60],[-1020,-360],[-560,-760]]},
 {name:"Canyon Switchbacks",desc:"Tight hairpins, big elevation feel, walls punish greed.",laps:3,width:132,grass:"#8a5a2b",road:"#3a3040",pts:[[0,-1050],[520,-900],[360,-520],[820,-250],[560,180],[950,620],[330,760],[-80,430],[-520,780],[-950,420],[-620,-60],[-980,-560],[-420,-820]]},
-{name:"Midnight Grand Prix",desc:"Technical championship circuit. Long straights, cruel final sector.",laps:4,width:142,grass:"#102b4d",road:"#20263f",pts:[[0,-1150],[760,-980],[1120,-520],[700,-180],[1180,260],[820,760],[180,560],[-260,980],[-920,720],[-760,180],[-1180,-260],[-820,-820],[-360,-650]]}];
+{name:"Midnight Grand Prix",desc:"Technical championship circuit. Long straights, cruel final sector.",laps:4,width:142,grass:"#102b4d",road:"#20263f",pts:[[0,-1150],[760,-980],[1120,-520],[700,-180],[1180,260],[820,760],[180,560],[-260,980],[-920,720],[-760,180],[-1180,-260],[-820,-820],[-360,-650]]},
+{"name": "Sunset Pier", "desc": "Boardwalk sweepers and a long pier straight. Brake late, smile.", "laps": 3, "width": 148, "grass": "#7a3b2e", "road": "#33283f", "pts": [[1281, 0], [1207, 445], [679, 652], [234, 784], [-230, 771], [-776, 745], [-1245, 459], [-1019, 0], [-866, -319], [-755, -724], [-278, -932], [282, -945], [658, -631], [828, -305]]},
+{"name": "Frostbite Ring", "desc": "Icy-looking ring with two sneaky kinks. Smooth hands win.", "laps": 3, "width": 150, "grass": "#9fd8e8", "road": "#26304a", "pts": [[1348, 0], [1132, 409], [749, 705], [261, 857], [-239, 784], [-675, 635], [-1141, 412], [-1348, 0], [-1132, -409], [-749, -705], [-261, -857], [239, -784], [675, -635], [1141, -412]]},
+{"name": "Jungle Ruins GP", "desc": "Twisty green gauntlet between the stones. Patience, then pounce.", "laps": 3, "width": 134, "grass": "#14532d", "road": "#2c2f3a", "pts": [[1149, 0], [865, 389], [572, 670], [271, 1109], [-254, 1041], [-470, 550], [-1088, 489], [-1149, 0], [-865, -389], [-572, -670], [-271, -1109], [254, -1041], [470, -550], [1088, -489]]},
+{"name": "Volcano Rim", "desc": "Fast rim road, cruel final hairpin. Nitro is a loan you repay.", "laps": 4, "width": 140, "grass": "#5b21b6", "road": "#2a2438", "pts": [[1549, 0], [1293, 423], [707, 603], [243, 725], [-244, 726], [-940, 801], [-1359, 445], [-951, 0], [-960, -314], [-852, -726], [-313, -932], [313, -931], [619, -528], [894, -293]]},
+{"name": "Desert Mirage", "desc": "Huge straights, shrinking corners. Draft or get left behind.", "laps": 3, "width": 152, "grass": "#b45309", "road": "#3a3040", "pts": [[1360, 0], [1195, 350], [737, 561], [252, 670], [-309, 822], [-989, 753], [-1330, 389], [-1360, 0], [-1195, -350], [-737, -561], [-252, -670], [309, -822], [989, -753], [1330, -389]]},
+{"name": "Crystal Cavern", "desc": "Tight glowing tunnels of corners. Short lap, constant traffic.", "laps": 4, "width": 128, "grass": "#155e75", "road": "#232038", "pts": [[1100, 0], [763, 309], [570, 602], [248, 914], [-171, 631], [-641, 677], [-918, 372], [-800, 0], [-949, -385], [-615, -649], [-175, -646], [252, -929], [543, -574], [794, -322]]},
+{"name": "Skyport Sprint", "desc": "Airport perimeter at full send. Two chicanes keep you honest.", "laps": 3, "width": 146, "grass": "#334155", "road": "#29304a", "pts": [[1295, 0], [1054, 297], [750, 550], [334, 855], [-309, 791], [-715, 524], [-1109, 312], [-1305, 0], [-1288, -363], [-871, -638], [-245, -627], [270, -691], [906, -664], [1233, -347]]},
+{"name": "Bamboo Forest", "desc": "Flowing S-curves that reward rhythm over bravery.", "laps": 3, "width": 138, "grass": "#166534", "road": "#2b3040", "pts": [[1170, 0], [1148, 463], [590, 619], [233, 855], [-263, 965], [-765, 802], [-766, 308], [-1170, 0], [-1148, -463], [-590, -619], [-233, -855], [263, -965], [765, -802], [766, -308]]},
+{"name": "Neon Downtown", "desc": "City blocks, right angles, walls everywhere. Precision pays.", "laps": 4, "width": 132, "grass": "#1e3a5f", "road": "#20263f", "pts": [[1365, 0], [921, 444], [562, 704], [224, 982], [-292, 1279], [-589, 739], [-719, 346], [-1365, 0], [-921, -444], [-562, -704], [-224, -982], [292, -1279], [589, -739], [719, -346]]},
+{"name": "Coral Coast", "desc": "Seaside sweepers with one blind crest. Commit or lift.", "laps": 3, "width": 144, "grass": "#0e7490", "road": "#2c3350", "pts": [[1262, 0], [1057, 359], [662, 585], [262, 809], [-329, 1017], [-778, 688], [-915, 311], [-1178, 0], [-1142, -388], [-860, -760], [-281, -868], [214, -660], [743, -657], [1284, -436]]},
+{"name": "Graveyard Shift", "desc": "Dark, narrow, haunted by your own braking points.", "laps": 3, "width": 130, "grass": "#27272a", "road": "#262233", "pts": [[1003, 0], [768, 333], [724, 817], [215, 846], [-192, 758], [-763, 862], [-755, 327], [-997, 0], [-1034, -448], [-523, -590], [-230, -908], [253, -997], [484, -546], [1047, -454]]},
+{"name": "Championship Crown", "desc": "Everything at once: fast, tight, long. Earn the crown.", "laps": 5, "width": 140, "grass": "#713f12", "road": "#241f3d", "pts": [[1478, 0], [1039, 375], [687, 646], [321, 1056], [-334, 1096], [-533, 501], [-1288, 465], [-1478, 0], [-1039, -375], [-687, -646], [-321, -1056], [334, -1096], [533, -501], [1288, -465]]}];
 const UPS={engine:["Engine","Top speed + acceleration"],grip:["Grip Tires","Cornering + drift control"],nitro:["Nitro Tank","Capacity + refill"],armor:["Armor","Collision stability"]};
 let selTrack=0;
 function buildMenu(){
@@ -243,10 +256,10 @@ function collide(dt){
 }
 function finishRace(){
  state="done";let order=standings(),pos=order.indexOf(cars[0])+1,reward=[500,350,250,170,120,90,70,50][pos-1];
- save.credits+=reward;if(pos<=3&&selTrack+1<3)save.unlocked=Math.max(save.unlocked,selTrack+2);
+ save.credits+=reward;if(pos<=3&&selTrack+1<TRACKS.length)save.unlocked=Math.max(save.unlocked,selTrack+2);
  if(isFinite(cars[0].best))save.best[selTrack]=Math.min(save.best[selTrack]||Infinity,cars[0].best);persist();
  document.getElementById('rtitle').innerHTML=pos===1?"🏆 Victory!":"Finished P"+pos;
- document.getElementById('rtable').innerHTML=`<p class="sub">You earned <b>${reward} credits</b>. ${pos<=3&&selTrack<2?"Next circuit unlocked!":""}</p><table><tr><th>Pos</th><th>Driver</th><th>Best lap</th><th>Status</th></tr>`+
+ document.getElementById('rtable').innerHTML=`<p class="sub">You earned <b>${reward} credits</b>. ${pos<=3&&selTrack+1<TRACKS.length?"Next circuit unlocked!":""}</p><table><tr><th>Pos</th><th>Driver</th><th>Best lap</th><th>Status</th></tr>`+
  order.map((c,i)=>`<tr><td>${i+1}</td><td style="color:${c.color}"><b>${c.name}</b></td><td>${fmt(c.best)}</td><td>${c.finished?fmt(c.finished):"Lap "+Math.min(c.lap,track.laps)+"/"+track.laps}</td></tr>`).join("")+"</table>";
  document.getElementById('results').style.display='flex';document.getElementById('hud').style.display='none';buildMenu();fanfare();
 }
@@ -326,7 +339,7 @@ document.getElementById('start').onclick=startRace;
 document.getElementById('again').onclick=startRace;
 document.getElementById('garageBtn').onclick=()=>{state="menu";document.getElementById('results').style.display='none';document.getElementById('menu').style.display='flex';buildMenu()};
 document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";if(soundOn)initAudio()};
-document.getElementById('reset').onclick=()=>{save={credits:250,unlocked:1,up:{engine:0,grip:0,nitro:0,armor:0},best:{}};persist();selTrack=0;buildMenu()};
+document.getElementById('reset').onclick=()=>{save={credits:250,unlocked:3,up:{engine:0,grip:0,nitro:0,armor:0},best:{}};persist();selTrack=0;buildMenu()};
 // attract background
 track=TRACKS[0];line=sampleTrack(track);makeCars();cam.x=cars[0].x;cam.y=cars[0].y;buildMenu();
 function loop(t){let dt=Math.min(.033,(t-last)/1000||.016);last=t;if(state!=="paused")update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);

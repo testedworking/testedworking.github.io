@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrift Bingo — Free Spot-It Card | Tested &amp; Working</title>
+<meta name="description" content="Free printable-style thrift bingo card: spot the finds, tap the squares, get five in a row. New card every visit, share your win.">
+<link rel="canonical" href="https://testedworking.github.io/games/thrift-bingo.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:system-ui,Segoe UI,Arial,sans-serif}
+.tw-return{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:10px 12px;background:#0b1228;border-bottom:3px solid #ffc933;font:600 14px ui-monospace,monospace}
+.tw-return a{color:#2dd4ee;text-decoration:none}.tw-return a:hover{color:#ffc933;text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:18px}
+h1{margin:6px 0 2px;font-size:clamp(30px,6vw,52px);text-transform:uppercase;letter-spacing:-1px}h1 span{color:#ff5a8c}
+.sub{color:#b9c7ff;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+.cell{aspect-ratio:1;border:2px solid #263b7d;border-radius:14px;background:linear-gradient(160deg,#121a38,#0a1024);color:#eef2ff;
+ font:700 clamp(10px,2.4vw,15px)/1.25 system-ui;padding:8px;cursor:pointer;position:relative}
+.cell:hover{border-color:#ffc933}
+.cell.marked{background:#3b1030;border-color:#ff5a8c}
+.cell.marked::after{content:"";position:absolute;inset:8%;border:4px solid #ff3c50;border-radius:50%;transform:rotate(-8deg)}
+.cell.free{background:#123324;border-color:#4ade80}
+.cell.win{background:#4a3503;border-color:#ffc933}
+.btn{border:0;border-radius:13px;padding:13px 20px;font-weight:900;cursor:pointer;background:#ffe600;color:#111;font-size:16px;box-shadow:0 6px 0 #b79500}
+.btn.alt{background:#16234d;color:#fff;border:1px solid #3b5bdb;box-shadow:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+#msg{font-size:20px;font-weight:900;color:#ffc933;min-height:28px}
+small.note{color:#7e8db4}
+</style></head><body>
+<nav class="tw-return"><a href="index.html">← All 16 games</a><a href="../index.html">Hub home</a><a href="../index.html#tools">Free reseller tools</a><a href="../index.html#wear">Shirts</a></nav>
+<div class="wrap">
+<h1>Thrift <span>Bingo</span></h1>
+<p class="sub">Take it into the thrift store, the flea market, or your own garage. Spot it, tap it. Five in a row — across, down, or diagonal — and you win the hunt. New card whenever you want one.</p>
+<div id="msg">Your card is ready. Happy hunting.</div>
+<div class="grid" id="grid"></div>
+<div class="row">
+<button class="btn" id="new">🎲 New card</button>
+<button class="btn alt" id="share">Copy my card text</button>
+<button class="btn alt" id="png">Download card picture</button>
+<button class="btn alt" id="sound">🔊 Sound on</button>
+</div>
+<p><small class="note">Spotted something worth flipping? Run it through the free <a href="../flip-or-pass.html" style="color:#2dd4ee">Flip-or-Pass calculator</a> before you pay.</small></p>
+</div>
+<script>
+"use strict";
+const POOL=["Controller, no cable","CRT TV","Game cartridge","Mystery remote","Board game, taped shut","Console, untested","Box of cords","Coffee mug with a slogan","Band tee, size XL","Lamp with no shade","Toy still in package","DVD player","Keyboard, sticky keys","Picture frame, family still in it","Treadmill (clothes rack)","Vinyl record, scratched","Action figure, missing arm","Printer, probably dead","Golf clubs, full set","Crochet blanket","Alarm clock radio","VHS tapes, a whole row","Stuffed animal, huge","Suitcase, locked","Typewriter","Skateboard, worn out","Fish tank, no fish","Exercise bike","Hawaiian shirt","Snow globe","Cast iron skillet","Puzzle, 1000 pieces","Candle, half burned","Trophy, someone else's","Globe, outdated borders","Rotary phone","Lava lamp","Bean bag chair","Fondue set","Ashtray, fancy","Bowling ball","Telescope","Accordion","Mannequin head","Chia pet","Laser disc player","Pogo stick","Metal detector","Roller skates","Ouija board","Taxidermy something","Bread machine","Foot spa","Ab roller","Karaoke machine","Trampoline, small","Unicycle","Kilt","Wedding dress","Slot machine bank"];
+let card=[],marked=new Set(),muted=false,won=false;
+const $=id=>document.getElementById(id);
+let AC=null;
+function beep(f,d){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;
+ g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newCard(){
+ card=shuffle(POOL).slice(0,24);card.splice(12,0,"FREE — you showed up");
+ marked=new Set([12]);won=false;$("msg").textContent="Your card is ready. Happy hunting.";render();
+}
+function lines(){const L=[];for(let r=0;r<5;r++)L.push([0,1,2,3,4].map(c=>r*5+c));
+ for(let c=0;c<5;c++)L.push([0,1,2,3,4].map(r=>r*5+c));L.push([0,6,12,18,24],[4,8,12,16,20]);return L}
+function winningLine(){return lines().find(L=>L.every(i=>marked.has(i)))}
+function render(){
+ const win=winningLine()||[];
+ $("grid").innerHTML=card.map((s,i)=>`<button type="button" class="cell${marked.has(i)?" marked":""}${i===12?" free":""}${win.includes(i)?" win":""}" data-i="${i}">${s}</button>`).join("");
+ document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>toggle(+el.dataset.i));
+}
+function toggle(i){
+ if(i===12)return;
+ if(marked.has(i)){marked.delete(i);beep(330,.1)}else{marked.add(i);beep(660,.12);setTimeout(()=>beep(880,.12),90)}
+ const win=winningLine();
+ if(win&&!won){won=true;$("msg").textContent="BINGO! Five in a row — the thrift gods provide. 🎉";
+  [523,659,784,1046].forEach((f,j)=>setTimeout(()=>beep(f,.25),j*140));}
+ else if(!win){won=false;$("msg").textContent=marked.size-1+" spotted. Keep hunting."}
+ render();
+}
+$("new").onclick=()=>{newCard();beep(523,.12)};
+$("sound").onclick=()=>{muted=!muted;$("sound").textContent=muted?"🔇 Sound off":"🔊 Sound on"};
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="m")$("sound").click()});
+$("share").onclick=async()=>{
+ const rows=[];for(let r=0;r<5;r++)rows.push(card.slice(r*5,r*5+5).map((s,c)=>marked.has(r*5+c)?"✅ "+s:"⬜ "+s).join(" | "));
+ const text="THRIFT BINGO — "+(won?"BINGO! ":"")+(marked.size-1)+" spotted\n"+rows.join("\n")+"\nPlay free: https://testedworking.github.io/games/thrift-bingo.html";
+ try{await navigator.clipboard.writeText(text);$("msg").textContent="Copied — paste it anywhere."}
+ catch(e){$("msg").textContent=text}
+};
+$("png").onclick=()=>{
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+ x.fillStyle="#0b1228";x.fillRect(0,0,1080,1350);
+ x.fillStyle="#ffc933";x.font="900 84px system-ui";x.textAlign="center";x.fillText("THRIFT BINGO",540,120);
+ x.fillStyle="#b9c7ff";x.font="600 34px system-ui";x.fillText(won?"BINGO! Five in a row.":(marked.size-1)+" spotted so far",540,175);
+ const win=winningLine()||[];
+ card.forEach((s,i)=>{const col=i%5,row=Math.floor(i/5),px=60+col*196,py=230+row*196;
+  x.fillStyle=win.includes(i)?"#4a3503":marked.has(i)?"#3b1030":"#121a38";
+  x.strokeStyle=marked.has(i)?"#ff5a8c":"#263b7d";x.lineWidth=4;
+  x.beginPath();x.roundRect(px,py,180,180,20);x.fill();x.stroke();
+  x.fillStyle="#eef2ff";x.font="700 25px system-ui";
+  const words=s.split(" ");let line="",yy=py+62;
+  for(const w of words){if((line+" "+w).length>13){x.fillText(line,px+90,yy);yy+=32;line=w}else line=(line+" "+w).trim()}
+  x.fillText(line,px+90,yy);
+  if(marked.has(i)){x.strokeStyle="#ff3c50";x.lineWidth=9;x.beginPath();x.ellipse(px+90,py+90,72,72,-.15,0,7);x.stroke()}});
+ x.fillStyle="#7e8db4";x.font="600 30px system-ui";x.fillText("testedworking.github.io/games/thrift-bingo.html",540,1300);
+ const a=document.createElement("a");a.download="thrift-bingo.png";a.href=c.toDataURL("image/png");a.click();
+ $("msg").textContent="Card picture downloaded — post it with your haul.";
+};
+newCard();
+window.__TB={get card(){return card},get marked(){return marked},get won(){return won},newCard,toggle,winningLine,POOL};
+</script></body></html>

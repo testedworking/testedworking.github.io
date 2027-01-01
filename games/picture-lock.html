@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture Lock — TV-Tuning Arcade Game | Tested &amp; Working</title>
+<meta name="description" content="Free browser game: tune an old rolling TV back to a clean picture before the show starts. V-hold, tint, color, brightness and antenna — hold the lock to win.">
+<link rel="canonical" href="https://testedworking.github.io/games/picture-lock.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:system-ui,Segoe UI,Arial,sans-serif}
+.tw-return{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:10px 12px;background:#0b1228;border-bottom:3px solid #ffc933;font:600 14px ui-monospace,monospace}
+.tw-return a{color:#2dd4ee;text-decoration:none}.tw-return a:hover{color:#ffc933;text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:18px}
+h1{margin:6px 0 2px;font-size:clamp(30px,6vw,52px);text-transform:uppercase;letter-spacing:-1px}h1 span{color:#ffc933}
+.sub{color:#b9c7ff;max-width:640px;line-height:1.5}
+canvas#tv{width:100%;height:auto;display:block;border-radius:22px;border:3px solid #2b3a6e;background:#000}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.box{background:#101a3d;border:1px solid #263b7d;border-radius:14px;padding:10px 14px;font-weight:800}
+.box small{display:block;color:#aebfff;font-weight:600}
+#lockwrap{flex:1;min-width:180px}#lockbar{height:14px;background:#222;border-radius:99px;overflow:hidden;margin-top:6px}
+#lockfill{height:100%;width:0%;background:linear-gradient(90deg,#2dd4ee,#4ade80)}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.knob{background:#101a3d;border:2px solid #263b7d;border-radius:16px;padding:12px}
+.knob.sel{border-color:#ffc933}.knob.good{border-color:#4ade80}
+.knob b{letter-spacing:1px}.knob .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.knob button{width:40px;height:40px;border-radius:12px;border:0;background:#ffe600;color:#111;font-size:20px;font-weight:900;cursor:pointer}
+.knob input{flex:1;accent-color:#ffc933;min-width:0}
+.knob .hint{font-size:12px;color:#aebfff;margin-top:6px;min-height:28px}
+.btn{border:0;border-radius:13px;padding:13px 20px;font-weight:900;cursor:pointer;background:#ffe600;color:#111;font-size:16px;box-shadow:0 6px 0 #b79500}
+.btn.alt{background:#16234d;color:#fff;border:1px solid #3b5bdb;box-shadow:none}
+.row2{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}
+#msg{font-size:20px;font-weight:900;color:#ffc933;min-height:28px}
+small.note{color:#7e8db4}
+</style></head><body>
+<nav class="tw-return"><a href="index.html">← All 16 games</a><a href="../index.html">Hub home</a><a href="../index.html#tools">Free reseller tools</a><a href="../index.html#wear">Shirts</a></nav>
+<div class="wrap">
+<h1>Picture <span>Lock</span></h1>
+<p class="sub">The show starts in a minute and the old TV is rolling, green, and full of snow. Work the five knobs until the picture sits still and the colors look right — then hold the lock. Every level, the set gets fussier.</p>
+<canvas id="tv" width="840" height="520" aria-label="Old TV with a rolling picture"></canvas>
+<div class="hud">
+<div class="box"><small>LEVEL</small><span id="level">1</span></div>
+<div class="box"><small>TIME</small><span id="time">75</span>s</div>
+<div class="box"><small>SCORE</small><span id="score">0</span></div>
+<div class="box" id="lockwrap"><small>SIGNAL LOCK — hold it steady</small><div id="lockbar"><div id="lockfill"></div></div></div>
+</div>
+<div id="msg">Press Start, then tune the knobs.</div>
+<div class="knobs" id="knobs"></div>
+<div class="row2">
+<button class="btn" id="start">📺 Start tuning</button>
+<button class="btn alt" id="sound">🔊 Sound on</button>
+<span><small class="note">Keys: 1–5 pick a knob · ← → adjust · M mute. Green border = that knob is in the sweet spot.</small></span>
+</div>
+<p><small class="note">Free like every game here. If this one made you smile, the <a href="../index.html#wear" style="color:#2dd4ee">STILL TUNING IT shirt</a> is landing in the shop soon.</small></p>
+</div>
+<script>
+"use strict";
+const KNOBS=[
+ {id:"vhold",name:"V-HOLD",hint:"Stops the picture rolling up or down."},
+ {id:"tint",name:"TINT",hint:"Faces should look like faces, not frogs."},
+ {id:"color",name:"COLOR",hint:"Too little is grey, too much bleeds."},
+ {id:"bright",name:"BRIGHT",hint:"Lift the shadows, keep the blacks black."},
+ {id:"antenna",name:"ANTENNA",hint:"Wiggle it till the snow goes away."}];
+let level=1,score=0,timeLeft=75,playing=false,lockHold=0,sel=0,muted=false;
+let target={},value={},tol=9,lastT=0,roll=0;
+const $=id=>document.getElementById(id);
+const cv=$("tv"),ctx=cv.getContext("2d");
+// audio: tiny music loop + sfx
+let AC=null,musicTimer=null,noteI=0;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function beep(f,d,type,g){if(muted||!audio())return;const o=AC.createOscillator(),gn=AC.createGain();o.type=type||"square";o.frequency.value=f;gn.gain.setValueAtTime(g||.05,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}
+const TUNE=[262,330,392,523,392,330,294,262];
+function startMusic(){stopMusic();musicTimer=setInterval(()=>{if(playing&&!muted)beep(TUNE[noteI++%TUNE.length],.22,"triangle",.035)},340)}
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null}
+// knob UI
+const knobsEl=$("knobs");
+KNOBS.forEach((k,i)=>{
+ const d=document.createElement("div");d.className="knob";d.id="knob-"+k.id;
+ d.innerHTML=`<b>${i+1}. ${k.name}</b><div class="row"><button aria-label="less">−</button><input type="range" min="0" max="100" value="50" aria-label="${k.name}"><button aria-label="more">+</button></div><div class="hint">${k.hint}</div>`;
+ const input=d.querySelector("input"),[minus,plus]=d.querySelectorAll("button");
+ input.addEventListener("input",()=>setKnob(k.id,+input.value));
+ minus.onclick=()=>{sel=i;setKnob(k.id,value[k.id]-2)};
+ plus.onclick=()=>{sel=i;setKnob(k.id,value[k.id]+2)};
+ d.onclick=()=>{sel=i;paintKnobs()};
+ knobsEl.appendChild(d);
+});
+function setKnob(id,v){value[id]=Math.max(0,Math.min(100,v));const inp=document.querySelector("#knob-"+id+" input");if(inp)inp.value=value[id];if(playing)beep(300+value[id]*4,.05,"square",.02);paintKnobs()}
+function err(id){return Math.abs((value[id]??50)-(target[id]??50))}
+function allGood(){return KNOBS.every(k=>err(k.id)<=tol)}
+function paintKnobs(){KNOBS.forEach((k,i)=>{const el=$("knob-"+k.id);el.classList.toggle("sel",i===sel);el.classList.toggle("good",playing&&err(k.id)<=tol)})}
+function newLevel(){
+ tol=Math.max(4,10-level);timeLeft=Math.max(40,80-level*4);lockHold=0;
+ KNOBS.forEach(k=>{target[k.id]=15+Math.random()*70;let v;do{v=Math.random()*100}while(Math.abs(v-target[k.id])<tol+14);value[k.id]=Math.round(v)});
+ KNOBS.forEach(k=>setKnob(k.id,value[k.id]));
+ $("level").textContent=level;$("time").textContent=Math.ceil(timeLeft);
+ $("msg").textContent="Level "+level+" — get all five knobs green and hold the lock!";
+}
+function start(){audio();level=1;score=0;$("score").textContent=0;playing=true;newLevel();startMusic();beep(523,.15);setTimeout(()=>beep(784,.2),140)}
+$("start").onclick=start;
+$("sound").onclick=()=>{muted=!muted;$("sound").textContent=muted?"🔇 Sound off":"🔊 Sound on"};
+addEventListener("keydown",e=>{
+ if(e.key>="1"&&e.key<="5"){sel=+e.key-1;paintKnobs()}
+ else if(e.key==="ArrowLeft"){setKnob(KNOBS[sel].id,value[KNOBS[sel].id]-2);e.preventDefault()}
+ else if(e.key==="ArrowRight"){setKnob(KNOBS[sel].id,value[KNOBS[sel].id]+2);e.preventDefault()}
+ else if(e.key.toLowerCase()==="m")$("sound").click();
+});
+function drawScene(c,w,h,t){
+ // sky, sun, hills, house, two little figures, color bars
+ const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#38bdf8");sky.addColorStop(.65,"#bae6fd");sky.addColorStop(.66,"#4ade80");sky.addColorStop(1,"#16a34a");
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ c.fillStyle="#fde047";c.beginPath();c.arc(w*.82,h*.2,44,0,7);c.fill();
+ c.fillStyle="#fff";[[.18,.16],[.45,.1]].forEach(p=>{c.beginPath();c.ellipse(w*p[0],h*p[1],70,24,0,0,7);c.fill()});
+ c.fillStyle="#fef3c7";c.fillRect(w*.08,h*.42,w*.24,h*.26);
+ c.fillStyle="#dc2626";c.beginPath();c.moveTo(w*.05,h*.42);c.lineTo(w*.2,h*.28);c.lineTo(w*.35,h*.42);c.fill();
+ c.fillStyle="#92400e";c.fillRect(w*.17,h*.53,w*.06,h*.15);
+ // figures waving
+ [[.52,"#ff5a4e"],[.63,"#2dd4ee"]].forEach((f,i)=>{
+  const x=w*f[0],y=h*.68,bob=Math.sin(t*4+i*2)*4;
+  c.fillStyle="#ffdcb4";c.beginPath();c.arc(x,y-58+bob,20,0,7);c.fill();
+  c.fillStyle=f[1];c.fillRect(x-16,y-38+bob,32,52);
+  c.strokeStyle="#ffdcb4";c.lineWidth=9;c.beginPath();c.moveTo(x+14,y-28+bob);c.lineTo(x+40,y-62+bob+Math.sin(t*7+i)*8);c.stroke();
+  c.strokeStyle="#1e293b";c.beginPath();c.moveTo(x-8,y+14);c.lineTo(x-12,y+48);c.moveTo(x+8,y+14);c.lineTo(x+14,y+48);c.stroke();
+ });
+ const cols=["#ff5a4e","#ffc933","#4ade80","#2dd4ee","#a78bfa"];
+ cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(i*w/5,h*.88,w/5,h*.12)});
+}
+function frame(ts){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;const t=ts/1000;
+ if(playing){
+  timeLeft-=dt;$("time").textContent=Math.max(0,Math.ceil(timeLeft));
+  if(timeLeft<=0){playing=false;stopMusic();$("msg").textContent="The show started without you. Final score "+score+" — press Start to try again.";beep(196,.4,"sawtooth",.06)}
+  else if(allGood()){
+   lockHold+=dt;beep(880+lockHold*220,.06,"sine",.03);
+   if(lockHold>=2){
+    const gain=500+Math.round(timeLeft)*10+level*100;score+=gain;$("score").textContent=score;
+    $("msg").textContent="LOCKED! +" +gain+" — next channel, fussier set…";beep(1046,.25);setTimeout(()=>beep(1318,.3),160);
+    level++;newLevel();
+   }
+  } else lockHold=Math.max(0,lockHold-dt*1.5);
+  paintKnobs();
+ }
+ $("lockfill").style.width=Math.min(100,lockHold/2*100)+"%";
+ // TV body + screen
+ const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#1c2750";roundRect(ctx,30,60,W-60,H-110,42);ctx.fill();
+ ctx.strokeStyle="#5b74c9";ctx.lineWidth=5;roundRect(ctx,30,60,W-60,H-110,42);ctx.stroke();
+ ctx.strokeStyle="#cbd5e1";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(W*.38,62);ctx.lineTo(W*.18,8);ctx.moveTo(W*.62,62);ctx.lineTo(W*.84,8);ctx.stroke();
+ ctx.fillStyle="#ff5a4e";ctx.beginPath();ctx.arc(W*.18,10,10,0,7);ctx.fill();
+ ctx.fillStyle="#2dd4ee";ctx.beginPath();ctx.arc(W*.84,10,10,0,7);ctx.fill();
+ const sx=70,sy=95,sw=W-140,sh=H-190;
+ ctx.save();roundRect(ctx,sx,sy,sw,sh,26);ctx.clip();
+ const vErr=((value.vhold??50)-(target.vhold??50))/50; // -1..1
+ roll=(roll+vErr*dt*260)%sh;
+ const tintErr=((value.tint??50)-(target.tint??50))*1.6;
+ const sat=Math.max(.05,1+((value.color??50)-(target.color??50))/45);
+ const bri=Math.max(.25,1+((value.bright??50)-(target.bright??50))/90);
+ ctx.filter=`hue-rotate(${tintErr}deg) saturate(${sat}) brightness(${bri})`;
+ for(const off of [-sh,0,sh]){ctx.save();ctx.translate(sx,sy+roll+off);drawScene(ctx,sw,sh,t);ctx.restore()}
+ ctx.filter="none";
+ if(Math.abs(vErr)>.12){ctx.fillStyle="rgba(0,0,0,.85)";ctx.fillRect(sx,sy+((roll%sh)+sh)%sh-7,sw,14)}
+ // static snow from antenna error
+ const snow=err("antenna")/100;
+ if(snow>.06){const n=Math.floor(snow*2600);ctx.fillStyle="rgba(255,255,255,.75)";for(let i=0;i<n;i++)ctx.fillRect(sx+Math.random()*sw,sy+Math.random()*sh,2.4,2.4)}
+ for(let y=sy;y<sy+sh;y+=5){ctx.fillStyle="rgba(0,0,0,.16)";ctx.fillRect(sx,y,sw,2)}
+ ctx.restore();
+ // knobs on the set + channel readout
+ KNOBS.forEach((k,i)=>{const x=sx+60+i*((sw-120)/4),y=H-42;
+  ctx.fillStyle=playing&&err(k.id)<=tol?"#4ade80":"#ffc933";ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();
+  ctx.strokeStyle="#0b1228";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(value[k.id]/100*4.2-2.1)*12,y+Math.sin(value[k.id]/100*4.2-2.1)*12);ctx.stroke();});
+ ctx.fillStyle="#2dd4ee";ctx.font="700 20px ui-monospace,monospace";ctx.textAlign="right";
+ ctx.fillText(playing?("CH "+(2+level)):"CH --",W-70,88);ctx.textAlign="left";
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+KNOBS.forEach(k=>{value[k.id]=50;target[k.id]=50});
+requestAnimationFrame(frame);
+window.__PL={get playing(){return playing},get level(){return level},get score(){return score},start,setKnob,allGood,
+ solve(){KNOBS.forEach(k=>setKnob(k.id,target[k.id]))},target:()=>({...target}),value:()=>({...value})};
+</script></body></html>
