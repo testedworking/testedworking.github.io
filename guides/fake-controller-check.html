@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fake or Real Controller? The 2-Minute Spotter Check | Tested &amp; Working</title>
+<meta name="description" content="Clone controllers sell for real-controller money every day. Run this free 2-minute red-flag checklist — labels, weight, screws, pairing name, rumble, triggers — before you pay OEM price.">
+<link rel="canonical" href="https://testedworking.github.io/guides/fake-controller-check.html">
+<meta property="og:title" content="Fake or real controller? The 2-minute spotter check">
+<meta property="og:description" content="Tick the red flags you can see and get a plain verdict: likely genuine, unsure, or price it like a clone.">
+<meta property="og:url" content="https://testedworking.github.io/guides/fake-controller-check.html"><meta property="og:type" content="article">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:900px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}.sub{color:#aab6d8;max-width:720px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:18px 0}
+label.flag{display:flex;gap:12px;align-items:flex-start;background:#0a0f28;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 15px;margin:10px 0;cursor:pointer}
+label.flag input{width:20px;height:20px;margin-top:3px;accent-color:#ffc933;flex:none}
+label.flag b{color:#fff}.w{font-family:'IBM Plex Mono',monospace;color:#ffc933;font-size:12px;white-space:nowrap}
+.out{font-family:'IBM Plex Mono',monospace;background:#0a0f28;border:1px solid rgba(45,212,238,.45);border-radius:12px;padding:16px;white-space:pre-wrap;margin-top:16px}
+.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:13px 26px;border-radius:999px;border:0;cursor:pointer;font-size:15px;margin:12px 10px 0 0;text-decoration:none}
+.note{color:#7e8db4;font-size:14px}footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+ol li,ul li{margin:6px 0}table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid rgba(255,255,255,.18);padding:10px 12px;text-align:left}th{color:#ffc933}</style></head><body>
+<nav><a class="logo" href="../index.html">TESTED <b>&amp;</b> WORKING</a><a href="../index.html#play">Play</a><a href="../games/index.html">All Games</a><a href="../bench.html">Test Bench</a><a href="../index.html#deals">Deals &amp; Downloads</a><a href="../index.html#shop">Shop</a><a href="../about.html">About</a><a href="../feedback.html">Feedback</a><a href="../updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Fake or <span class="a">real</span> controller? The <span class="c">2-minute</span> spotter check</h1>
+<p class="sub">The most expensive controller mistake is paying genuine-controller money for a clone. Clones are not automatically junk — some play fine — but they are worth a fraction of the real thing, and listing one as OEM is how sellers earn returns and bad feedback. No single tell proves anything; the pattern does. Tick every red flag you can actually see on the pad in front of you.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Red-flag checklist</h2>
+<p class="sub">Heavier flags weigh more. If you cannot check something (sealed box, seller photos only), leave it unticked and treat the verdict as a floor, not a guarantee.</p>
+<div id="flags"></div>
+<div class="out" id="out" aria-live="polite"></div>
+<button class="btn" id="copyBtn" type="button">Copy verdict for your notes</button>
+<span class="note" id="copyMsg"></span>
+</div>
+
+<h2>How to check each flag in person</h2>
+<ol>
+<li><strong>Back label.</strong> Genuine pads carry a crisp printed label with a real model number, regulatory marks and usually a serial. Blurry print, generic wording ("wireless controller"), or a missing serial is the classic clone tell.</li>
+<li><strong>Weight in hand.</strong> Clones often skip the battery size, rumble motors or shielding of the original and feel hollow. If you own a known-genuine pad, compare side by side — a kitchen scale settles arguments.</li>
+<li><strong>Screws and seams.</strong> Look at the shell screws (type and finish should match the original's) and run a thumb along the seam. Wide, uneven gaps and cheap glossy plastic point to a copy shell.</li>
+<li><strong>Logo and lettering.</strong> Compare the logo print and button legends with a photo of a genuine pad: font weight, spacing and alignment are hard for copiers to match exactly.</li>
+<li><strong>Pairing name.</strong> Pair it or plug it in. What name does the console, PC or phone show? A generic Bluetooth name instead of the maker's name is a strong signal.</li>
+<li><strong>Rumble, triggers, sticks.</strong> Run it on our free <a href="../bench.html">Controller Test Bench</a>: weak or missing rumble, triggers that report as simple on/off instead of analog travel, and sticks with a square, notchy feel all show up in a minute.</li>
+<li><strong>Price and story.</strong> "Brand new genuine" far below every other listing, bulk quantities, or a seller who cannot say where it came from — price is evidence too. Run the numbers in the <a href="../flip-or-pass.html">Flip-or-Pass calculator</a> at clone value, not OEM value, and see if it still works.</li>
+</ol>
+
+<h2>What the verdict means for money</h2>
+<table>
+<tr><th>Verdict</th><th>Buying</th><th>Selling</th></tr>
+<tr><td>Likely genuine</td><td>Pay genuine money only after the bench test — drift and buttons still decide the grade.</td><td>List as OEM with your test numbers; see the <a href="controller-testing.html">testing guide</a>.</td></tr>
+<tr><td>Unsure</td><td>Price it as a clone. If it turns out genuine, that is your margin for taking the risk.</td><td>Do not claim OEM. "Third-party / unbranded, tested working" keeps you honest and return-proof.</td></tr>
+<tr><td>Likely clone</td><td>Only at clone money, and only if it plays well on the bench.</td><td>Sell it as what it is. A disclosed clone that works outsells a "genuine" pad that comes back.</td></tr>
+</table>
+<p>Already have the pad? Grade it properly with the <a href="stick-drift.html">stick-drift guide</a> and the <a href="controller-pricing.html">pricing guide</a>, then write the honest listing with the free <a href="../title-builder.html">Listing Title Builder</a>. The full checklist we grade with is the <a href="https://payhip.com/b/R0M5P?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v19">Retro Controller Testing &amp; Grading Checklist ($7)</a> — or every reseller tool together in the <a href="../index.html#bundle">Reseller Bundle ($29)</a>.</p>
+<p class="note">Spotted a tell we missed for a specific pad? <a href="../feedback.html">Tell the workshop</a> — this list grows from real pads on real benches.</p>
+</div>
+<footer>Tested &amp; Working — free retro games, honest controller grading, reseller tools and shirts. <a href="../index.html">Hub</a> · <a href="../about.html">About</a> · <a href="../feedback.html">Feedback</a></footer>
+<script>
+var FLAGS=[
+ ["Back label is blurry, generic, or missing a serial/model number",3],
+ ["Feels noticeably lighter or hollow vs a known-genuine pad",2],
+ ["Shell screws or seam gaps look cheap or uneven",2],
+ ["Logo / button lettering font or spacing looks off vs genuine photos",2],
+ ["Pairs under a generic Bluetooth/USB name, not the maker's",3],
+ ["Rumble is weak, buzzy, or missing entirely",2],
+ ["Triggers read as on/off instead of smooth analog travel",2],
+ ["Sticks feel notchy, square, or have a big dead spot",1],
+ ["Price is far below genuine listings, or seller has bulk 'genuine' stock",2],
+ ["No box, no receipt, and seller cannot say where it came from",1]
+];
+var box=document.getElementById('flags'),out=document.getElementById('out');
+FLAGS.forEach(function(f,i){
+ var l=document.createElement('label');l.className='flag';
+ l.innerHTML='<input type="checkbox" data-i="'+i+'"><span><b>'+f[0]+'</b></span><span class="w">+'+f[1]+'</span>';
+ box.appendChild(l);
+});
+function verdict(){
+ var score=0,n=0;
+ box.querySelectorAll('input:checked').forEach(function(c){score+=FLAGS[+c.dataset.i][1];n++;});
+ var v,advice;
+ if(score<=1){v='LIKELY GENUINE';advice='No real red flags. Still bench-test drift and buttons before paying genuine money — genuine and worn is its own discount.';}
+ else if(score<=5){v='UNSURE — PRICE IT AS A CLONE';advice='Enough smoke to refuse OEM money. Buy only at clone value, and never list it as genuine without proof.';}
+ else{v='LIKELY CLONE';advice='The pattern says copy. Fine to buy cheap and play, or sell disclosed as third-party — never at OEM price.';}
+ return {score:score,n:n,v:v,advice:advice};
+}
+function render(){var r=verdict();out.textContent='Red-flag score: '+r.score+' ('+r.n+' flag'+(r.n===1?'':'s')+' ticked)\nVerdict: '+r.v+'\n'+r.advice;}
+box.addEventListener('change',render);render();
+document.getElementById('copyBtn').addEventListener('click',function(){
+ var r=verdict(),msg=document.getElementById('copyMsg');
+ var text='Controller spotter check: score '+r.score+', '+r.n+' red flags — '+r.v+'. '+r.advice+' (testedworking.github.io/guides/fake-controller-check.html)';
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){msg.textContent='Copied.';},function(){msg.textContent='Copy failed — select the verdict text above.';});}
+ else{msg.textContent='Select the verdict text above to copy it.';}
+});
+</script>
+</body></html>
