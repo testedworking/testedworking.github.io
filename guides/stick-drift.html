@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick Drift: Test It, Measure It, Fix or Pass | Tested &amp; Working</title>
+<meta name="description" content="What stick drift really is, how to measure resting drift in your browser, how much deadzone hides it, and when a drifting controller is a fix, a discount, or a pass.">
+<link rel="canonical" href="https://testedworking.github.io/guides/stick-drift.html">
+<meta property="og:title" content="Stick drift: test it, measure it, fix or pass">
+<meta property="og:description" content="Measure resting drift, calculate the deadzone that hides it, and grade the pad honestly before you buy or sell.">
+<meta property="og:url" content="https://testedworking.github.io/guides/stick-drift.html"><meta property="og:type" content="article">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:900px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}.sub{color:#aab6d8;max-width:720px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:18px 0}
+label.f{display:block;font-weight:700;margin:16px 0 6px}
+input[type=range]{width:100%;accent-color:#ffc933}
+.val{font-family:'IBM Plex Mono',monospace;color:#ffc933}
+.out{font-family:'IBM Plex Mono',monospace;background:#0a0f28;border:1px solid rgba(45,212,238,.45);border-radius:12px;padding:16px;white-space:pre-wrap}
+.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:13px 26px;border-radius:999px;border:0;cursor:pointer;font-size:15px;margin:12px 10px 0 0;text-decoration:none}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.note{color:#7e8db4;font-size:14px}footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+ol li,ul li{margin:6px 0}table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid rgba(255,255,255,.18);padding:10px 12px;text-align:left}th{color:#ffc933}</style></head><body>
+<nav><a class="logo" href="../index.html">TESTED <b>&amp;</b> WORKING</a><a href="../index.html#play">Play</a><a href="../games/index.html">All Games</a><a href="../bench.html">Test Bench</a><a href="../index.html#deals">Deals &amp; Downloads</a><a href="../index.html#shop">Shop</a><a href="../about.html">About</a><a href="../feedback.html">Feedback</a><a href="../updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Stick <span class="a">drift</span>: test it, measure it, <span class="c">fix or pass</span></h1>
+<p class="sub">Drift is the fault that quietly kills controller value — the character walks, the camera creeps, and “tested working” turns into a return. The good news: drift is measurable in about ten seconds, and a number beats a guess every time.</p>
+
+<h2>What drift actually is</h2>
+<p>An analog stick reports a position from -1 to +1 on each axis. Hands off, a healthy stick sits near 0.00. As the sensor wears or dirt gets in, the resting position creeps away from centre — that resting offset is drift. Games hide small offsets with a <strong>deadzone</strong>: inputs inside a small radius around centre are ignored. Drift only becomes visible when the resting offset grows bigger than the deadzone the game (or you) set.</p>
+
+<h2>Measure it in ten seconds</h2>
+<ol>
+<li>Plug the pad into any computer and open our free <a href="../bench.html">Controller Test Bench</a> — it reads the pad right in your browser, no install.</li>
+<li>Hands completely off for two seconds. The bench shows the resting X/Y for each stick.</li>
+<li>Nudge each stick in a slow circle and let it snap back a few times. A healthy stick returns to nearly the same resting point every time; a worn one lands somewhere new each snap.</li>
+<li>Write the numbers down. They are your grade evidence — and listing proof.</li>
+</ol>
+
+<div class="card">
+<h2 style="margin-top:0">Deadzone calculator</h2>
+<p class="sub">Got resting numbers from the bench (or any tester)? Slide them in. We will work out the drift magnitude, the deadzone needed to hide it, and the honest grade.</p>
+<label class="f" for="rx">Resting X <span class="val" id="rxv">0.04</span></label>
+<input type="range" id="rx" min="-0.5" max="0.5" step="0.01" value="0.04">
+<label class="f" for="ry">Resting Y <span class="val" id="ryv">-0.03</span></label>
+<input type="range" id="ry" min="-0.5" max="0.5" step="0.01" value="-0.03">
+<div class="out" id="out" aria-live="polite" style="margin-top:18px"></div>
+<button class="btn" id="copyBtn" type="button">Copy verdict for a listing</button>
+<span class="note" id="copyMsg"></span>
+</div>
+
+<h2>How much drift is too much?</h2>
+<table>
+<tr><th>Resting magnitude</th><th>What it feels like</th><th>Honest grade</th></tr>
+<tr><td>Under 0.05</td><td>Invisible in normal play; standard deadzones swallow it.</td><td>A / B — sell as tested, no drift worth mentioning.</td></tr>
+<tr><td>0.05 – 0.12</td><td>Shows up in menus or slow aim unless deadzone is raised a touch.</td><td>B / C — state it, price a little under clean pads.</td></tr>
+<tr><td>0.12 – 0.25</td><td>Camera creep in most games; playable only with a big deadzone that dulls fine aim.</td><td>C / D — discount hard or fix before listing.</td></tr>
+<tr><td>Over 0.25</td><td>Character walks on its own. Not a player pad anymore.</td><td>D / for parts — price it as such.</td></tr>
+</table>
+<p>These bands match the A–D grading in our <a href="controller-testing.html">full testing guide</a> — drift is one input to the grade, alongside buttons, triggers, cable and battery.</p>
+
+<h2>Fix it, discount it, or pass?</h2>
+<ul>
+<li><strong>Clean first.</strong> A surprising share of mild drift is dust and skin oil around the stick base. Power off, a little isopropyl alcohol on a cotton bud around the base, work the stick in circles, let it dry fully, re-measure. If the number drops, it was dirt.</li>
+<li><strong>Recalibrate where the platform allows it.</strong> Some systems and PC tools let you re-centre a stick. Recalibration moves the centre — it does not repair a worn sensor, so re-measure after a day of play before claiming “no drift” in a listing.</li>
+<li><strong>Deadzone is a bandage, not a repair.</strong> Raising deadzone hides drift for the player but eats fine-aim range. Fine for your own pad; not a reason to grade a drifting pad as clean for a buyer.</li>
+<li><strong>Sensor or stick-module replacement</strong> is real repair work — worth it on a valuable pad you already own cheap, rarely worth it on a common pad bought at market price. Run the numbers in the free <a href="../flip-or-pass.html">Flip-or-Pass calculator</a> before you commit.</li>
+<li><strong>Buying?</strong> A drifting pad at a clean-pad price is a pass. The same pad at a parts price, with the drift stated, can be a fine buy — that is the whole game. See the <a href="controller-pricing.html">pricing guide</a> for condition discounts.</li>
+</ul>
+
+<h2>Say it in the listing</h2>
+<p>“No stick drift” is a claim you should only make with a resting number behind it. Better still, paste the number: <em>“Bench-tested: left stick rests at 0.03, right at 0.02, all buttons register.”</em> That one line outsells a paragraph of adjectives — the free <a href="../title-builder.html">Listing Title Builder</a> helps you phrase the rest. Want the full checklist we grade with? That is the <a href="https://payhip.com/b/R0M5P?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v18">Retro Controller Testing &amp; Grading Checklist ($7)</a>, or get every reseller tool in the <a href="../index.html#bundle">Reseller Bundle ($29)</a>.</p>
+<p class="note">Measured something odd, or want a fix added here? <a href="../feedback.html">Tell the workshop</a> — real bench numbers are how this guide improves.</p>
+</div>
+<footer>Tested &amp; Working — free retro games, honest controller grading, reseller tools and shirts. <a href="../index.html">Hub</a> · <a href="../about.html">About</a> · <a href="../feedback.html">Feedback</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function verdict(m){
+  if(m<0.05)return['Grade A/B territory','Invisible in normal play. Sell as tested — no drift worth mentioning.'];
+  if(m<0.12)return['Grade B/C territory','May show in menus or slow aim. State it in the listing and price a little under clean pads.'];
+  if(m<0.25)return['Grade C/D territory','Camera creep in most games. Clean and re-measure, fix it, or discount hard.'];
+  return['Grade D / for parts','The character walks on its own. Price it as parts or repair — do not list it as a player pad.'];
+}
+function build(){
+  const x=parseFloat($('rx').value),y=parseFloat($('ry').value);
+  $('rxv').textContent=x.toFixed(2);$('ryv').textContent=y.toFixed(2);
+  const m=Math.sqrt(x*x+y*y);
+  const dz=Math.min(0.99,m+0.02);
+  const v=verdict(m);
+  $('out').textContent='Resting position: X '+x.toFixed(2)+', Y '+y.toFixed(2)+'\nDrift magnitude: '+m.toFixed(3)+'\nDeadzone to hide it: about '+dz.toFixed(2)+' ('+Math.round(dz*100)+'% — set deadzone just above the magnitude)\nVerdict: '+v[0]+'. '+v[1];
+}
+document.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('input',build));
+$('copyBtn').addEventListener('click',function(){
+  const t=$('out').textContent;
+  function done(){$('copyMsg').textContent=' Copied.';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){$('copyMsg').textContent=' Copy blocked — select the text above.';});}
+  else{$('copyMsg').textContent=' Select the text above to copy.';}
+});
+build();
+</script>
+</body></html>
