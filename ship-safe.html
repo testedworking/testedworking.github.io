@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship-Safe Packing Planner — Pack It So It Arrives Working | Tested &amp; Working</title>
+<meta name="description" content="Free packing planner for resellers shipping controllers, consoles, handhelds and games: box size, padding layers, battery notes and a copyable packing checklist. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/ship-safe.html">
+<meta property="og:title" content="Ship-Safe Packing Planner — tested and working only counts if it arrives that way">
+<meta property="og:description" content="Pick what you sold and what it is worth. Get the box, the padding, the shake test and the photo proof, in the order you actually pack. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/ship-safe.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style><style>select{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}select:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}.steps li{margin:0 0 8px;line-height:1.5}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Ship-Safe <span class="a">Packing Planner</span></h1>
+<p class="sub">You tested it, graded it, photographed the faults. Then a thin mailer and one bad drop in a sorting plant undid all of it, and the buyer is messaging you about a stick that was fine on your bench. Most "arrived broken" fights are packing fights, and they are won before the label goes on.</p>
+<p class="sub">Tell it what sold and what it is worth. You get the box to reach for, the layers in packing order, and the two-minute checks — shake test, photo proof — that save you when a carrier asks what happened.</p>
+<div class="card"><div class="top">
+<div><label for="item">What sold?</label><input id="item" value="DualShock 4, grade B, tested"></div>
+<div><label for="kind">Kind of item</label><select id="kind">
+<option value="controller" selected>Controller</option>
+<option value="console">Console</option>
+<option value="handheld">Handheld</option>
+<option value="disc">Disc game / case</option>
+<option value="cart">Cartridge</option>
+</select></div>
+<div><label for="value">Sale price ($)</label><input id="value" type="number" min="0" step="0.01" value="55"></div>
+<div><label for="battery">Battery inside?</label><select id="battery">
+<option value="none">No battery / wired</option>
+<option value="builtin" selected>Built-in rechargeable</option>
+<option value="loose">Loose batteries included</option>
+</select></div>
+<div><label for="trip">How far is it going?</label><select id="trip">
+<option value="local">Same state</option>
+<option value="regional" selected>Across the country</option>
+<option value="intl">International</option>
+</select></div>
+</div>
+<button type="button" id="sample" class="ghost">Reset to the sample</button>
+<p class="small">Packing the grade card in the box? Print it from the <a href="grade-card.html">Grade Card</a> page first — buyers keep the ones that look like proof, and proof is what stops "untested" messages.</p></div>
+<div class="card"><h2 style="margin-top:0">Your packing plan</h2><div id="out" aria-live="polite"></div>
+<button type="button" id="copy" class="ghost">Copy the checklist</button><p class="small" id="msg" aria-live="polite"></p></div>
+<div class="card"><h2 style="margin-top:0">Why these steps</h2>
+<p class="sub"><strong>Padding is cheaper than a refund.</strong> A box with room for padding on every side costs a little more to ship than a mailer. One return costs the sale, the shipping both ways, and the afternoon. On anything with sticks, a screen, or a disc drive, the box wins every time.</p>
+<p class="sub"><strong>Nothing should move.</strong> If you can hear it slide when you shake the sealed box, the carrier can too — and every slide is a small impact on the same corner. Fill the voids until the shake test is silent. Crumpled paper works; air pillows work; yesterday's packing from your own orders works best of all, because it was free.</p>
+<p class="sub"><strong>Sticks and screens carry no weight.</strong> A controller resting face-down on its sticks, or a handheld with a cable pressed into the screen, arrives with the damage already done even in a good box. Wrap so the fragile face floats in padding, not under anything.</p>
+<p class="sub"><strong>Photo proof is your witness.</strong> One photo of the item in its padding, one of the sealed box with the label, taken before drop-off. If a claim ever opens, those two pictures answer most of it. They take twenty seconds while the tape is still in your hand.</p>
+<p class="sub">The rest of the system — sourcing, grading, titles, margin math, and the replies that close — is in the <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v28" rel="noopener">Reseller Bundle ($29)</a> on Payhip. No income is promised — just fewer boxes coming back.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>Can I ship a controller in a padded mailer?</strong> You can, and plenty survive. The ones that do not are the ones that land stick-first. If the sale is small and the pad is a beater, a mailer is a fair gamble. Anything you graded B or better earned a box.</p>
+<p class="sub"><strong>What about a swollen or damaged battery?</strong> Do not ship it. A puffy battery is a fire risk and carriers forbid it — recycle it locally, sell the item honestly as needing a battery, or keep it for parts. No sale is worth that box.</p>
+<p class="sub"><strong>When is signature confirmation worth it?</strong> When losing the parcel would actually hurt. Past a couple of hundred dollars, the small fee buys you proof of delivery that a tracking scan alone does not. Below that, tracking plus your packing photos cover most disputes.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="receipt-replay.html">Receipt Replay</a></footer>
+<script>
+function plan(o){
+  var kinds={
+    controller:{box:'A small rigid box with at least an inch of padding room on every side — not a mailer',wrap:'Wrap the pad so the sticks float: padding under the grips, nothing pressing the stick tops or triggers',extra:'Coil any cable separately and tape it to the padding, never loose against the shell'},
+    console:{box:'A sturdy box with two inches of padding room on every side; the console should not touch any wall',wrap:'Take any disc out of the drive first, wrap the console, and pad the corners — corners take the drops',extra:'Cables and controllers go in their own wrap, separated from the console shell so plugs cannot gouge it'},
+    handheld:{box:'A small rigid box with an inch of padding room on every side, screen facing padding only',wrap:'Screen protector or a soft cloth over the screen, then wrap — nothing hard ever rests on the screen',extra:'Stylus, charger and games wrapped separately so nothing rattles against the shell'},
+    disc:{box:'A rigid mailer or small box that cannot flex — a bent case is a cracked case',wrap:'Disc clicked into its hub, case wrapped so it cannot slide, padding both faces',extra:'If the case is the collectible part, box it like a controller, not like a letter'},
+    cart:{box:'A small rigid box or a padded mailer with a stiff card on each face',wrap:'Cart in a sleeve or wrap so the label never rubs, contacts covered',extra:'Label side away from any tape — tape on a label is damage you did yourself'}
+  };
+  var k=kinds[o.kind]||kinds.controller;
+  var value=Math.max(0,o.value||0);
+  var steps=[];
+  steps.push(k.box+'.');
+  steps.push(k.wrap+'.');
+  steps.push(k.extra+'.');
+  if(o.battery==='builtin')steps.push('Built-in battery: charge it partway, power the item fully off, and check your carrier\'s lithium rules before drop-off — they differ, and the label may need a battery mark.');
+  if(o.battery==='loose')steps.push('Loose batteries: tape the terminals, pack them so they cannot touch each other or anything metal, and check your carrier\'s battery rules before drop-off.');
+  steps.push('Fill every void, seal it, and shake it. Silence means done; sliding means open it back up.');
+  steps.push('Photo proof: item in its padding, then the sealed labelled box, before drop-off.');
+  var verdict='';
+  if(value>=200)verdict='Worth real money — tracked, insured to the sale price, and signature on delivery. The fees are small next to losing this one.';
+  else if(value>=75)verdict='Tracked shipping and your two packing photos. Insurance is worth a look if it is cheap on this route.';
+  else if(value>0)verdict='Tracked shipping is enough at this price — spend the effort on padding, not paperwork.';
+  else verdict='Put in the sale price and the paperwork advice follows the number.';
+  if(o.trip==='intl')steps.push('International: customs form filled in plain words, value stated honestly, and padding for a longer, rougher trip than you expect.');
+  if(o.trip==='local')steps.push('Short trip is not a gentle trip — it still rides the same belts. Pack it the same.');
+  var lines=steps.map(function(s,i){return (i+1)+'. '+s;});
+  return {steps:steps,verdict:verdict,lines:lines};
+}
+var SAMPLE={item:'DualShock 4, grade B, tested',kind:'controller',value:55,battery:'builtin',trip:'regional'};
+var ids=['item','kind','value','battery','trip'];
+function val(id){return document.getElementById(id).value;}
+var lastText='';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  var r=plan({kind:val('kind'),value:parseFloat(val('value'))||0,battery:val('battery'),trip:val('trip')});
+  var html='<p class="big">'+esc(r.verdict)+'</p>';
+  html+='<ol class="steps">'+r.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>';
+  document.getElementById('out').innerHTML=html;
+  lastText='Packing '+(val('item')||'this sale')+'\n'+r.lines.join('\n')+'\n'+r.verdict;
+}
+ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);document.getElementById(id).addEventListener('change',render);});
+document.getElementById('sample').addEventListener('click',function(){ids.forEach(function(id){document.getElementById(id).value=SAMPLE[id];});render();});
+document.getElementById('copy').addEventListener('click',function(){
+  var msg=document.getElementById('msg');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(function(){msg.textContent='Copied.';},function(){msg.textContent=lastText;});}
+  else msg.textContent=lastText;
+});
+render();
+</script></body></html>
