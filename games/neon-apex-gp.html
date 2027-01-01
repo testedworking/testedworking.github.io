@@ -26,7 +26,21 @@ button.alt{background:#16234d;color:#fff;border:1px solid #3b5bdb;box-shadow:non
 @media(max-width:760px){#stand{display:none}#mini{transform:scale(.72);transform-origin:bottom left}#touch{display:flex}.card{padding:19px}}
 .kbd{background:#222c55;border-bottom:3px solid #000;border-radius:6px;padding:2px 7px}
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffffff22;text-align:left}
-</style></head><body><div id="wrap"><canvas id="game"></canvas>
+</style></head><body>
+<nav id="twReturn" class="tw-return" aria-label="Back to Tested & Working">
+  <a href="index.html" target="_top">← All 14 games</a>
+  <a href="../index.html" target="_top">Hub home</a>
+  <a href="../index.html#tools" target="_top">Free reseller tools</a>
+  <a href="../index.html#wear" target="_top">Shirts</a>
+</nav>
+<style>
+  .tw-return{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:10px 12px;margin:0 0 12px;background:#0b1228;border-bottom:3px solid #ffc933;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tw-return a{color:#2dd4ee;text-decoration:none}
+  .tw-return a:hover,.tw-return a:focus{color:#ffc933;text-decoration:underline}
+  .tw-return.tw-embedded{display:none}
+</style>
+<script>(function(){var bar=document.getElementById("twReturn");try{if(window.self!==window.top)bar.classList.add("tw-embedded");}catch(e){bar.classList.add("tw-embedded");}})();</script>
+<div id="wrap"><canvas id="game"></canvas>
 <div id="hud"><div class="box" id="pos">8<small>/8</small></div><div class="box" id="stand"></div>
 <div class="box" id="times"></div><div id="msg"></div><div class="box" id="mini"><canvas id="minimap" width="180" height="140"></canvas></div>
 <div class="box" id="speed"><b id="kmh">0</b> km/h<div id="nitrobar"><div id="nitrofill"></div></div><small>NITRO [Shift]</small></div></div>

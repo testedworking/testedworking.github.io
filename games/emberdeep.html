@@ -13,7 +13,21 @@ canvas{width:100%;height:auto;background:#120b24;border:2px solid #8a5ac2;border
 #msg{min-height:24px;color:#ffd27a;font-weight:700}
 .touch{display:none;gap:10px;justify-content:space-between;margin-top:8px}.touch button{width:68px;height:60px;font-size:21px}
 @media(pointer:coarse){.touch{display:flex}}
-</style></head><body><div id="wrap"><h1>🔥 EMBERDEEP</h1>
+</style></head><body>
+<nav id="twReturn" class="tw-return" aria-label="Back to Tested & Working">
+  <a href="index.html" target="_top">← All 14 games</a>
+  <a href="../index.html" target="_top">Hub home</a>
+  <a href="../index.html#tools" target="_top">Free reseller tools</a>
+  <a href="../index.html#wear" target="_top">Shirts</a>
+</nav>
+<style>
+  .tw-return{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:10px 12px;margin:0 0 12px;background:#0b1228;border-bottom:3px solid #ffc933;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tw-return a{color:#2dd4ee;text-decoration:none}
+  .tw-return a:hover,.tw-return a:focus{color:#ffc933;text-decoration:underline}
+  .tw-return.tw-embedded{display:none}
+</style>
+<script>(function(){var bar=document.getElementById("twReturn");try{if(window.self!==window.top)bar.classList.add("tw-embedded");}catch(e){bar.classList.add("tw-embedded");}})();</script>
+<div id="wrap"><h1>🔥 EMBERDEEP</h1>
 <div class="sub">Bigger varied dungeon • <b>WASD/Arrows</b> move • <b>Mouse aim, Click/Space</b> attack • <b>E</b> interact (chests, shrines, switches, pots, gate, EXIT) • <b>Q</b> potion • <b>Shift</b> dash (just a dodge — the EXIT is a marked door you walk into / press E) • <b>P</b> pause</div>
 <div class="bar"><button id="new">New Run</button><button id="cont">Continue Saved</button><button id="save">Save</button><button id="mute">Sound: On</button></div>
 <div id="objective">🎯 Objective loading…</div>

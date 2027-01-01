@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cord Tangle — Free Untangle-the-Controller-Cords Puzzle | Tested &amp; Working</title>
+<meta name="description" content="Play Cord Tangle free: three original controller cords, one knot. Drag the bends until no cord crosses another, against the clock. Hub exclusive, no download.">
+<link rel="canonical" href="https://testedworking.github.io/games/cord-tangle.html">
+<meta property="og:title" content="Cord Tangle — free browser puzzle">
+<meta property="og:description" content="Untangle three controller cords before the round ends. Free on the hub.">
+<meta property="og:url" content="https://testedworking.github.io/games/cord-tangle.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;text-align:center}
+h1{font-family:'Chakra Petch',system-ui,sans-serif;letter-spacing:.04em;margin:18px 0 2px}h1 .a{color:#ffc933}
+.sub{color:#aab6d8;margin:0 0 12px;padding:0 14px}
+canvas{width:min(96vw,720px);height:auto;background:#0a1024;border:2px solid #2a3768;border-radius:14px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 26px;padding:0 12px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:11px 20px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.35)}
+#hud{font-family:'IBM Plex Mono',monospace;color:#2dd4ee;min-height:24px;margin:8px 0 0;padding:0 12px}
+.small{color:#7e8db4;font-size:13px;padding:0 14px 30px}.small a{color:#2dd4ee}</style></head><body>
+<nav id="twReturn" class="tw-return" aria-label="Back to Tested & Working">
+  <a href="index.html" target="_top">← All 14 games</a>
+  <a href="../index.html" target="_top">Hub home</a>
+  <a href="../index.html#tools" target="_top">Free reseller tools</a>
+  <a href="../index.html#wear" target="_top">Shirts</a>
+</nav>
+<style>
+  .tw-return{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:10px 12px;margin:0 0 12px;background:#0b1228;border-bottom:3px solid #ffc933;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tw-return a{color:#2dd4ee;text-decoration:none}
+  .tw-return a:hover,.tw-return a:focus{color:#ffc933;text-decoration:underline}
+  .tw-return.tw-embedded{display:none}
+</style>
+<script>(function(){var bar=document.getElementById("twReturn");try{if(window.self!==window.top)bar.classList.add("tw-embedded");}catch(e){bar.classList.add("tw-embedded");}})();</script>
+<h1>CORD <span class="a">TANGLE</span></h1>
+<p class="sub">Three controllers. Three cords. One drawer knot. Drag the bends until <b>no cord crosses another</b> — then it stamps itself UNTANGLED.</p>
+<canvas id="cv" width="720" height="520" aria-label="Cord Tangle puzzle board"></canvas>
+<p id="hud" aria-live="polite"></p>
+<div class="bar">
+<button type="button" id="newBtn">New tangle</button>
+<button type="button" id="hintBtn" class="ghost">Hint: show crossings</button>
+<button type="button" id="muteBtn" class="ghost">Sound: on (M)</button>
+</div>
+<p class="small">Drag any round bend. Keyboard: Tab to a bend is fiddly, so mouse/touch is the way. Every controller owner has lived this puzzle. <a href="index.html" target="_top">All 14 free games</a> · <a href="../receipt-replay.html" target="_top">Receipt Replay</a> · <a href="../index.html#wear" target="_top">Shirts</a></p>
+<script>
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=720,H=520;
+var COLORS=['#ff5a4e','#2dd4ee','#ffc933'],NAMES=['coral','cyan','amber'];
+var level=1,score=0,moves=0,timeLeft=90,playing=true,won=false,hintUntil=0,muted=false,drag=null,lastTs=0;
+var best=+(localStorage.getItem('cordTangleBest')||0);
+var cords=[];
+function ports(i){return{x:648,y:110+i*150};}
+function pads(i){return{x:72,y:110+i*150};}
+function segInt(a,b,c,d){
+  function o(p,q,r){var v=(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return Math.abs(v)<1e-9?0:(v>0?1:-1);}
+  var o1=o(a,b,c),o2=o(a,b,d),o3=o(c,d,a),o4=o(c,d,b);
+  return o1!==o2&&o3!==o4;
+}
+function crossings(list){
+  var n=0,pairs=[];
+  for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){
+    var A=[pads(i)].concat(list[i],[ports(i)]),B=[pads(j)].concat(list[j],[ports(j)]);
+    for(var a=0;a<A.length-1;a++)for(var b=0;b<B.length-1;b++)
+      if(segInt(A[a],A[a+1],B[b],B[b+1])){n++;pairs.push([A[a],A[a+1],B[b],B[b+1]]);}
+  }
+  return{count:n,pairs:pairs};
+}
+function shuffle(level){
+  var nodes=2+Math.min(level,4); // bends per cord grows with level
+  for(var attempt=0;attempt<300;attempt++){
+    var list=[];
+    for(var i=0;i<3;i++){var pts=[];
+      for(var k=0;k<nodes;k++)pts.push({x:190+Math.random()*340,y:70+Math.random()*(H-140)});
+      list.push(pts);}
+    if(crossings(list).count>=2+level)return list;
+  }
+  return list;
+}
+function newRound(){
+  cords=shuffle(level);moves=0;timeLeft=Math.max(45,95-level*5);playing=true;won=false;drag=null;
+  hud();
+}
+function hud(msg){
+  var c=crossings(cords).count;
+  document.getElementById('hud').textContent=msg||('Level '+level+' · crossings left: '+c+' · time '+Math.ceil(timeLeft)+'s · moves '+moves+' · score '+score+(best?' · best '+best:''));
+}
+/* sound: tiny beeps + a soft arpeggio while playing */
+var AC=null,noteI=0;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function beep(f,d,type){if(muted||!AC)return;var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}
+setInterval(function(){if(!muted&&AC&&playing&&!won){var scale=[262,330,392,523,392,330];beep(scale[noteI++%scale.length],.22,'triangle');}},420);
+function drawPad(x,y,color){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle=color;ctx.beginPath();
+  ctx.roundRect(-46,-26,92,52,24);ctx.fill();
+  ctx.fillStyle='#0a1024';ctx.fillRect(-34,-4,26,8);ctx.fillRect(-25,-13,8,26);
+  [[24,-10],[36,0],[24,10],[12,0]].forEach(function(p,i){ctx.fillStyle=['#fff','#ffc933','#2dd4ee','#ff5a4e'][i];
+    ctx.beginPath();ctx.arc(p[0],p[1],5.5,0,7);ctx.fill();});
+  ctx.fillStyle='#0a1024';ctx.beginPath();ctx.arc(-6,12,7,0,7);ctx.arc(8,12,7,0,7);ctx.fill();
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var grd=ctx.createRadialGradient(W/2,H/2,60,W/2,H/2,W/1.4);
+  grd.addColorStop(0,'#111a3d');grd.addColorStop(1,'#070b18');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(var gx=0;gx<=W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(var gy=0;gy<=H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  /* console on the right */
+  ctx.fillStyle='#131c40';ctx.strokeStyle='#2a3768';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(636,52,66,H-104,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#aab6d8';ctx.font='700 11px monospace';ctx.textAlign='center';
+  ctx.save();ctx.translate(690,H/2);ctx.rotate(Math.PI/2);ctx.fillText('CONSOLE',0,0);ctx.restore();
+  var cross=crossings(cords);
+  for(var i=0;i<3;i++){
+    var pts=[pads(i)].concat(cords[i],[ports(i)]);
+    ctx.strokeStyle=COLORS[i];ctx.lineWidth=7;ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(pts[0].x+40,pts[0].y);
+    for(var k=1;k<pts.length;k++)ctx.lineTo(pts[k].x,pts[k].y);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.stroke();
+    /* port */
+    ctx.fillStyle='#070b18';ctx.strokeStyle=COLORS[i];ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(ports(i).x,ports(i).y,13,0,7);ctx.fill();ctx.stroke();
+    drawPad(pads(i).x,pads(i).y,COLORS[i]);
+    /* bends */
+    cords[i].forEach(function(p){
+      ctx.fillStyle='#fff';ctx.strokeStyle=COLORS[i];ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(p.x,p.y,drag&&drag.p===p?15:12,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle=COLORS[i];ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();
+    });
+  }
+  if(Date.now()<hintUntil){
+    ctx.strokeStyle='#ff3b30';ctx.lineWidth=3;ctx.setLineDash([6,5]);
+    cross.pairs.forEach(function(pr){ctx.beginPath();ctx.moveTo(pr[0].x,pr[0].y);ctx.lineTo(pr[1].x,pr[1].y);
+      ctx.moveTo(pr[2].x,pr[2].y);ctx.lineTo(pr[3].x,pr[3].y);ctx.stroke();});
+    ctx.setLineDash([]);
+  }
+  if(won){
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.12);
+    ctx.strokeStyle='#4ade80';ctx.lineWidth=6;ctx.strokeRect(-190,-52,380,104);
+    ctx.fillStyle='#4ade80';ctx.font='800 52px "Chakra Petch",sans-serif';ctx.textAlign='center';
+    ctx.fillText('UNTANGLED ✓',0,8);
+    ctx.font='700 18px monospace';ctx.fillText('level '+level+' clear — tap New tangle',0,38);
+    ctx.restore();
+  }else if(!playing){
+    ctx.fillStyle='rgba(7,11,24,.72)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffc933';ctx.font='800 44px "Chakra Petch",sans-serif';ctx.textAlign='center';
+    ctx.fillText("TIME'S UP",W/2,H/2-8);
+    ctx.fillStyle='#eef2ff';ctx.font='600 19px Archivo,sans-serif';
+    ctx.fillText('The drawer wins this round. New tangle, same cords.',W/2,H/2+30);
+  }
+}
+function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;
+  return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height};}
+function pick(p){
+  var bestP=null,bd=34;
+  cords.forEach(function(c){c.forEach(function(pt){var d=Math.hypot(pt.x-p.x,pt.y-p.y);if(d<bd){bd=d;bestP=pt;}});});
+  return bestP;
+}
+cv.addEventListener('pointerdown',function(e){audio();if(!playing||won)return;
+  var p=pick(pos(e));if(p){drag={p:p};cv.setPointerCapture(e.pointerId);beep(520,.07);}});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);
+  drag.p.x=Math.max(130,Math.min(620,p.x));drag.p.y=Math.max(34,Math.min(H-34,p.y));});
+function release(){if(!drag)return;drag=null;moves++;
+  var c=crossings(cords).count;
+  if(c===0&&playing){won=true;playing=false;
+    var gained=100+level*50+Math.ceil(timeLeft)*2-Math.min(moves*2,60);
+    score+=Math.max(gained,50);level++;
+    if(score>best){best=score;localStorage.setItem('cordTangleBest',best);}
+    beep(660,.15);setTimeout(function(){beep(880,.2);},130);setTimeout(function(){beep(1175,.3);},280);
+    hud('UNTANGLED ✓ +'+Math.max(gained,50)+' — score '+score+'. Next: level '+level+'.');
+  }else{hud();beep(c<3?740:440,.08);}
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+document.getElementById('newBtn').addEventListener('click',function(){audio();newRound();beep(392,.1);});
+document.getElementById('hintBtn').addEventListener('click',function(){audio();hintUntil=Date.now()+2500;beep(330,.1);});
+function toggleMute(){muted=!muted;document.getElementById('muteBtn').textContent='Sound: '+(muted?'off':'on')+' (M)';}
+document.getElementById('muteBtn').addEventListener('click',toggleMute);
+addEventListener('keydown',function(e){if(e.key==='m'||e.key==='M')toggleMute();});
+function loop(ts){
+  var dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+  if(playing&&!won){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;playing=false;level=Math.max(1,level-1);
+    hud("Time's up — the drawer wins. Score "+score+'. Tap New tangle.');beep(196,.4,'sawtooth');}
+    else if(Math.ceil(timeLeft)!==Math.ceil(timeLeft+dt))hud();}
+  draw();requestAnimationFrame(loop);
+}
+newRound();requestAnimationFrame(loop);
+</script></body></html>
