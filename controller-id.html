@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controller ID Finder — What Controller Is This? | Tested &amp; Working</title>
+<meta name="description" content="Free: found a mystery controller in a thrift bin or a lot photo? Answer four taps — connector, stick layout, center, shape — and get the likely model, the tells to confirm it, common faults, and the exact words to search sold prices with. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/controller-id.html">
+<meta property="og:title" content="Controller ID Finder — what controller is this?">
+<meta property="og:description" content="Four taps from mystery pad to likely model, tells, faults and sold-price search words. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/controller-id.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}h3{font-family:'Chakra Petch',sans-serif;margin:0 0 6px}
+.sub{color:#aab6d8;max-width:760px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+.q{margin:0 0 20px}.q p{font-weight:800;margin:0 0 10px}.q p span{color:#ffc933;font-family:'IBM Plex Mono',monospace}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.opt:hover{border-color:#2dd4ee}.opt[aria-pressed="true"]{background:#ffc933;color:#171106;border-color:#ffc933}
+.match{border:1px solid rgba(45,212,238,.45);border-radius:14px;padding:18px;margin:0 0 14px;background:#0a0f28}
+.match .score{font-family:'IBM Plex Mono',monospace;color:#ffc933;font-size:13px;font-weight:600}
+.match ul{margin:6px 0;padding-left:20px;color:#c9d4f2}
+.match .search{font-family:'IBM Plex Mono',monospace;background:#070b18;border:1px dashed rgba(255,201,51,.5);border-radius:10px;padding:10px 12px;margin:10px 0 0;word-break:break-word}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Controller <span class="a">ID</span> <span class="c">Finder</span></h1>
+<p class="sub">Every reseller has stared into a thrift bin at a mystery pad and thought: <em>is that worth anything, or is it e-waste with buttons?</em> Answer four taps about what you can see — no opening it up, no guessing from one blurry photo — and this gives you the likely model, the tells that confirm it, the faults that model is famous for, and the exact words to search sold prices with.</p>
+<p class="sub">Honest limits, up front: this narrows it down, it does not authenticate. Clones copy shapes on purpose, so once you have a likely model, run it past the <a href="guides/fake-controller-check.html">fake-controller spotter check</a> before you pay real-model money. And a model name is not a price — check <em>sold</em> listings, not asking prices, then run the numbers in <a href="flip-or-pass.html">Flip-or-Pass</a>.</p>
+
+<div class="card" id="quiz" aria-label="Controller identification questions"></div>
+
+<div class="card">
+<h2 style="margin-top:0">Likely matches</h2>
+<div id="results" aria-live="polite"><p class="sub">Pick an answer above and the matches will rank themselves here. The more taps, the sharper it gets.</p></div>
+<button type="button" id="copy" class="ghost">Copy ID summary</button>
+<button type="button" id="reset" class="ghost">Start over</button>
+<p class="small" id="msg" aria-live="polite"></p>
+</div>
+
+<div class="card"><h2 style="margin-top:0">Got a name? Now do the money part properly</h2>
+<p class="sub">Knowing what it is only earns you the right to test it. Plug it into the free <a href="bench.html">Controller Test Bench</a> and watch the sticks for <a href="guides/stick-drift.html">drift</a>, work every button and trigger, then grade it honestly with the printable <a href="grade-card.html">Grade Card</a> in the listing photo. Buying in person? The <a href="guides/meetup-test.html">5-minute meetup test</a> is the parking-lot version. Found a whole haul instead of one pad? <a href="receipt-replay.html">Receipt Replay</a> turns it into a picture worth posting.</p>
+<p class="sub">Want the full playbook in one download? The <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v22">Reseller Bundle is $29</a> (Flip Kit + Testing Checklist + Listing Templates + TradeTools, $49 separately). Or start with the <a href="https://payhip.com/b/R0M5P?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v22">Testing &amp; Grading Checklist — $7</a>. No income promises either way; the tools just show the math.</p>
+</div>
+</div>
+<footer>Tested &amp; Working — original games, reseller tools and shirts from Upland, California. Model names belong to their makers; this page is an identification aid, not an authentication, and no income results are guaranteed. <a href="index.html">Hub home</a> · <a href="games/index.html">All free games</a> · <a href="index.html#tools">Free tools</a></footer>
+<script>
+var QUESTIONS=[
+ {id:'conn',label:'What plugs into it (or out of it)?',opts:[
+  ['usbc','USB-C port'],['micro','Micro-USB port (small, flat)'],['mini','Mini-USB port (chunkier, older)'],
+  ['fixed','A fixed cable coming out of the top'],['round','A round / chunky console plug on a cable'],
+  ['none','No port I can see — wireless']]},
+ {id:'sticks',label:'Where are the analog sticks?',opts:[
+  ['symlow','Two sticks, side by side, both low'],['offset','Two sticks, offset — left one high'],
+  ['symhigh','Two sticks, side by side, both high'],['one','One stick'],['none','No sticks — D-pad only']]},
+ {id:'center',label:'What is in the middle of the face?',opts:[
+  ['touchpad','A big touchpad'],['screen','A screen'],['guide','One big round home/guide button'],
+  ['small','Just small start/select-style buttons'],['speaker','Speaker holes / a mute button']]},
+ {id:'shape',label:'What shape is the body?',opts:[
+  ['modern','Modern rounded pad with two handles'],['retro','Flat retro pad, no real handles'],
+  ['prongs','Three prongs / handles'],['wand','A wand or one-hand remote'],['small','Small — one half of a pair']]}
+];
+/* attrs: conn/sticks/center/shape values that fit; tells confirm it; faults to test first */
+var MODELS=[
+ {name:'PlayStation 5 DualSense',conn:['usbc'],sticks:['symlow'],center:['touchpad','speaker'],shape:['modern'],
+  tells:['Two-tone shell with a black middle band','Tiny microphone-mute button under the PS button','Adaptive triggers feel notchy when the pad is off'],
+  faults:['Stick drift is the big one — bench-test both sticks','USB-C port loosens from cable yanks','Trigger springs can snap; squeeze both slowly'],
+  search:'"DualSense" PS5 controller OEM tested -clone -replica'},
+ {name:'PlayStation 4 DualShock 4',conn:['micro'],sticks:['symlow'],center:['touchpad'],shape:['modern'],
+  tells:['Light bar across the top edge (v1) or a thin light strip in the touchpad (v2)','Headphone jack on the bottom edge','Model sticker reads CUH-ZCT1 or CUH-ZCT2'],
+  faults:['Micro-USB port wears out and stops charging','Stick rubber caps peel and drift','Battery swells on old units — check the shell seam'],
+  search:'"DualShock 4" CUH-ZCT2 OEM tested -clone'},
+ {name:'PlayStation 3 DualShock 3',conn:['mini'],sticks:['symlow'],center:['guide','small'],shape:['modern'],
+  tells:['"DUALSHOCK 3" printed across the top, SIXAXIS on early ones','Four tiny red player LEDs on the top edge','Very light in the hand compared with a DualShock 4'],
+  faults:['Batteries are ancient now — expect short life','Analog sticks get loose and off-center','Clones are everywhere; check the label font and weight'],
+  search:'"DualShock 3" CECHZC2U OEM tested -clone -replica'},
+ {name:'Xbox Series X|S controller',conn:['usbc'],sticks:['offset'],center:['guide','small'],shape:['modern'],
+  tells:['A small Share button below the guide button','D-pad is a shallow dish, not a plain cross','Textured grip dots on the triggers and back handles'],
+  faults:['Bumpers (LB/RB) go mushy or stop clicking','Stick drift, same as everything modern','Battery contacts corrode if old AAs leaked'],
+  search:'Xbox Series controller 1914 OEM tested -clone'},
+ {name:'Xbox One controller',conn:['micro'],sticks:['offset'],center:['guide'],shape:['modern'],
+  tells:['Guide button sits in a glossy or matte strip at the top','Model 1697/1708 on the sticker inside the battery bay','No Share button — that means it is not a Series pad'],
+  faults:['Micro-USB port breaks away from the board','LB/RB bumper switches fail','Stick drift and worn stick caps'],
+  search:'Xbox One controller 1708 OEM tested -clone'},
+ {name:'Xbox 360 wireless controller',conn:['none','fixed'],sticks:['offset'],center:['guide'],shape:['modern'],
+  tells:['Big silver guide button with a ring of light around it','Battery pack hump on the back','Colored ABXY letters on a grey or white shell'],
+  faults:['Battery pack contacts corrode','Analog sticks drift and the caps wear smooth','Needs the USB receiver to work on a PC — that receiver is the valuable part'],
+  search:'Xbox 360 wireless controller OEM tested receiver'},
+ {name:'Nintendo Switch Pro Controller',conn:['usbc'],sticks:['offset'],center:['small','guide'],shape:['modern'],
+  tells:['See-through dark shell on the standard version','Home and capture buttons flank the middle','Plus and minus buttons near the top'],
+  faults:['D-pad can register wrong directions','Stick drift happens, just less famously','USB-C port damage from docks and cables'],
+  search:'"Switch Pro Controller" OEM tested -clone'},
+ {name:'Nintendo Wii U Pro Controller',conn:['mini'],sticks:['symhigh'],center:['small'],shape:['modern'],
+  tells:['Both sticks up high, D-pad and buttons below them','Glossy black shell, very long battery life','Sync button on the back'],
+  faults:['Battery is old but usually still strong','Stick caps get sticky with age','Pairs to Wii U only without adapters — say so in the listing'],
+  search:'"Wii U Pro Controller" OEM tested'},
+ {name:'GameCube controller',conn:['round'],sticks:['offset'],center:['small'],shape:['modern'],
+  tells:['Big green A button with a kidney-shaped B beside it','Yellow C-stick, smaller than the main stick','Only one Z button, on the right shoulder'],
+  faults:['Stick boxes wear loose — wiggle test tells all','Cable frays where it leaves the shell','Smash players pay for tight sticks; grade honestly'],
+  search:'GameCube controller OEM DOL-003 tested tight stick'},
+ {name:'Nintendo 64 controller',conn:['round'],sticks:['one'],center:['small'],shape:['prongs'],
+  tells:['Three handles, stick in the middle one','Red Start button, yellow C buttons','Slot on the back for a Controller Pak or Rumble Pak'],
+  faults:['The stick is the whole value — a floppy stick halves it','Stick bowl wears and fills with plastic dust','Check the plug pins for bends'],
+  search:'N64 controller OEM tested tight stick'},
+ {name:'SNES / Super Famicom controller',conn:['round','fixed'],sticks:['none'],center:['small'],shape:['retro'],
+  tells:['Dog-bone shape with concave X/Y buttons','Purple buttons (US) or four colors (Japan/Europe)','L and R shoulder buttons on a flat pad'],
+  faults:['Rubber membranes go soft — buttons feel mushy','Cable strain relief cracks','Yellowing drops the grade, not the function'],
+  search:'SNES controller OEM SNS-005 tested'},
+ {name:'NES controller',conn:['round','fixed'],sticks:['none'],center:['small'],shape:['retro'],
+  tells:['Plain rectangle, red A/B buttons, black D-pad','"Nintendo" and a red stripe across the top','Select and Start as grey rubber pills'],
+  faults:['D-pad membrane wear makes diagonals unreliable','Cable breaks inside near the shell','Clones feel hollow — weight is the tell'],
+  search:'NES controller OEM NES-004 tested'},
+ {name:'Sega Genesis / Mega Drive pad',conn:['round','fixed'],sticks:['none'],center:['small'],shape:['retro'],
+  tells:['Roundish pad, D-pad on a circular dish','Three buttons (early) or six (later, better money)','Red Start button on many versions'],
+  faults:['D-pad pivot wears and gets sloppy','Cable shorts near the plug','Six-button version is the one fighters want — name it'],
+  search:'Genesis 6 button controller OEM tested'},
+ {name:'Wii Remote (Wiimote)',conn:['none'],sticks:['none'],center:['small'],shape:['wand'],
+  tells:['TV-remote shape with a big A button and a speaker grille','Pointed end has a dark IR window','Expansion port under a flap on the bottom'],
+  faults:['Battery contacts leak and corrode','Speaker dies; motion sensor drifts','Wrist strap and jacket are minor, battery cover matters'],
+  search:'Wii Remote OEM tested motion plus'},
+ {name:'Nintendo Joy-Con (single)',conn:['none'],sticks:['one'],center:['small'],shape:['small'],
+  tells:['Half a controller — rail on one long edge','SL/SR buttons hide on the rail','Plus or minus button near the top corner'],
+  faults:['Drift is famous and expected — test before pricing','Rail latch wears; it should click and stay','Left and right are different products; list the side'],
+  search:'Joy-Con OEM tested no drift left right'}
+];
+var answers={};
+function scoreModel(m,a){
+  var s=0,possible=0;
+  QUESTIONS.forEach(function(q){
+    if(!a[q.id])return;
+    possible+=2;
+    if(m[q.id].indexOf(a[q.id])>=0)s+=2;
+  });
+  return {score:s,possible:possible};
+}
+function rank(a){
+  return MODELS.map(function(m){var r=scoreModel(m,a);return {m:m,score:r.score,possible:r.possible};})
+    .filter(function(r){return r.score>0;})
+    .sort(function(x,y){return y.score-x.score||x.m.name.localeCompare(y.m.name);})
+    .slice(0,3);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  var el=document.getElementById('results');
+  var picked=Object.keys(answers).length;
+  if(!picked){el.innerHTML='<p class="sub">Pick an answer above and the matches will rank themselves here. The more taps, the sharper it gets.</p>';return;}
+  var top=rank(answers);
+  if(!top.length){el.innerHTML='<p class="sub">No close match in the list yet — that combination is unusual. It may be a third-party pad, which is fine: photograph the label, search the model number printed on it, and price it as what it is.</p>';return;}
+  el.innerHTML=top.map(function(r,i){
+    var pct=r.possible?Math.round(100*r.score/r.possible):0;
+    return '<div class="match"><span class="score">'+(i===0?'BEST MATCH':'ALSO POSSIBLE')+' · fits '+pct+'% of your answers</span>'+
+     '<h3>'+esc(r.m.name)+'</h3>'+
+     '<p class="small" style="margin:4px 0 0"><strong>Confirm it:</strong></p><ul>'+r.m.tells.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'+
+     '<p class="small" style="margin:4px 0 0"><strong>Test these first:</strong></p><ul>'+r.m.faults.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'+
+     '<p class="small" style="margin:10px 0 0">Search <em>sold</em> listings with:</p><div class="search">'+esc(r.m.search)+'</div></div>';
+  }).join('');
+}
+function buildQuiz(){
+  var quiz=document.getElementById('quiz');
+  quiz.innerHTML=QUESTIONS.map(function(q,qi){
+    return '<div class="q"><p><span>'+(qi+1)+'.</span> '+esc(q.label)+'</p><div class="opts" role="group" aria-label="'+esc(q.label)+'">'+
+      q.opts.map(function(o){return '<button type="button" class="opt" data-q="'+q.id+'" data-v="'+o[0]+'" aria-pressed="false">'+esc(o[1])+'</button>';}).join('')+
+      '</div></div>';
+  }).join('');
+  quiz.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      var q=b.getAttribute('data-q'),v=b.getAttribute('data-v');
+      if(answers[q]===v){delete answers[q];}
+      else{answers[q]=v;}
+      quiz.querySelectorAll('[data-q="'+q+'"]').forEach(function(x){
+        x.setAttribute('aria-pressed',answers[q]===x.getAttribute('data-v')?'true':'false');
+      });
+      render();
+    });
+  });
+}
+buildQuiz();render();
+document.getElementById('reset').addEventListener('click',function(){
+  answers={};buildQuiz();render();document.getElementById('msg').textContent='Cleared. Fresh mystery pad, fresh taps.';
+});
+document.getElementById('copy').addEventListener('click',function(){
+  var top=rank(answers),msg=document.getElementById('msg');
+  if(!top.length){msg.textContent='Answer at least one question first — there is nothing to copy yet.';return;}
+  var lines=['Controller ID (Tested & Working ID Finder)'];
+  QUESTIONS.forEach(function(q){
+    if(answers[q.id]){
+      var opt=q.opts.filter(function(o){return o[0]===answers[q.id];})[0];
+      lines.push('- '+q.label+' '+(opt?opt[1]:answers[q.id]));
+    }
+  });
+  top.forEach(function(r,i){lines.push((i===0?'Likely: ':'Also possible: ')+r.m.name+' — sold search: '+r.m.search);});
+  lines.push('Confirm with the tells, test the known faults, check sold prices before buying or listing.');
+  var text=lines.join('\n');
+  function done(){msg.textContent='Copied. Paste it into your notes or the lot photo thread.';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){msg.textContent=text;});}
+  else{msg.textContent=text;}
+});
+</script></body></html>
