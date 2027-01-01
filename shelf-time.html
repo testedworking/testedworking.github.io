@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shelf-Time Cost Calculator — What Stale Stock Costs You Per Day | Tested &amp; Working</title>
+<meta name="description" content="Free shelf-time calculator for resellers: see what unsold stock costs per day in tied-up cash, when waiting stops paying, and what price cut today beats holding out. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/shelf-time.html">
+<meta property="og:title" content="Shelf-Time Cost Calculator — the shelf is not free">
+<meta property="og:description" content="Every day an item sits, your cash sits with it. Run the numbers before another month rolls by. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/shelf-time.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style><style>input[type=number]{width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.2);box-sizing:border-box}pre{white-space:pre-wrap;line-height:1.55;font:inherit}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Shelf-Time <span class="a">Cost Calculator</span></h1>
+<p class="sub">The shelf feels free. It is not. Every day an item sits unsold, the cash you paid for it sits there too — cash that could have bought the next flip, the one that actually moves. Sellers rarely price that wait, so they hold out for $10 more and lose a month doing it.</p>
+<p class="sub">Put in what you paid, what you are asking, and how long it has sat. You get the real daily cost of waiting, the date holding out stops paying, and the cut you could take today and still come out ahead of waiting.</p>
+<div class="card"><div class="top">
+<div><label for="cost">What you paid ($)</label><input type="number" id="cost" value="25" min="0" step="0.01"></div>
+<div><label for="ask">Asking price now ($)</label><input type="number" id="ask" value="65" min="0" step="0.01"></div>
+<div><label for="days">Days it has sat</label><input type="number" id="days" value="45" min="0" step="1"></div>
+<div><label for="fee">Selling fees (%)</label><input type="number" id="fee" value="13" min="0" max="60" step="0.1"></div>
+<div><label for="ship">Shipping you cover ($)</label><input type="number" id="ship" value="0" min="0" step="0.01"></div>
+<div><label for="turn">How fast your cash normally turns (days per flip)</label><input type="number" id="turn" value="21" min="1" step="1"></div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">What the wait is costing you</h2><pre id="out" aria-live="polite"></pre></div>
+<div class="card"><h2 style="margin-top:0">How to read it</h2>
+<p class="sub"><strong>Your money has a speed.</strong> If your cash normally turns every three weeks, an item sitting for six has already eaten two flips' worth of opportunity. That is the cost nobody writes down, and it is usually bigger than the price cut you were avoiding.</p>
+<p class="sub"><strong>A cut today can beat a full price later.</strong> Selling for less now frees the cash for the next item. The calculator shows the lowest price today that still beats waiting another turn at full ask — if a buyer is close to that number, take it and move.</p>
+<p class="sub"><strong>Stale is a signal, not bad luck.</strong> Past about two normal turns with no sale, the market has answered: the price, the photos, or the title is wrong. Fix one thing at a time with the <a href="listing-reviver.html">Listing Reviver</a>, schedule the drops with the <a href="price-drop-planner.html">Price Drop Planner</a>, and check the next buy before you pay with <a href="flip-or-pass.html">Flip or Pass</a>. The full system is in the <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v32" rel="noopener">Reseller Bundle ($29)</a> on Payhip. No income is promised — just cash that keeps moving instead of gathering dust.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>What turn time should I put in?</strong> Your honest average from buying to paid. New sellers: 30 days is a fair starting guess. If everything you buy sits for 60, that is the real problem to fix, and it is usually price or photos, not patience.</p>
+<p class="sub"><strong>Does this mean always cut?</strong> No. Rare items genuinely wait for the right buyer, and a fair price with good photos deserves a full turn or two. This is for the common stuff quietly aging in a bin while you tell yourself it will sell eventually.</p>
+<p class="sub"><strong>What if I paid almost nothing?</strong> Then the shelf cost is small and patience is cheap — the math will say so. The expensive shelf is the one full of $40 and $60 buys.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="description-builder.html">Description Builder</a></footer>
+<script>
+function money(n){return '$'+n.toFixed(2);}
+function calc(s){
+  var feeRate=Math.min(Math.max(s.fee,0),60)/100;
+  var netNow=s.ask*(1-feeRate)-s.ship;
+  var profitNow=netNow-s.cost;
+  var roiPerTurn=s.cost>0?profitNow/s.cost:0;
+  var dailyRate=s.turn>0?roiPerTurn/s.turn:0;
+  var carryPerDay=s.cost*dailyRate;
+  var carrySoFar=carryPerDay*s.days;
+  var turnsSat=s.turn>0?s.days/s.turn:0;
+  var waitValue=netNow-carryPerDay*s.turn;
+  var cutFloorGross=feeRate<1?(waitValue+s.ship)/(1-feeRate):s.ask;
+  var verdict;
+  if(s.days<=s.turn) verdict='Still inside one normal turn. Give it its time — check the photos and title once, then leave it alone.';
+  else if(s.days<=s.turn*2) verdict='Past one turn. The market is talking. One fix now: fresh first photo, sharper title, or a small cut.';
+  else verdict='Past two turns. This is dead stock until proven otherwise. Cut it, bundle it, or relist it properly — but stop paying shelf rent on it.';
+  return {netNow:netNow,profitNow:profitNow,carryPerDay:carryPerDay,carrySoFar:carrySoFar,turnsSat:turnsSat,cutFloorGross:cutFloorGross,verdict:verdict};
+}
+function render(){
+  function v(id){return parseFloat(document.getElementById(id).value)||0;}
+  var s={cost:v('cost'),ask:v('ask'),days:v('days'),fee:v('fee'),ship:v('ship'),turn:Math.max(v('turn'),1)};
+  var r=calc(s);
+  var lines=[
+   'If it sells at ask today: '+money(r.netNow)+' after fees'+(s.ship?' and shipping':'')+', profit '+money(r.profitNow)+'.',
+   'It has sat '+s.days+' days = '+r.turnsSat.toFixed(1)+' of your normal turns.',
+   'Shelf cost: about '+money(r.carryPerDay)+' a day in tied-up cash, '+money(r.carrySoFar)+' so far.',
+   'A sale today at '+money(Math.max(r.cutFloorGross,0))+' or better beats waiting another full turn at '+money(s.ask)+'.',
+   '',
+   r.verdict
+  ];
+  document.getElementById('out').textContent=lines.join('\n');
+}
+['cost','ask','days','fee','ship','turn'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+render();
+</script></body></html>
