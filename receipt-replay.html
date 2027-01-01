@@ -110,8 +110,10 @@ function drawOn(c,W,H){
     c.fillText(money(x.pd)+' → '+money(x.hp),W-58*s,yy);c.textAlign='center';
   });
   var by=H-150*s;
-  c.fillStyle='#ffc933';c.font='800 '+(34*s)+'px "Chakra Petch",sans-serif';
-  c.fillText(t.paid>0?('HOPEFUL SPREAD: +'+money(Math.max(t.spread,0))+'  ('+t.mult.toFixed(1)+'×)'):'ADD PRICES TO SEE THE SPREAD',W/2,by);
+  c.fillStyle='#ffc933';
+  var spreadTxt=t.paid>0?('HOPEFUL SPREAD: +'+money(Math.max(t.spread,0))+'  ('+t.mult.toFixed(1)+'×)'):'ADD PRICES TO SEE THE SPREAD';
+  var fs=34;do{c.font='800 '+(fs*s)+'px "Chakra Petch",sans-serif';fs-=2;}while(c.measureText(spreadTxt).width>W-110*s&&fs>16);
+  c.fillText(spreadTxt,W/2,by);
   c.fillStyle='#aab6d8';c.font='600 '+(14*s)+'px Archivo,sans-serif';
   c.fillText('Hoped-for, not sold — fees and shipping still apply.',W/2,by+30*s);
   c.fillStyle='#2dd4ee';c.font='700 '+(16*s)+'px "IBM Plex Mono",monospace';
