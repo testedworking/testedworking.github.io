@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot Splitter — Split a Resale Lot Price Across Items | Tested &amp; Working</title>
+<meta name="description" content="Free lot cost splitter for resellers: bought a bundle of controllers or games for one price? Split the lot cost across each item by expected value, see each break-even price, and find which pieces carry the lot. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/lot-splitter.html">
+<meta property="og:title" content="Lot Splitter — what did each piece of that lot really cost you?">
+<meta property="og:description" content="Split one lot price across every item by expected value. Break-even per piece, hero items, and the point where the rest is playing with house money. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/lot-splitter.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}h3{font-family:'Chakra Petch',sans-serif;margin:0 0 6px}
+.sub{color:#aab6d8;max-width:760px}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin:0 0 12px}
+.row label{font-size:13px;color:#aab6d8}
+@media(max-width:640px){.row{grid-template-columns:1fr 1fr}.row .name{grid-column:1/-1}}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+button.x{background:transparent;color:#ff8a80;border:1px solid rgba(255,138,128,.5);padding:10px 14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}
+th{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffc933}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Lot <span class="a">Splitter</span></h1>
+<p class="sub">You paid one price for a box of controllers, games, or shelf clutter. Fine — but what did <em>each piece</em> cost you? Split it evenly and the good pad looks like a bargain while the junk looks profitable. Neither is true.</p>
+<p class="sub">This splits the lot price by <strong>expected value</strong> instead: an item you expect to sell for $45 carries more of the lot cost than one you expect to sell for $10. You get a real cost and a break-even price for every piece, plus the answer to the only question that matters in a lot — <em>which items carry it, and when is the rest house money?</em></p>
+
+<div class="card">
+<div class="top">
+<div><label for="lot">Lot price you paid ($)</label><input id="lot" type="number" min="0" step="0.01" value="60"></div>
+<div><label for="extra">Extra costs — petrol, parking, parts ($)</label><input id="extra" type="number" min="0" step="0.01" value="6"></div>
+</div>
+<h2 style="margin-top:26px">What's in the lot?</h2>
+<p class="small">Expected sale = what you honestly think it sells for, from <em>sold</em> listings, not asking prices. Fees + shipping = what selling that one piece will cost you. Don't know what a pad is? The <a href="controller-id.html">Controller ID Finder</a> names it first.</p>
+<div id="rows"></div>
+<button type="button" id="add" class="ghost">+ Add an item</button>
+<button type="button" id="sample" class="ghost">Reset to the sample lot</button>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">The split</h2>
+<div id="out" aria-live="polite"></div>
+<button type="button" id="copy" class="ghost">Copy the split for your notes</button>
+<p class="small" id="msg" aria-live="polite"></p>
+</div>
+
+<div class="card"><h2 style="margin-top:0">How to use the numbers</h2>
+<p class="sub"><strong>Break-even is your floor, not your price.</strong> List above it, and when a buyer haggles you know exactly how far you can bend on that piece before it starts eating the lot's profit. Our standing rule still applies to the whole buy: run the lot through <a href="flip-or-pass.html">Flip-or-Pass</a> before you message the seller, not after.</p>
+<p class="sub"><strong>The hero items go first.</strong> If the top two pieces cover the whole lot cost, list and sell those before you spend an evening cleaning the $10 stuff. Once the lot is paid back, every remaining sale is house money — that is when a keeper for your own shelf costs you nothing but honesty.</p>
+<p class="sub"><strong>Expected is not sold.</strong> These are planning numbers built on your estimates. If a piece tests bad on the <a href="bench.html">Test Bench</a> or grades a D, drop its expected price and re-split — the other pieces just got more expensive, and better to know now. Then photograph it beside a <a href="grade-card.html">Grade Card</a> and say the fault out loud in the listing.</p>
+<p class="sub">Want the whole playbook — sourcing, grading, listing copy and margin math in one download? That is the <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v23" rel="noopener">Reseller Bundle ($29)</a> on Payhip, or start with the <a href="guides/controller-pricing.html">free pricing guide</a>. No income is promised here or there — just arithmetic you can defend.</p>
+</div>
+
+<div class="card"><h2 style="margin-top:0">Questions people ask about lots</h2>
+<p class="sub"><strong>Why not just split evenly?</strong> Because a lot is never even. Even splits make junk look profitable, so you waste listing time on it, and make the hero piece look cheap, so you accept a low offer on the one item that was paying for everything.</p>
+<p class="sub"><strong>What if I keep one piece?</strong> Give it its expected sale price anyway. That is what keeping it costs the lot — if the rest still covers the price, keep it with a clear conscience.</p>
+<p class="sub"><strong>What about a piece I can't identify or price?</strong> Put $0 expected for now. It carries none of the lot cost, so anything it later sells for is pure upside — and the split stays honest about what you actually knew when you bought.</p>
+</div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="receipt-replay.html">Receipt Replay</a></footer>
+<script>
+var SAMPLE=[
+ {name:"DualShock 4 — tested, grade B",expected:45,fees:9},
+ {name:"Xbox One pad — tested, grade B",expected:40,fees:9},
+ {name:"Wii U Pro — light wear",expected:35,fees:8},
+ {name:"Mystery pad — untested",expected:15,fees:6},
+ {name:"Loose cables + shells",expected:10,fees:5}
+];
+function money(n){var s=n<0?"-$":"$";return s+Math.abs(n).toFixed(2);}
+function splitLot(total,items){
+  var expectedTotal=items.reduce(function(a,i){return a+Math.max(0,i.expected||0);},0);
+  var rows=items.map(function(i){
+    var exp=Math.max(0,i.expected||0), fees=Math.max(0,i.fees||0);
+    var share=expectedTotal>0?exp/expectedTotal:0;
+    var cost=total*share;
+    return {name:i.name||"Item",expected:exp,fees:fees,share:share,cost:cost,
+      breakEven:cost+fees,profit:exp-fees-cost};
+  });
+  var sorted=rows.slice().sort(function(a,b){return b.expected-a.expected;});
+  var covered=0,heroes=[];
+  for(var k=0;k<sorted.length;k++){
+    if(covered>=total)break;
+    covered+=Math.max(0,sorted[k].expected-sorted[k].fees);
+    heroes.push(sorted[k].name);
+  }
+  return {rows:rows,expectedTotal:expectedTotal,
+    feesTotal:rows.reduce(function(a,r){return a+r.fees;},0),
+    profit:expectedTotal-rows.reduce(function(a,r){return a+r.fees;},0)-total,
+    heroes:heroes,heroCover:covered,covers:covered>=total&&total>0};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var rowsEl=document.getElementById("rows");
+function addRow(item){
+  var d=document.createElement("div");d.className="row";
+  d.innerHTML='<div class="name"><label>Item</label><input class="rname" type="text"></div>'+
+   '<div><label>Expected sale ($)</label><input class="rexp" type="number" min="0" step="0.01"></div>'+
+   '<div><label>Fees + shipping ($)</label><input class="rfee" type="number" min="0" step="0.01"></div>'+
+   '<button type="button" class="x" aria-label="Remove item">✕</button>';
+  d.querySelector(".rname").value=item.name;
+  d.querySelector(".rexp").value=item.expected;
+  d.querySelector(".rfee").value=item.fees;
+  d.querySelector(".x").addEventListener("click",function(){d.remove();render();});
+  d.addEventListener("input",render);
+  rowsEl.appendChild(d);
+}
+function readItems(){
+  return Array.prototype.map.call(rowsEl.querySelectorAll(".row"),function(d){
+    return {name:d.querySelector(".rname").value.trim()||"Item",
+      expected:parseFloat(d.querySelector(".rexp").value)||0,
+      fees:parseFloat(d.querySelector(".rfee").value)||0};
+  });
+}
+function render(){
+  var total=(parseFloat(document.getElementById("lot").value)||0)+(parseFloat(document.getElementById("extra").value)||0);
+  var items=readItems(), r=splitLot(total,items), out=document.getElementById("out");
+  if(!items.length||r.expectedTotal<=0){
+    out.innerHTML='<p class="sub">Add at least one item with an expected sale price and the split appears here.</p>';return r;
+  }
+  var html='<table><thead><tr><th>Item</th><th class="n">Share</th><th class="n">Its real cost</th><th class="n">Break-even</th><th class="n">Profit if it sells</th></tr></thead><tbody>';
+  r.rows.forEach(function(x){
+    html+='<tr><td>'+esc(x.name)+'<br><span class="small">expected '+money(x.expected)+' · fees/ship '+money(x.fees)+'</span></td>'+
+     '<td class="n">'+Math.round(x.share*100)+'%</td><td class="n">'+money(x.cost)+'</td>'+
+     '<td class="n">'+money(x.breakEven)+'</td>'+
+     '<td class="n '+(x.profit>=0?"pos":"neg")+'">'+money(x.profit)+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  html+='<p class="sub">Lot all-in: <strong>'+money(total)+'</strong> · expected sales: <strong>'+money(r.expectedTotal)+'</strong> · selling costs: <strong>'+money(r.feesTotal)+'</strong> · expected profit if everything sells at your estimates: <strong class="'+(r.profit>=0?"pos":"neg")+'">'+money(r.profit)+'</strong>.</p>';
+  if(r.covers){
+    html+='<div class="verdict"><strong>The heroes carry it:</strong> '+esc(r.heroes.join(" + "))+' — sell those first and the whole lot is paid back ('+money(r.heroCover)+' after their selling costs). Everything after that is house money.</div>';
+  }else{
+    html+='<div class="verdict"><strong>Nothing carries this lot on its own.</strong> Even selling every piece at your estimates only brings back '+money(r.heroCover)+' after selling costs against '+money(total)+' all-in. Haggle the lot price down, or pass — run it through <a href="flip-or-pass.html">Flip-or-Pass</a> before you commit.</div>';
+  }
+  out.innerHTML=html;return r;
+}
+function loadSample(){rowsEl.innerHTML="";SAMPLE.forEach(addRow);render();}
+document.getElementById("add").addEventListener("click",function(){addRow({name:"",expected:0,fees:0});render();});
+document.getElementById("sample").addEventListener("click",loadSample);
+document.getElementById("lot").addEventListener("input",render);
+document.getElementById("extra").addEventListener("input",render);
+document.getElementById("copy").addEventListener("click",function(){
+  var total=(parseFloat(document.getElementById("lot").value)||0)+(parseFloat(document.getElementById("extra").value)||0);
+  var r=splitLot(total,readItems());
+  var lines=["Lot split — all-in "+money(total)+" (expected sales "+money(r.expectedTotal)+", expected profit "+money(r.profit)+")"];
+  r.rows.forEach(function(x){lines.push("- "+x.name+": cost "+money(x.cost)+", break-even "+money(x.breakEven)+", profit at expected "+money(x.profit));});
+  if(r.covers)lines.push("Heroes that pay back the lot: "+r.heroes.join(" + "));
+  lines.push("Split free with the Lot Splitter: https://testedworking.github.io/lot-splitter.html");
+  var text=lines.join("\n"),msg=document.getElementById("msg");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied — paste it into your notes or tracker.";},
+      function(){msg.textContent=text;});
+  }else{msg.textContent=text;}
+});
+loadSample();
+</script>
+</body></html>
