@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offer Reply Builder — Counter a Lowball Without Caving | Tested &amp; Working</title>
+<meta name="description" content="Free offer-reply builder for resellers: enter your asking price, the buyer's offer and your floor, and get three copyable replies — friendly counter, firm floor, bundle save — that never cross your floor. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/offer-reply.html">
+<meta property="og:title" content="Offer Reply Builder — what to actually say back to a lowball">
+<meta property="og:description" content="A low offer is not an insult, it is an opening. This works out a counter that protects your floor and writes the reply in plain human words you can paste. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/offer-reply.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}
+.sub{color:#aab6d8;max-width:760px}.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+label{font-weight:700;display:block;margin:0 0 6px;font-size:14px}
+input{background:#070b18;color:#eef2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #2dd4ee;border-color:#2dd4ee}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+.verdict{border:1px dashed rgba(255,201,51,.55);border-radius:14px;padding:16px 18px;background:#0a0f28;margin:16px 0 0}
+.big{font-family:'Chakra Petch',sans-serif;font-size:30px;color:#ffc933}
+.pos{color:#4ade80;font-weight:700}.neg{color:#ff8a80;font-weight:700}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Offer <span class="a">Reply</span> Builder</h1>
+<p class="sub">Somebody offered you half your asking price and now you are staring at the message box. Two ways to lose here: cave and sell under what the item is worth, or get annoyed and scare off a buyer who would have paid a fair number. A low offer is usually just an opening — the reply is where the money is.</p>
+<p class="sub">Give it your ask, their offer, and the floor you will not cross. It works out a sensible counter and writes three replies in plain words — friendly, firm, and a bundle save — ready to copy. It never counters below your floor, and it never pretends an offer is fair when it is not.</p>
+<div class="card"><div class="top">
+<div><label for="item">What is it?</label><input id="item" value="DualShock 4, tested in-game, grade B"></div>
+<div><label for="ask">Your asking price ($)</label><input id="ask" type="number" min="0" step="0.01" value="45"></div>
+<div><label for="offer">Their offer ($)</label><input id="offer" type="number" min="0" step="0.01" value="25"></div>
+<div><label for="floor">Your floor — lowest you will take ($)</label><input id="floor" type="number" min="0" step="0.01" value="36"></div>
+<div><label for="proof">One honest proof point (optional)</label><input id="proof" value="sticks and buttons tested in an actual game, faults listed in the photos"></div>
+</div>
+<button type="button" id="sample" class="ghost">Reset to the sample</button>
+<p class="small">Not sure where your floor is? Cost plus fees plus a profit worth packing for. The <a href="listing-reviver.html">Listing Reviver</a> works it out, and the <a href="lot-splitter.html">Lot Splitter</a> gives lot pieces a real cost first.</p></div>
+<div class="card"><h2 style="margin-top:0">The counter, and what to say</h2><div id="out" aria-live="polite"></div>
+<button type="button" id="copy" class="ghost">Copy the friendly reply</button><p class="small" id="msg" aria-live="polite"></p></div>
+<div class="card"><h2 style="margin-top:0">Why these numbers</h2>
+<p class="sub"><strong>Within about 10% of asking, just take it.</strong> Haggling over the last few dollars costs you days and risks the sale. The buffer belongs in the list price, not in a week of messages.</p>
+<p class="sub"><strong>A real offer gets a real counter, once.</strong> Meeting partway — closer to your ask than their number — signals you are serious and gives them a number they can say yes to. Countering in tiny steps teaches buyers to keep pushing.</p>
+<p class="sub"><strong>A lowball gets a short, kind no.</strong> Under about 60% of asking, do not meet in the middle: that rewards the lowball and lands under your floor. Restate near your ask, name the testing proof, and leave the door open. Some come back with a real number. The rest were never buyers.</p>
+<p class="sub"><strong>Shipping is the buyer's.</strong> Every reply here keeps shipping on top, the way it should be — a "deal" that quietly eats your postage is not a deal.</p>
+<p class="sub">Want the whole playbook — sourcing, grading, titles, margin math, and the replies that go with them? The <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v25" rel="noopener">Reseller Bundle ($29)</a> on Payhip, or start free with the <a href="flip-or-pass.html">Flip-or-Pass calculator</a>. No income is promised — just replies you can send without second-guessing.</p></div>
+<div class="card"><h2 style="margin-top:0">Questions people ask</h2>
+<p class="sub"><strong>Should I counter every lowball?</strong> No. If the offer would not cover your cost and fees, a short polite no with your real number is enough. Save your energy for buyers in the same postcode as your price.</p>
+<p class="sub"><strong>What if they counter again, lower?</strong> Hold your counter once, then stop. Two rounds is negotiation; five rounds is entertainment for them and unpaid work for you. "That is my best number — happy to ship it today if it works for you" ends it cleanly either way.</p>
+<p class="sub"><strong>Does naming faults weaken my reply?</strong> The opposite. A tested item with named faults is worth more than a mystery "untested" one, and saying so calmly is exactly why your floor is where it is. Photograph it beside a <a href="grade-card.html">Grade Card</a> and the reply writes itself.</p></div>
+</div>
+<footer>© Tested &amp; Working — Play it. Flip it. Wear it. · Original, trademark-safe work. No stock photos pretending to be us. · <a href="index.html">Hub home</a> · <a href="games/cord-tangle.html">Cord Tangle</a> · <a href="receipt-replay.html">Receipt Replay</a></footer>
+<script>
+function reply(o){
+  var ask=Math.max(0,o.ask||0),offer=Math.max(0,o.offer||0),floor=Math.max(0,o.floor||0);
+  if(floor>ask)floor=ask;
+  var pct=ask>0?offer/ask:0;
+  var r={pct:pct,counter:ask,verdict:'',friendly:'',firm:'',bundle:''};
+  var item=o.item||'the item',proof=(o.proof||'').trim();
+  var proofBit=proof?(' It is '+proof+'.'):'';
+  function m(n){return '$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');}
+  if(offer>=ask){r.counter=ask;r.verdict='Take it — that is your asking price';
+    r.friendly='Hey, thanks — '+m(ask)+' plus shipping works for me. I will get it packed up properly and sent out. Appreciate it!';
+    r.firm=r.friendly;r.bundle=r.friendly;return r;}
+  if(pct>=0.90&&offer>=floor){r.counter=offer;r.verdict='Take it — within 10% of asking';
+    r.friendly='Hey, thanks for the offer. '+m(offer)+' plus shipping works — I would rather it go to someone who will use it than sit here over a few dollars. I will pack it well and ship it out.';
+    r.firm=r.friendly;
+    r.bundle='Hey, thanks — '+m(offer)+' plus shipping works on this one. If you are eyeing anything else I have listed, tell me and I will do a better combined price and one box.';
+    return r;}
+  if(pct<0.60||offer<floor*0.75){r.counter=Math.max(floor,Math.round(ask*0.93*100)/100);r.verdict='That is a lowball — short, kind no, restate near your ask';
+    r.friendly='Hey, appreciate you looking. I cannot do '+m(offer)+' on this one — it is a '+item+'.'+proofBit+' The best I can do is '+m(r.counter)+' plus shipping. If that works for you, I am happy to get it sent out.';
+    r.firm='Thanks for the offer. '+m(offer)+' is below what I can take for a tested one. My best is '+m(r.counter)+' plus shipping — no hard feelings if that is over budget.';
+    r.bundle='Hey, thanks. I cannot do '+m(offer)+' on this alone, but if you want it with another item I have listed, I can do a combined price that beats buying them separately, in one box. Best on this one by itself is '+m(r.counter)+' plus shipping.';
+    return r;}
+  var mid=offer+(ask-offer)*0.65;
+  r.counter=Math.max(floor,Math.min(ask,Math.round(mid*100)/100));
+  r.verdict='A real offer — counter once, closer to your ask than their number';
+  r.friendly='Hey, thanks for the offer. I cannot quite do '+m(offer)+', but I can meet you at '+m(r.counter)+' plus shipping. It is a '+item+'.'+proofBit+' If that works, I will pack it properly and ship it out.';
+  r.firm='Thanks for the offer. My best number is '+m(r.counter)+' plus shipping — that is as low as I can go on a tested one. Happy to ship it today if it works for you.';
+  r.bundle='Hey, thanks. Best I can do on this one alone is '+m(r.counter)+' plus shipping. If there is anything else of mine you want, I will do a combined price and one box, which usually saves a fair bit.';
+  return r;
+}
+var SAMPLE={item:'DualShock 4, tested in-game, grade B',ask:45,offer:25,floor:36,proof:'sticks and buttons tested in an actual game, faults listed in the photos'};
+var ids=['item','ask','offer','floor','proof'];
+function val(id){return document.getElementById(id).value;}
+function num(id){return parseFloat(val(id))||0;}
+function money(n){return '$'+n.toFixed(2);}
+var lastText='';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  var o={item:val('item'),ask:num('ask'),offer:num('offer'),floor:num('floor'),proof:val('proof')};
+  var r=reply(o);
+  var html='<p class="big">'+r.verdict+'</p>';
+  html+='<p class="sub">Their offer is <strong>'+Math.round(r.pct*100)+'%</strong> of your ask · Your floor: <strong>'+money(Math.min(o.floor,o.ask))+'</strong> · Counter: <strong>'+money(r.counter)+'</strong> plus shipping (never below your floor).</p>';
+  html+='<div class="verdict"><p class="sub" style="margin:0"><strong>Friendly:</strong> '+esc(r.friendly)+'</p></div>';
+  html+='<div class="verdict"><p class="sub" style="margin:0"><strong>Firm:</strong> '+esc(r.firm)+'</p></div>';
+  html+='<div class="verdict"><p class="sub" style="margin:0"><strong>Bundle save:</strong> '+esc(r.bundle)+'</p></div>';
+  html+='<p class="sub">Send one reply, then wait. If they come back lower again, hold the same number once and stop — see the questions below.</p>';
+  document.getElementById('out').innerHTML=html;
+  lastText=r.friendly;
+}
+ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+document.getElementById('sample').addEventListener('click',function(){ids.forEach(function(id){document.getElementById(id).value=SAMPLE[id];});render();});
+document.getElementById('copy').addEventListener('click',function(){
+  var msg=document.getElementById('msg');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(function(){msg.textContent='Copied.';},function(){msg.textContent=lastText;});}
+  else msg.textContent=lastText;
+});
+render();
+</script></body></html>
