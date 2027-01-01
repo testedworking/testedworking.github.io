@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt Replay — Turn a Thrift Haul Into a Shareable Loot Screen | Tested &amp; Working</title>
+<meta name="description" content="Free: type in a thrift or Marketplace haul — item, what you paid, what you hope it sells for — and download a retro loot-screen image to share. No signup.">
+<link rel="canonical" href="https://testedworking.github.io/receipt-replay.html">
+<meta property="og:title" content="Receipt Replay — your haul, loot-screen style">
+<meta property="og:description" content="Type the haul, download the picture. Free, no signup.">
+<meta property="og:url" content="https://testedworking.github.io/receipt-replay.html"><meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc933'/%3E%3Ctext x='32' y='42' font-size='24' font-family='monospace' font-weight='bold' fill='%23171106' text-anchor='middle'%3ET%26W%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eef2ff;font-family:Archivo,system-ui,sans-serif;line-height:1.65}
+a{color:#2dd4ee}.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+nav{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;color:#fff;text-decoration:none}nav .logo b{color:#ffc933}
+nav a{color:#aab6d8;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:#fff}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:44px 0 12px}h1 .a{color:#ffc933}h1 .c{color:#2dd4ee}
+h2{font-family:'Chakra Petch',sans-serif;margin:36px 0 8px}.sub{color:#aab6d8;max-width:720px}
+.cols{display:grid;grid-template-columns:1fr 420px;gap:26px;align-items:start;margin-top:26px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:#0d1430;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px;margin:0 0 18px}
+.row{display:grid;grid-template-columns:1fr 92px 92px 34px;gap:8px;margin:8px 0}
+label{font-size:13px;color:#aab6d8;font-weight:700}
+input{width:100%;background:#0a0f28;border:1px solid rgba(255,255,255,.22);border-radius:10px;color:#fff;padding:11px 12px;font:inherit;margin-top:4px}
+input:focus{outline:2px solid #2dd4ee}
+button{background:#ffc933;color:#171106;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit;margin:8px 8px 0 0}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+button.del{background:transparent;color:#ff8a80;border:1px solid rgba(255,138,128,.4);padding:8px 0;margin:22px 0 0;border-radius:10px}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.2);display:block}
+.out{font-family:'IBM Plex Mono',monospace;background:#0a0f28;border:1px solid rgba(45,212,238,.45);border-radius:12px;padding:16px;margin:16px 0;white-space:pre-wrap}
+.btn{display:inline-block;background:#ffc933;color:#171106;font-weight:800;padding:13px 24px;border-radius:999px;text-decoration:none;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;color:#eef2ff;border:1px solid rgba(255,255,255,.3)}
+footer{border-top:1px solid rgba(255,255,255,.12);padding:26px 20px;color:#7e8db4;font-size:14px}
+.small{color:#aab6d8;font-size:14px}</style></head><body>
+<nav><a class="logo" href="index.html">TESTED <b>&amp;</b> WORKING</a><a href="index.html#play">Play</a><a href="games/index.html">All Games</a><a href="index.html#tools">Free Tools</a><a href="index.html#deals">Deals &amp; Downloads</a><a href="index.html#wear">Shirts</a><a href="about.html">About</a><a href="feedback.html">Feedback</a><a href="updates.html">Updates</a></nav>
+<div class="wrap">
+<h1>Receipt <span class="a">Replay</span></h1>
+<p class="sub">You know the feeling: the bag's on the passenger seat and you're already doing the math at red lights. Type the haul in — what it is, what you paid, what you honestly hope it sells for — and this makes you a retro loot-screen picture to post. Free, no signup, nothing leaves your browser.</p>
+<p class="sub">One honest note before the confetti: "hoped-for" is not "sold." Fees, shipping and the odd return still exist. If you want the buy/pass math with fees in it, that's the <a href="flip-or-pass.html">Flip-or-Pass calculator</a>. This page is for the picture.</p>
+<div class="cols">
+<div>
+<div class="card">
+<label>Haul title<input id="title" value="Saturday thrift run" maxlength="42"></label>
+<div id="rows"></div>
+<button type="button" id="add" class="ghost">+ Add item</button>
+<button type="button" id="sample" class="ghost">Load a sample haul</button>
+<button type="button" id="clear" class="ghost">Clear</button>
+<div class="out" id="totals" aria-live="polite"></div>
+<button type="button" id="dl">Download PNG (1080 × 1350)</button>
+<button type="button" id="copy" class="ghost">Copy caption</button>
+<p class="small" id="msg" aria-live="polite"></p>
+</div>
+<div class="card"><h2 style="margin-top:0">Make the next haul a better one</h2>
+<p class="sub">Before you pay for the next lot: run the <a href="guides/meetup-test.html">5-minute meetup test</a>, check for clones with the <a href="guides/fake-controller-check.html">fake-controller spotter check</a>, and grade what you bought with the free <a href="grade-card.html">Grade Card</a> so your listing photo does the convincing.</p>
+<p class="sub">Want the full playbook in one download? The <a href="https://payhip.com/b/gbKtp?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v21">Reseller Bundle is $29</a> (Flip Kit + Testing Checklist + Listing Templates + TradeTools, $49 separately). Or start with the <a href="https://payhip.com/b/R0M5P?utm_source=hub&amp;utm_medium=referral&amp;utm_campaign=hub_v21">Testing &amp; Grading Checklist — $7</a>. No income promises either way; the tools just show the math.</p>
+</div>
+</div>
+<div><canvas id="cv" width="540" height="675" aria-label="Preview of your haul loot screen"></canvas>
+<p class="small">Preview. The download is twice this size, ready for a phone post.</p></div>
+</div>
+</div>
+<footer>Tested &amp; Working — original games, reseller tools and shirts from Upland, California. Hoped-for prices are hopes, not sales, and no income results are guaranteed. <a href="index.html">Hub home</a> · <a href="games/index.html">All free games</a> · <a href="index.html#tools">Free tools</a></footer>
+<script>
+var rowsEl=document.getElementById('rows'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var MAX=8;
+function money(n){return '$'+(Math.round(n*100)/100).toFixed(n%1?2:0);}
+function addRow(item,paid,hoped){
+  if(rowsEl.children.length>=MAX)return;
+  var d=document.createElement('div');d.className='row';
+  d.innerHTML='<label>Item<input class="it" maxlength="34" placeholder="e.g. Wired pad, tested"></label>'+
+   '<label>Paid $<input class="pd" type="number" min="0" step="0.01" inputmode="decimal"></label>'+
+   '<label>Hoped $<input class="hp" type="number" min="0" step="0.01" inputmode="decimal"></label>'+
+   '<button type="button" class="del" aria-label="Remove item">✕</button>';
+  d.querySelector('.it').value=item||'';d.querySelector('.pd').value=paid==null?'':paid;d.querySelector('.hp').value=hoped==null?'':hoped;
+  d.querySelector('.del').addEventListener('click',function(){d.remove();draw();});
+  d.addEventListener('input',draw);rowsEl.appendChild(d);
+}
+function data(){
+  var out=[];rowsEl.querySelectorAll('.row').forEach(function(r){
+    var it=r.querySelector('.it').value.trim(),pd=parseFloat(r.querySelector('.pd').value)||0,hp=parseFloat(r.querySelector('.hp').value)||0;
+    if(it||pd||hp)out.push({it:it||'Mystery find',pd:pd,hp:hp});});
+  return out;
+}
+function totals(list){var p=0,h=0;list.forEach(function(x){p+=x.pd;h+=x.hp;});return{paid:p,hoped:h,spread:h-p,mult:p>0?h/p:0};}
+function drawOn(c,W,H){
+  var list=data(),t=totals(list),s=W/540;
+  c.fillStyle='#070b18';c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(W/2,0,40,W/2,0,W);g.addColorStop(0,'rgba(255,201,51,.28)');g.addColorStop(1,'rgba(7,11,24,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='#ffc933';c.lineWidth=5*s;c.strokeRect(18*s,18*s,W-36*s,H-36*s);
+  c.textAlign='center';
+  c.fillStyle='#2dd4ee';c.font='700 '+(17*s)+'px "IBM Plex Mono",monospace';
+  c.fillText('★ LOOT SCREEN ★',W/2,66*s);
+  c.fillStyle='#fff';c.font='800 '+(40*s)+'px "Chakra Petch",sans-serif';
+  var title=(document.getElementById('title').value.trim()||'The haul').toUpperCase();
+  c.fillText(title.slice(0,26),W/2,112*s);
+  c.fillStyle='#aab6d8';c.font='600 '+(16*s)+'px Archivo,sans-serif';
+  c.fillText(list.length+(list.length===1?' find':' finds')+' · paid '+money(t.paid)+' · hoping for '+money(t.hoped),W/2,142*s);
+  var y=196*s;
+  if(!list.length){c.fillStyle='#aab6d8';c.font='600 '+(19*s)+'px Archivo,sans-serif';
+    c.fillText('Add your first find on the left.',W/2,y+40*s);}
+  list.slice(0,8).forEach(function(x,i){
+    var yy=y+i*52*s;
+    c.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.09)';
+    c.fillRect(44*s,yy-30*s,W-88*s,44*s);
+    c.textAlign='left';c.fillStyle='#ffc933';c.font='700 '+(17*s)+'px "IBM Plex Mono",monospace';
+    c.fillText(String(i+1).padStart(2,'0'),58*s,yy);
+    c.fillStyle='#fff';c.font='700 '+(19*s)+'px Archivo,sans-serif';
+    c.fillText(x.it.slice(0,24),96*s,yy);
+    c.textAlign='right';c.fillStyle='#aab6d8';c.font='600 '+(16*s)+'px "IBM Plex Mono",monospace';
+    c.fillText(money(x.pd)+' → '+money(x.hp),W-58*s,yy);c.textAlign='center';
+  });
+  var by=H-150*s;
+  c.fillStyle='#ffc933';c.font='800 '+(34*s)+'px "Chakra Petch",sans-serif';
+  c.fillText(t.paid>0?('HOPEFUL SPREAD: +'+money(Math.max(t.spread,0))+'  ('+t.mult.toFixed(1)+'×)'):'ADD PRICES TO SEE THE SPREAD',W/2,by);
+  c.fillStyle='#aab6d8';c.font='600 '+(14*s)+'px Archivo,sans-serif';
+  c.fillText('Hoped-for, not sold — fees and shipping still apply.',W/2,by+30*s);
+  c.fillStyle='#2dd4ee';c.font='700 '+(16*s)+'px "IBM Plex Mono",monospace';
+  c.fillText('TESTED & WORKING · testedworking.github.io',W/2,H-52*s);
+  return t;
+}
+function draw(){
+  var t=drawOn(ctx,540,675),list=data();
+  document.getElementById('totals').textContent=list.length?
+   'Paid '+money(t.paid)+' · hoped-for '+money(t.hoped)+' · hopeful spread +'+money(Math.max(t.spread,0))+(t.paid>0?' ('+t.mult.toFixed(1)+'× your money back, if it all sells at hope)':'')+'\nBefore fees, shipping and time. The Flip-or-Pass calculator does that math.':
+   'No items yet — add a find, or load the sample haul to see how it looks.';
+  document.getElementById('add').disabled=rowsEl.children.length>=MAX;
+}
+document.getElementById('add').addEventListener('click',function(){addRow();draw();});
+document.getElementById('title').addEventListener('input',draw);
+document.getElementById('sample').addEventListener('click',function(){
+  rowsEl.innerHTML='';
+  addRow('Wired pad, tested A-',8,35);addRow('Retro console + cables',25,80);
+  addRow('Memory card, cleaned',3,15);addRow('Game lot, 6 discs',12,45);
+  document.getElementById('title').value='Saturday thrift run';draw();
+});
+document.getElementById('clear').addEventListener('click',function(){rowsEl.innerHTML='';addRow();addRow();addRow();draw();});
+document.getElementById('dl').addEventListener('click',function(){
+  var off=document.createElement('canvas');off.width=1080;off.height=1350;
+  drawOn(off.getContext('2d'),1080,1350);
+  var a=document.createElement('a');a.download='receipt-replay-haul.png';a.href=off.toDataURL('image/png');a.click();
+  document.getElementById('msg').textContent='PNG saved. Post it with the caption below if you like.';
+});
+document.getElementById('copy').addEventListener('click',function(){
+  var list=data(),t=totals(list);
+  var cap='Receipt Replay: '+list.length+' finds, paid '+money(t.paid)+', hoping for '+money(t.hoped)+' (hoped, not sold — fees still apply). Made free at testedworking.github.io/receipt-replay.html';
+  function done(){document.getElementById('msg').textContent='Caption copied: '+cap;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cap).then(done,function(){document.getElementById('msg').textContent=cap;});
+  else document.getElementById('msg').textContent=cap;
+});
+addRow('Wired pad, tested A-',8,35);addRow('Retro console + cables',25,80);addRow('Game lot, 6 discs',12,45);
+draw();
+</script></body></html>
